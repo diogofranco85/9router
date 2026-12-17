@@ -2,7 +2,8 @@ import { v4 as uuidv4 } from "uuid";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { getPrisma } from "../client.js";
-import { toIso } from "../helpers/dates.js";
+import { toDate, toIso } from "../helpers/dates.js";
+import { limitFromColumns, limitToColumns } from "../helpers/limits.js";
 
 function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
@@ -20,6 +21,8 @@ function rowToUser(row, { includeHash = false } = {}) {
     permChat: row.permChat !== false,
     permApi: row.permApi !== false,
     projectId: row.projectId || null,
+    limit: limitFromColumns(row),
+    expiresAt: toIso(row.expiresAt),
     createdAt: toIso(row.createdAt),
     updatedAt: toIso(row.updatedAt),
   };
@@ -97,6 +100,8 @@ export async function createUser({
   projectId = null,
   mustChangePassword = true,
   isBlocked = false,
+  limit = null,
+  expiresAt = null,
 } = {}) {
   const normalized = normalizeEmail(email);
   if (!normalized || !normalized.includes("@")) {
@@ -107,6 +112,7 @@ export async function createUser({
   const passwordHash = await hashPassword(plainPassword);
   const now = new Date();
   const id = uuidv4();
+  const limitCols = limitToColumns(limit || null);
 
   const prisma = await getPrisma();
   try {
@@ -122,6 +128,8 @@ export async function createUser({
         permChat: permChat !== false,
         permApi: permApi !== false,
         projectId: projectId || null,
+        ...limitCols,
+        expiresAt: expiresAt ? toDate(expiresAt) : null,
         createdAt: now,
         updatedAt: now,
       },
@@ -145,6 +153,12 @@ export async function updateUser(id, data = {}) {
     const row = await tx.user.findUnique({ where: { id } });
     if (!row) return null;
 
+    const current = rowToUser(row);
+    const nextLimit = data.limit !== undefined ? data.limit : current.limit;
+    const nextExpiresAt =
+      data.expiresAt !== undefined ? data.expiresAt : current.expiresAt;
+    const limitCols = limitToColumns(nextLimit || null);
+
     const next = {
       name: data.name !== undefined ? (data.name ? String(data.name).trim() : null) : row.name,
       mustChangePassword:
@@ -155,6 +169,8 @@ export async function updateUser(id, data = {}) {
       permApi: data.permApi !== undefined ? !!data.permApi : row.permApi,
       projectId: data.projectId !== undefined ? (data.projectId || null) : row.projectId,
       passwordHash: data.passwordHash !== undefined ? data.passwordHash : row.passwordHash,
+      ...limitCols,
+      expiresAt: nextExpiresAt ? toDate(nextExpiresAt) : null,
       updatedAt: new Date(),
     };
 

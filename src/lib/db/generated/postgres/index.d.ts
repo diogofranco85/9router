@@ -7181,8 +7181,18 @@ export namespace Prisma {
 
   export type AggregateUser = {
     _count: UserCountAggregateOutputType | null
+    _avg: UserAvgAggregateOutputType | null
+    _sum: UserSumAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
+  }
+
+  export type UserAvgAggregateOutputType = {
+    limitValue: number | null
+  }
+
+  export type UserSumAggregateOutputType = {
+    limitValue: number | null
   }
 
   export type UserMinAggregateOutputType = {
@@ -7196,6 +7206,10 @@ export namespace Prisma {
     permChat: boolean | null
     permApi: boolean | null
     projectId: string | null
+    limitType: string | null
+    limitValue: number | null
+    limitReset: string | null
+    expiresAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -7211,6 +7225,10 @@ export namespace Prisma {
     permChat: boolean | null
     permApi: boolean | null
     projectId: string | null
+    limitType: string | null
+    limitValue: number | null
+    limitReset: string | null
+    expiresAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -7226,11 +7244,23 @@ export namespace Prisma {
     permChat: number
     permApi: number
     projectId: number
+    limitType: number
+    limitValue: number
+    limitReset: number
+    expiresAt: number
     createdAt: number
     updatedAt: number
     _all: number
   }
 
+
+  export type UserAvgAggregateInputType = {
+    limitValue?: true
+  }
+
+  export type UserSumAggregateInputType = {
+    limitValue?: true
+  }
 
   export type UserMinAggregateInputType = {
     id?: true
@@ -7243,6 +7273,10 @@ export namespace Prisma {
     permChat?: true
     permApi?: true
     projectId?: true
+    limitType?: true
+    limitValue?: true
+    limitReset?: true
+    expiresAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -7258,6 +7292,10 @@ export namespace Prisma {
     permChat?: true
     permApi?: true
     projectId?: true
+    limitType?: true
+    limitValue?: true
+    limitReset?: true
+    expiresAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -7273,6 +7311,10 @@ export namespace Prisma {
     permChat?: true
     permApi?: true
     projectId?: true
+    limitType?: true
+    limitValue?: true
+    limitReset?: true
+    expiresAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -7316,6 +7358,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: UserAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UserSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: UserMinAggregateInputType
@@ -7346,6 +7400,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: UserCountAggregateInputType | true
+    _avg?: UserAvgAggregateInputType
+    _sum?: UserSumAggregateInputType
     _min?: UserMinAggregateInputType
     _max?: UserMaxAggregateInputType
   }
@@ -7361,9 +7417,15 @@ export namespace Prisma {
     permChat: boolean
     permApi: boolean
     projectId: string | null
+    limitType: string | null
+    limitValue: number | null
+    limitReset: string | null
+    expiresAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: UserCountAggregateOutputType | null
+    _avg: UserAvgAggregateOutputType | null
+    _sum: UserSumAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
   }
@@ -7393,6 +7455,10 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: boolean
+    limitType?: boolean
+    limitValue?: boolean
+    limitReset?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["user"]>
@@ -7408,6 +7474,10 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: boolean
+    limitType?: boolean
+    limitValue?: boolean
+    limitReset?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["user"]>
@@ -7423,6 +7493,10 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: boolean
+    limitType?: boolean
+    limitValue?: boolean
+    limitReset?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["user"]>
@@ -7438,11 +7512,15 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: boolean
+    limitType?: boolean
+    limitValue?: boolean
+    limitReset?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "mustChangePassword" | "isBlocked" | "permDashboard" | "permChat" | "permApi" | "projectId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "mustChangePassword" | "isBlocked" | "permDashboard" | "permChat" | "permApi" | "projectId" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
@@ -7458,6 +7536,10 @@ export namespace Prisma {
       permChat: boolean
       permApi: boolean
       projectId: string | null
+      limitType: string | null
+      limitValue: number | null
+      limitReset: string | null
+      expiresAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["user"]>
@@ -7893,6 +7975,10 @@ export namespace Prisma {
     readonly permChat: FieldRef<"User", 'Boolean'>
     readonly permApi: FieldRef<"User", 'Boolean'>
     readonly projectId: FieldRef<"User", 'String'>
+    readonly limitType: FieldRef<"User", 'String'>
+    readonly limitValue: FieldRef<"User", 'Float'>
+    readonly limitReset: FieldRef<"User", 'String'>
+    readonly expiresAt: FieldRef<"User", 'DateTime'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
   }
@@ -9262,17 +9348,33 @@ export namespace Prisma {
 
   export type AggregateApiKey = {
     _count: ApiKeyCountAggregateOutputType | null
+    _avg: ApiKeyAvgAggregateOutputType | null
+    _sum: ApiKeySumAggregateOutputType | null
     _min: ApiKeyMinAggregateOutputType | null
     _max: ApiKeyMaxAggregateOutputType | null
+  }
+
+  export type ApiKeyAvgAggregateOutputType = {
+    limitValue: number | null
+  }
+
+  export type ApiKeySumAggregateOutputType = {
+    limitValue: number | null
   }
 
   export type ApiKeyMinAggregateOutputType = {
     id: string | null
     key: string | null
     name: string | null
+    note: string | null
     machineId: string | null
     userId: string | null
     isActive: boolean | null
+    accessRestricted: boolean | null
+    limitType: string | null
+    limitValue: number | null
+    limitReset: string | null
+    expiresAt: Date | null
     createdAt: Date | null
   }
 
@@ -9280,9 +9382,15 @@ export namespace Prisma {
     id: string | null
     key: string | null
     name: string | null
+    note: string | null
     machineId: string | null
     userId: string | null
     isActive: boolean | null
+    accessRestricted: boolean | null
+    limitType: string | null
+    limitValue: number | null
+    limitReset: string | null
+    expiresAt: Date | null
     createdAt: Date | null
   }
 
@@ -9290,21 +9398,42 @@ export namespace Prisma {
     id: number
     key: number
     name: number
+    note: number
     machineId: number
     userId: number
     isActive: number
+    accessRestricted: number
+    accessAllow: number
+    limitType: number
+    limitValue: number
+    limitReset: number
+    expiresAt: number
     createdAt: number
     _all: number
   }
 
 
+  export type ApiKeyAvgAggregateInputType = {
+    limitValue?: true
+  }
+
+  export type ApiKeySumAggregateInputType = {
+    limitValue?: true
+  }
+
   export type ApiKeyMinAggregateInputType = {
     id?: true
     key?: true
     name?: true
+    note?: true
     machineId?: true
     userId?: true
     isActive?: true
+    accessRestricted?: true
+    limitType?: true
+    limitValue?: true
+    limitReset?: true
+    expiresAt?: true
     createdAt?: true
   }
 
@@ -9312,9 +9441,15 @@ export namespace Prisma {
     id?: true
     key?: true
     name?: true
+    note?: true
     machineId?: true
     userId?: true
     isActive?: true
+    accessRestricted?: true
+    limitType?: true
+    limitValue?: true
+    limitReset?: true
+    expiresAt?: true
     createdAt?: true
   }
 
@@ -9322,9 +9457,16 @@ export namespace Prisma {
     id?: true
     key?: true
     name?: true
+    note?: true
     machineId?: true
     userId?: true
     isActive?: true
+    accessRestricted?: true
+    accessAllow?: true
+    limitType?: true
+    limitValue?: true
+    limitReset?: true
+    expiresAt?: true
     createdAt?: true
     _all?: true
   }
@@ -9367,6 +9509,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: ApiKeyAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ApiKeySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: ApiKeyMinAggregateInputType
@@ -9397,6 +9551,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: ApiKeyCountAggregateInputType | true
+    _avg?: ApiKeyAvgAggregateInputType
+    _sum?: ApiKeySumAggregateInputType
     _min?: ApiKeyMinAggregateInputType
     _max?: ApiKeyMaxAggregateInputType
   }
@@ -9405,11 +9561,20 @@ export namespace Prisma {
     id: string
     key: string
     name: string | null
+    note: string | null
     machineId: string | null
     userId: string | null
     isActive: boolean
+    accessRestricted: boolean
+    accessAllow: JsonValue | null
+    limitType: string | null
+    limitValue: number | null
+    limitReset: string | null
+    expiresAt: Date | null
     createdAt: Date
     _count: ApiKeyCountAggregateOutputType | null
+    _avg: ApiKeyAvgAggregateOutputType | null
+    _sum: ApiKeySumAggregateOutputType | null
     _min: ApiKeyMinAggregateOutputType | null
     _max: ApiKeyMaxAggregateOutputType | null
   }
@@ -9432,9 +9597,16 @@ export namespace Prisma {
     id?: boolean
     key?: boolean
     name?: boolean
+    note?: boolean
     machineId?: boolean
     userId?: boolean
     isActive?: boolean
+    accessRestricted?: boolean
+    accessAllow?: boolean
+    limitType?: boolean
+    limitValue?: boolean
+    limitReset?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["apiKey"]>
 
@@ -9442,9 +9614,16 @@ export namespace Prisma {
     id?: boolean
     key?: boolean
     name?: boolean
+    note?: boolean
     machineId?: boolean
     userId?: boolean
     isActive?: boolean
+    accessRestricted?: boolean
+    accessAllow?: boolean
+    limitType?: boolean
+    limitValue?: boolean
+    limitReset?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["apiKey"]>
 
@@ -9452,9 +9631,16 @@ export namespace Prisma {
     id?: boolean
     key?: boolean
     name?: boolean
+    note?: boolean
     machineId?: boolean
     userId?: boolean
     isActive?: boolean
+    accessRestricted?: boolean
+    accessAllow?: boolean
+    limitType?: boolean
+    limitValue?: boolean
+    limitReset?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["apiKey"]>
 
@@ -9462,13 +9648,20 @@ export namespace Prisma {
     id?: boolean
     key?: boolean
     name?: boolean
+    note?: boolean
     machineId?: boolean
     userId?: boolean
     isActive?: boolean
+    accessRestricted?: boolean
+    accessAllow?: boolean
+    limitType?: boolean
+    limitValue?: boolean
+    limitReset?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
   }
 
-  export type ApiKeyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "name" | "machineId" | "userId" | "isActive" | "createdAt", ExtArgs["result"]["apiKey"]>
+  export type ApiKeyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "name" | "note" | "machineId" | "userId" | "isActive" | "accessRestricted" | "accessAllow" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "createdAt", ExtArgs["result"]["apiKey"]>
 
   export type $ApiKeyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ApiKey"
@@ -9477,9 +9670,16 @@ export namespace Prisma {
       id: string
       key: string
       name: string | null
+      note: string | null
       machineId: string | null
       userId: string | null
       isActive: boolean
+      accessRestricted: boolean
+      accessAllow: Prisma.JsonValue | null
+      limitType: string | null
+      limitValue: number | null
+      limitReset: string | null
+      expiresAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["apiKey"]>
     composites: {}
@@ -9907,9 +10107,16 @@ export namespace Prisma {
     readonly id: FieldRef<"ApiKey", 'String'>
     readonly key: FieldRef<"ApiKey", 'String'>
     readonly name: FieldRef<"ApiKey", 'String'>
+    readonly note: FieldRef<"ApiKey", 'String'>
     readonly machineId: FieldRef<"ApiKey", 'String'>
     readonly userId: FieldRef<"ApiKey", 'String'>
     readonly isActive: FieldRef<"ApiKey", 'Boolean'>
+    readonly accessRestricted: FieldRef<"ApiKey", 'Boolean'>
+    readonly accessAllow: FieldRef<"ApiKey", 'Json'>
+    readonly limitType: FieldRef<"ApiKey", 'String'>
+    readonly limitValue: FieldRef<"ApiKey", 'Float'>
+    readonly limitReset: FieldRef<"ApiKey", 'String'>
+    readonly expiresAt: FieldRef<"ApiKey", 'DateTime'>
     readonly createdAt: FieldRef<"ApiKey", 'DateTime'>
   }
     
@@ -17601,6 +17808,10 @@ export namespace Prisma {
     permChat: 'permChat',
     permApi: 'permApi',
     projectId: 'projectId',
+    limitType: 'limitType',
+    limitValue: 'limitValue',
+    limitReset: 'limitReset',
+    expiresAt: 'expiresAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -17623,9 +17834,16 @@ export namespace Prisma {
     id: 'id',
     key: 'key',
     name: 'name',
+    note: 'note',
     machineId: 'machineId',
     userId: 'userId',
     isActive: 'isActive',
+    accessRestricted: 'accessRestricted',
+    accessAllow: 'accessAllow',
+    limitType: 'limitType',
+    limitValue: 'limitValue',
+    limitReset: 'limitReset',
+    expiresAt: 'expiresAt',
     createdAt: 'createdAt'
   };
 
@@ -18145,6 +18363,10 @@ export namespace Prisma {
     permChat?: BoolFilter<"User"> | boolean
     permApi?: BoolFilter<"User"> | boolean
     projectId?: StringNullableFilter<"User"> | string | null
+    limitType?: StringNullableFilter<"User"> | string | null
+    limitValue?: FloatNullableFilter<"User"> | number | null
+    limitReset?: StringNullableFilter<"User"> | string | null
+    expiresAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
   }
@@ -18160,6 +18382,10 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrderInput | SortOrder
+    limitType?: SortOrderInput | SortOrder
+    limitValue?: SortOrderInput | SortOrder
+    limitReset?: SortOrderInput | SortOrder
+    expiresAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18178,6 +18404,10 @@ export namespace Prisma {
     permChat?: BoolFilter<"User"> | boolean
     permApi?: BoolFilter<"User"> | boolean
     projectId?: StringNullableFilter<"User"> | string | null
+    limitType?: StringNullableFilter<"User"> | string | null
+    limitValue?: FloatNullableFilter<"User"> | number | null
+    limitReset?: StringNullableFilter<"User"> | string | null
+    expiresAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
   }, "id" | "email">
@@ -18193,11 +18423,17 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrderInput | SortOrder
+    limitType?: SortOrderInput | SortOrder
+    limitValue?: SortOrderInput | SortOrder
+    limitReset?: SortOrderInput | SortOrder
+    expiresAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: UserCountOrderByAggregateInput
+    _avg?: UserAvgOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
     _min?: UserMinOrderByAggregateInput
+    _sum?: UserSumOrderByAggregateInput
   }
 
   export type UserScalarWhereWithAggregatesInput = {
@@ -18214,6 +18450,10 @@ export namespace Prisma {
     permChat?: BoolWithAggregatesFilter<"User"> | boolean
     permApi?: BoolWithAggregatesFilter<"User"> | boolean
     projectId?: StringNullableWithAggregatesFilter<"User"> | string | null
+    limitType?: StringNullableWithAggregatesFilter<"User"> | string | null
+    limitValue?: FloatNullableWithAggregatesFilter<"User"> | number | null
+    limitReset?: StringNullableWithAggregatesFilter<"User"> | string | null
+    expiresAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
   }
@@ -18277,9 +18517,16 @@ export namespace Prisma {
     id?: StringFilter<"ApiKey"> | string
     key?: StringFilter<"ApiKey"> | string
     name?: StringNullableFilter<"ApiKey"> | string | null
+    note?: StringNullableFilter<"ApiKey"> | string | null
     machineId?: StringNullableFilter<"ApiKey"> | string | null
     userId?: StringNullableFilter<"ApiKey"> | string | null
     isActive?: BoolFilter<"ApiKey"> | boolean
+    accessRestricted?: BoolFilter<"ApiKey"> | boolean
+    accessAllow?: JsonNullableFilter<"ApiKey">
+    limitType?: StringNullableFilter<"ApiKey"> | string | null
+    limitValue?: FloatNullableFilter<"ApiKey"> | number | null
+    limitReset?: StringNullableFilter<"ApiKey"> | string | null
+    expiresAt?: DateTimeNullableFilter<"ApiKey"> | Date | string | null
     createdAt?: DateTimeFilter<"ApiKey"> | Date | string
   }
 
@@ -18287,9 +18534,16 @@ export namespace Prisma {
     id?: SortOrder
     key?: SortOrder
     name?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
     machineId?: SortOrderInput | SortOrder
     userId?: SortOrderInput | SortOrder
     isActive?: SortOrder
+    accessRestricted?: SortOrder
+    accessAllow?: SortOrderInput | SortOrder
+    limitType?: SortOrderInput | SortOrder
+    limitValue?: SortOrderInput | SortOrder
+    limitReset?: SortOrderInput | SortOrder
+    expiresAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
   }
 
@@ -18300,9 +18554,16 @@ export namespace Prisma {
     OR?: ApiKeyWhereInput[]
     NOT?: ApiKeyWhereInput | ApiKeyWhereInput[]
     name?: StringNullableFilter<"ApiKey"> | string | null
+    note?: StringNullableFilter<"ApiKey"> | string | null
     machineId?: StringNullableFilter<"ApiKey"> | string | null
     userId?: StringNullableFilter<"ApiKey"> | string | null
     isActive?: BoolFilter<"ApiKey"> | boolean
+    accessRestricted?: BoolFilter<"ApiKey"> | boolean
+    accessAllow?: JsonNullableFilter<"ApiKey">
+    limitType?: StringNullableFilter<"ApiKey"> | string | null
+    limitValue?: FloatNullableFilter<"ApiKey"> | number | null
+    limitReset?: StringNullableFilter<"ApiKey"> | string | null
+    expiresAt?: DateTimeNullableFilter<"ApiKey"> | Date | string | null
     createdAt?: DateTimeFilter<"ApiKey"> | Date | string
   }, "id" | "key">
 
@@ -18310,13 +18571,22 @@ export namespace Prisma {
     id?: SortOrder
     key?: SortOrder
     name?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
     machineId?: SortOrderInput | SortOrder
     userId?: SortOrderInput | SortOrder
     isActive?: SortOrder
+    accessRestricted?: SortOrder
+    accessAllow?: SortOrderInput | SortOrder
+    limitType?: SortOrderInput | SortOrder
+    limitValue?: SortOrderInput | SortOrder
+    limitReset?: SortOrderInput | SortOrder
+    expiresAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: ApiKeyCountOrderByAggregateInput
+    _avg?: ApiKeyAvgOrderByAggregateInput
     _max?: ApiKeyMaxOrderByAggregateInput
     _min?: ApiKeyMinOrderByAggregateInput
+    _sum?: ApiKeySumOrderByAggregateInput
   }
 
   export type ApiKeyScalarWhereWithAggregatesInput = {
@@ -18326,9 +18596,16 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"ApiKey"> | string
     key?: StringWithAggregatesFilter<"ApiKey"> | string
     name?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
+    note?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
     machineId?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
     userId?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
     isActive?: BoolWithAggregatesFilter<"ApiKey"> | boolean
+    accessRestricted?: BoolWithAggregatesFilter<"ApiKey"> | boolean
+    accessAllow?: JsonNullableWithAggregatesFilter<"ApiKey">
+    limitType?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
+    limitValue?: FloatNullableWithAggregatesFilter<"ApiKey"> | number | null
+    limitReset?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
+    expiresAt?: DateTimeNullableWithAggregatesFilter<"ApiKey"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ApiKey"> | Date | string
   }
 
@@ -19097,6 +19374,10 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: string | null
+    limitType?: string | null
+    limitValue?: number | null
+    limitReset?: string | null
+    expiresAt?: Date | string | null
     createdAt: Date | string
     updatedAt: Date | string
   }
@@ -19112,6 +19393,10 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: string | null
+    limitType?: string | null
+    limitValue?: number | null
+    limitReset?: string | null
+    expiresAt?: Date | string | null
     createdAt: Date | string
     updatedAt: Date | string
   }
@@ -19127,6 +19412,10 @@ export namespace Prisma {
     permChat?: BoolFieldUpdateOperationsInput | boolean
     permApi?: BoolFieldUpdateOperationsInput | boolean
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    limitType?: NullableStringFieldUpdateOperationsInput | string | null
+    limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    limitReset?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -19142,6 +19431,10 @@ export namespace Prisma {
     permChat?: BoolFieldUpdateOperationsInput | boolean
     permApi?: BoolFieldUpdateOperationsInput | boolean
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    limitType?: NullableStringFieldUpdateOperationsInput | string | null
+    limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    limitReset?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -19157,6 +19450,10 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: string | null
+    limitType?: string | null
+    limitValue?: number | null
+    limitReset?: string | null
+    expiresAt?: Date | string | null
     createdAt: Date | string
     updatedAt: Date | string
   }
@@ -19172,6 +19469,10 @@ export namespace Prisma {
     permChat?: BoolFieldUpdateOperationsInput | boolean
     permApi?: BoolFieldUpdateOperationsInput | boolean
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    limitType?: NullableStringFieldUpdateOperationsInput | string | null
+    limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    limitReset?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -19187,6 +19488,10 @@ export namespace Prisma {
     permChat?: BoolFieldUpdateOperationsInput | boolean
     permApi?: BoolFieldUpdateOperationsInput | boolean
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    limitType?: NullableStringFieldUpdateOperationsInput | string | null
+    limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    limitReset?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -19251,9 +19556,16 @@ export namespace Prisma {
     id: string
     key: string
     name?: string | null
+    note?: string | null
     machineId?: string | null
     userId?: string | null
     isActive?: boolean
+    accessRestricted?: boolean
+    accessAllow?: NullableJsonNullValueInput | InputJsonValue
+    limitType?: string | null
+    limitValue?: number | null
+    limitReset?: string | null
+    expiresAt?: Date | string | null
     createdAt: Date | string
   }
 
@@ -19261,9 +19573,16 @@ export namespace Prisma {
     id: string
     key: string
     name?: string | null
+    note?: string | null
     machineId?: string | null
     userId?: string | null
     isActive?: boolean
+    accessRestricted?: boolean
+    accessAllow?: NullableJsonNullValueInput | InputJsonValue
+    limitType?: string | null
+    limitValue?: number | null
+    limitReset?: string | null
+    expiresAt?: Date | string | null
     createdAt: Date | string
   }
 
@@ -19271,9 +19590,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     key?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     machineId?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    accessRestricted?: BoolFieldUpdateOperationsInput | boolean
+    accessAllow?: NullableJsonNullValueInput | InputJsonValue
+    limitType?: NullableStringFieldUpdateOperationsInput | string | null
+    limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    limitReset?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -19281,9 +19607,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     key?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     machineId?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    accessRestricted?: BoolFieldUpdateOperationsInput | boolean
+    accessAllow?: NullableJsonNullValueInput | InputJsonValue
+    limitType?: NullableStringFieldUpdateOperationsInput | string | null
+    limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    limitReset?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -19291,9 +19624,16 @@ export namespace Prisma {
     id: string
     key: string
     name?: string | null
+    note?: string | null
     machineId?: string | null
     userId?: string | null
     isActive?: boolean
+    accessRestricted?: boolean
+    accessAllow?: NullableJsonNullValueInput | InputJsonValue
+    limitType?: string | null
+    limitValue?: number | null
+    limitReset?: string | null
+    expiresAt?: Date | string | null
     createdAt: Date | string
   }
 
@@ -19301,9 +19641,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     key?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     machineId?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    accessRestricted?: BoolFieldUpdateOperationsInput | boolean
+    accessAllow?: NullableJsonNullValueInput | InputJsonValue
+    limitType?: NullableStringFieldUpdateOperationsInput | string | null
+    limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    limitReset?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -19311,9 +19658,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     key?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     machineId?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    accessRestricted?: BoolFieldUpdateOperationsInput | boolean
+    accessAllow?: NullableJsonNullValueInput | InputJsonValue
+    limitType?: NullableStringFieldUpdateOperationsInput | string | null
+    limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    limitReset?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -20189,6 +20543,28 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type FloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type UserCountOrderByAggregateInput = {
     id?: SortOrder
     email?: SortOrder
@@ -20200,8 +20576,16 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrder
+    limitType?: SortOrder
+    limitValue?: SortOrder
+    limitReset?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type UserAvgOrderByAggregateInput = {
+    limitValue?: SortOrder
   }
 
   export type UserMaxOrderByAggregateInput = {
@@ -20215,6 +20599,10 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrder
+    limitType?: SortOrder
+    limitValue?: SortOrder
+    limitReset?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -20230,8 +20618,46 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrder
+    limitType?: SortOrder
+    limitValue?: SortOrder
+    limitReset?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type UserSumOrderByAggregateInput = {
+    limitValue?: SortOrder
+  }
+
+  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type ProjectCountOrderByAggregateInput = {
@@ -20257,24 +20683,64 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type ApiKeyCountOrderByAggregateInput = {
     id?: SortOrder
     key?: SortOrder
     name?: SortOrder
+    note?: SortOrder
     machineId?: SortOrder
     userId?: SortOrder
     isActive?: SortOrder
+    accessRestricted?: SortOrder
+    accessAllow?: SortOrder
+    limitType?: SortOrder
+    limitValue?: SortOrder
+    limitReset?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type ApiKeyAvgOrderByAggregateInput = {
+    limitValue?: SortOrder
   }
 
   export type ApiKeyMaxOrderByAggregateInput = {
     id?: SortOrder
     key?: SortOrder
     name?: SortOrder
+    note?: SortOrder
     machineId?: SortOrder
     userId?: SortOrder
     isActive?: SortOrder
+    accessRestricted?: SortOrder
+    limitType?: SortOrder
+    limitValue?: SortOrder
+    limitReset?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -20282,10 +20748,46 @@ export namespace Prisma {
     id?: SortOrder
     key?: SortOrder
     name?: SortOrder
+    note?: SortOrder
     machineId?: SortOrder
     userId?: SortOrder
     isActive?: SortOrder
+    accessRestricted?: SortOrder
+    limitType?: SortOrder
+    limitValue?: SortOrder
+    limitReset?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type ApiKeySumOrderByAggregateInput = {
+    limitValue?: SortOrder
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type ComboCountOrderByAggregateInput = {
@@ -20343,29 +20845,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
-  }
-  export type JsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
   export type UsageHistoryCountOrderByAggregateInput = {
@@ -20446,32 +20925,6 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
-  }
-  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedJsonNullableFilter<$PrismaModel>
-    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type UsageDailyCountOrderByAggregateInput = {
@@ -20561,17 +21014,6 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
   export type ChatShareCountOrderByAggregateInput = {
     id?: SortOrder
     fromUserId?: SortOrder
@@ -20608,20 +21050,6 @@ export namespace Prisma {
     readAt?: SortOrder
   }
 
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -20654,8 +21082,8 @@ export namespace Prisma {
     set?: Date | string
   }
 
-  export type FloatFieldUpdateOperationsInput = {
-    set?: number
+  export type NullableFloatFieldUpdateOperationsInput = {
+    set?: number | null
     increment?: number
     decrement?: number
     multiply?: number
@@ -20664,6 +21092,14 @@ export namespace Prisma {
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
     set?: Date | string | null
+  }
+
+  export type FloatFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -20865,20 +21301,45 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
-  export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
     lt?: number | FloatFieldRefInput<$PrismaModel>
     lte?: number | FloatFieldRefInput<$PrismaModel>
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedFloatFilter<$PrismaModel>
-    _min?: NestedFloatFilter<$PrismaModel>
-    _max?: NestedFloatFilter<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -20904,29 +21365,20 @@ export namespace Prisma {
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
-  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
   }
 
 

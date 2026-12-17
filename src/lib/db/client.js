@@ -84,7 +84,7 @@ async function initPrisma() {
   state.provider = provider;
   if (!global._prismaLogged) {
     global._prismaLogged = true;
-    console.log(`[DB] Prisma connected (${provider})`);
+    console.log(`[DB] Prisma connected — provider=${provider} target=${describeDatabaseTarget()}`);
   }
   return client;
 }
@@ -115,6 +115,20 @@ export async function getPrisma() {
 
 export function getActiveProvider() {
   return state.provider || resolveDatabaseProvider();
+}
+
+/** Host/db only — never logs credentials from DATABASE_URL. */
+export function describeDatabaseTarget(url = process.env.DATABASE_URL) {
+  const raw = String(url || "").trim();
+  if (!raw) return "(DATABASE_URL unset)";
+  try {
+    const parsed = new URL(raw);
+    const dbName = decodeURIComponent(parsed.pathname.replace(/^\//, "")) || "(default)";
+    const host = parsed.host || "(unknown host)";
+    return `${parsed.protocol}//${host}/${dbName}`;
+  } catch {
+    return "(invalid DATABASE_URL)";
+  }
 }
 
 export async function disconnectPrisma() {

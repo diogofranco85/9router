@@ -26,7 +26,12 @@
 // The same context enforces per-key limits on ANY key (restricted or not): an
 // expired key gets 401, a key over its USD/token limit gets 429. Both carry
 // x-should-retry:false so SDK clients do not hammer a hard limit.
-import { getApiKeyByKey, getApiKeyPeriodUsage } from "@/lib/db/repos/apiKeysRepo.js";
+import {
+  getApiKeyByKey,
+  getApiKeyPeriodUsage,
+  getUserPeriodUsage,
+} from "@/lib/db/repos/apiKeysRepo.js";
+import { getUserById } from "@/lib/db/repos/usersRepo.js";
 import { isKeyExpired, keyLimitStatus, formatLimitAmount } from "@/shared/utils/keyLimits.js";
 import { getCombos } from "@/lib/db/repos/combosRepo.js";
 import { getModelInfo, getComboModels } from "./model.js";
@@ -73,7 +78,18 @@ function keyLimitResponse(status, type, code, message, retryAfterSec) {
   return new Response(JSON.stringify({ type: "error", error: { type, code, message } }), { status, headers });
 }
 
-/** 401 when the key is expired, 429 when it is over its limit, else null. */
+function quotaExceededResponse(label, status, now) {
+  const { type, value, reset } = status.limit;
+  const period = reset === "never" ? "total" : reset;
+  const used = formatLimitAmount(type, status.used);
+  log.warn("AUTH", `key-limits: ${label} used ${used} of its ${period} limit ${formatLimitAmount(type, value)}`);
+  const tail = status.resetsAt ? ` Resets at ${status.resetsAt}.` : " Raise the limit in the dashboard to continue.";
+  const retryAfterSec = status.resetsAt ? Math.max(1, Math.ceil((new Date(status.resetsAt) - now) / 1000)) : null;
+  return keyLimitResponse(HTTP_STATUS.RATE_LIMITED, "rate_limit_error", "quota_exceeded",
+    `${label} reached its ${period} limit of ${formatLimitAmount(type, value)} (${used} used).${tail}`, retryAfterSec);
+}
+
+/** 401 when the key/user is expired, 429 when over key or user limit, else null. */
 export async function checkKeyLimits(record, now = new Date()) {
   const name = record.name || record.id;
   if (isKeyExpired(record, now)) {
@@ -81,17 +97,33 @@ export async function checkKeyLimits(record, now = new Date()) {
     return keyLimitResponse(HTTP_STATUS.UNAUTHORIZED, "authentication_error", "key_expired",
       `API key "${name}" expired at ${record.expiresAt}.`);
   }
-  if (!record.limit) return null;
-  const status = keyLimitStatus(record, await getApiKeyPeriodUsage(record.key, record.limit.reset, now), now);
-  if (!status.blocked) return null;
-  const { type, value, reset } = record.limit;
-  const period = reset === "never" ? "total" : reset;
-  const used = formatLimitAmount(type, status.used);
-  log.warn("AUTH", `key-limits: key "${name}" used ${used} of its ${period} limit ${formatLimitAmount(type, value)}`);
-  const tail = status.resetsAt ? ` Resets at ${status.resetsAt}.` : " Raise the limit in the dashboard to continue.";
-  const retryAfterSec = status.resetsAt ? Math.max(1, Math.ceil((new Date(status.resetsAt) - now) / 1000)) : null;
-  return keyLimitResponse(HTTP_STATUS.RATE_LIMITED, "rate_limit_error", "quota_exceeded",
-    `API key "${name}" reached its ${period} limit of ${formatLimitAmount(type, value)} (${used} used).${tail}`, retryAfterSec);
+
+  if (record.limit) {
+    const status = keyLimitStatus(record, await getApiKeyPeriodUsage(record.key, record.limit.reset, now), now);
+    if (status?.blocked) {
+      return quotaExceededResponse(`API key "${name}"`, status, now);
+    }
+  }
+
+  // Owning user can also carry a usage ceiling / expiry that applies to all their keys.
+  if (!record.userId) return null;
+  const user = await getUserById(record.userId);
+  if (!user) return null;
+
+  if (isKeyExpired(user, now)) {
+    log.warn("AUTH", `key-limits: user "${user.email}" expired at ${user.expiresAt}`);
+    return keyLimitResponse(HTTP_STATUS.UNAUTHORIZED, "authentication_error", "key_expired",
+      `User account for API key "${name}" expired at ${user.expiresAt}.`);
+  }
+
+  if (!user.limit) return null;
+  const userStatus = keyLimitStatus(
+    user,
+    await getUserPeriodUsage(user.id, user.limit.reset, now),
+    now,
+  );
+  if (!userStatus?.blocked) return null;
+  return quotaExceededResponse(`User "${user.email}"`, userStatus, now);
 }
 
 /**

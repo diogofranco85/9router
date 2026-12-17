@@ -3,7 +3,9 @@ import {
   getUsers, createUser, countUsers, countDashboardUsers, getProjects, getProjectById,
   getSettings, updateSettings,
 } from "@/lib/localDb";
+import { getUserPeriodUsage } from "@/lib/db/index.js";
 import { requireSession, PERMS } from "@/lib/auth/accessControl";
+import { keyLimitStatus, validateKeyLimitInput } from "@/shared/utils/keyLimits.js";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,10 @@ export async function GET() {
       countDashboardUsers(),
       getProjects(),
     ]);
+    for (const user of users) {
+      const usage = user.limit ? await getUserPeriodUsage(user.id, user.limit.reset) : null;
+      user.limitStatus = keyLimitStatus(user, usage);
+    }
     return NextResponse.json({
       users,
       projects,
@@ -45,6 +51,9 @@ export async function POST(request) {
       const project = await getProjectById(projectId);
       if (!project) return NextResponse.json({ error: "Project not found" }, { status: 400 });
     }
+    const limits = validateKeyLimitInput(body);
+    if (!limits.ok) return NextResponse.json({ error: limits.error }, { status: 400 });
+
     const result = await createUser({
       email,
       name,
@@ -53,6 +62,7 @@ export async function POST(request) {
       permChat: body?.permChat !== false,
       permApi: body?.permApi !== false,
       mustChangePassword: true,
+      ...limits.value,
     });
 
     // Auto-enable access control when first user is created
