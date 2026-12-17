@@ -30,11 +30,17 @@ export default function HowItWorks() {
 
           {/* Step 2: 9Router Hub */}
           <div className="flex flex-col gap-6 relative group md:items-center md:text-center">
-            <div className="w-24 h-24 rounded-2xl bg-[#1a1a1a] border-2 border-[#e56a4a] flex items-center justify-center shadow-[var(--shadow-soft)] z-10 mx-auto">
-              <span className="material-symbols-outlined text-4xl text-[#e56a4a] animate-pulse">hub</span>
+            <div className="w-24 h-24 rounded-2xl bg-[#1a1a1a] border-2 border-[#e56a4a] flex items-center justify-center shadow-[var(--shadow-soft)] z-10 mx-auto p-3">
+              <img
+                src="/logo-dark.png"
+                alt="Frani IA"
+                className="h-10 w-auto max-w-full object-contain animate-pulse"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <div>
-              <h3 className="text-xl font-bold mb-2 text-[#e56a4a]">2. 9Router Hub</h3>
+              <h3 className="text-xl font-bold mb-2 text-[#e56a4a]">2. Frani IA Hub</h3>
               <p className="text-sm text-white/60">
                 Our engine analyzes the prompt, checks provider health, and routes for lowest latency or cost.
               </p>

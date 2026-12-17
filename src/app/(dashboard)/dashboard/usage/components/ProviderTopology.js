@@ -122,15 +122,19 @@ function RouterNode({ data }) {
       <Handle type="source" position={Position.Right} id="right" className="!bg-transparent !border-0 !w-0 !h-0" />
 
       <img
-        src="/favicon.svg"
-        alt="9Router"
-        className={`w-6 h-6 mr-2 ${powering ? "topology-router-icon" : ""}`}
+        src="/logo-dark.png"
+        alt="Frani IA"
+        className={`h-6 w-auto max-w-[110px] mr-1 object-contain dark:block hidden ${powering ? "topology-router-icon" : ""}`}
         loading="lazy"
         decoding="async"
       />
-      <span className={`text-sm font-bold ${powering ? "topology-router-label text-primary" : "text-text-main"}`}>
-        9Router
-      </span>
+      <img
+        src="/logo.png"
+        alt="Frani IA"
+        className={`h-6 w-auto max-w-[110px] mr-1 object-contain block dark:hidden ${powering ? "topology-router-icon" : ""}`}
+        loading="lazy"
+        decoding="async"
+      />
       {data.activeCount > 0 && (
         <span className="topology-router-badge ml-2 px-1.5 py-0.5 rounded-full bg-brand-600 text-white text-xs font-bold tabular-nums">
           {data.activeCount}

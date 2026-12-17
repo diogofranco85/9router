@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Card, Button, Input } from "@/shared/components";
+import BrandLogo from "@/shared/components/BrandLogo";
 
 export default function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -81,7 +82,9 @@ export default function ChangePasswordPage() {
     <div className="min-h-screen flex items-center justify-center bg-bg p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary mb-2">9Router</h1>
+          <div className="mb-3 flex justify-center">
+            <BrandLogo height={48} priority className="max-w-[220px]" imgClassName="max-w-full" />
+          </div>
           <p className="text-text-muted">You must set a new password before continuing</p>
           {email && <p className="text-sm text-text-muted mt-1">{email}</p>}
         </div>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Card, Button, Input, Toggle, Modal } from "@/shared/components";
+import BrandLogo from "@/shared/components/BrandLogo";
 import { ConfirmModal } from "@/shared/components/Modal";
 import { registerPasskey, supportsPasskeys } from "@/shared/utils/webauthnClient";
 
@@ -274,8 +275,12 @@ export default function AccountPageClient() {
     <div className="min-h-dvh bg-bg">
       <header className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
         <div className="flex items-center gap-3">
-          <Link href={showDashboard ? "/dashboard" : showChat ? "/chat" : "/account"} className="text-lg font-bold text-primary">
-            9Router
+          <Link
+            href={showDashboard ? "/dashboard" : showChat ? "/chat" : "/account"}
+            className="inline-flex items-center"
+            aria-label="Frani IA"
+          >
+            <BrandLogo height={28} className="max-w-[140px]" imgClassName="max-w-full" />
           </Link>
           <span className="text-sm text-text-muted">Account</span>
         </div>

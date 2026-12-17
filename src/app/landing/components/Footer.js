@@ -1,5 +1,7 @@
 "use client";
 
+import BrandLogo from "@/shared/components/BrandLogo";
+
 export default function Footer() {
   return (
     <footer className="border-t border-[#3a3a3a] bg-[#1a1a1a] pt-16 pb-8 px-6">
@@ -7,11 +9,8 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 mb-16">
           {/* Brand */}
           <div className="col-span-2 lg:col-span-2">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="size-6 rounded bg-[#e56a4a] flex items-center justify-center text-white">
-                <span className="material-symbols-outlined text-[16px]">hub</span>
-              </div>
-              <h3 className="text-white text-lg font-bold">9Router</h3>
+            <div className="mb-6">
+              <BrandLogo variant="dark" height={32} className="max-w-[160px]" imgClassName="max-w-full" />
             </div>
             <p className="text-white/50 text-sm max-w-xs mb-6">
               The unified endpoint for AI generation. Connect, route, and manage your AI providers with ease.

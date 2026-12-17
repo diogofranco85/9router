@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button, Card } from "@/shared/components";
+import BrandLogo from "@/shared/components/BrandLogo";
 
 /**
  * Shared fallback UI for error / not-found pages — matches login/landing look.
@@ -21,7 +22,11 @@ export default function ErrorPageView({
     <>
       {showBrand ? (
         <div className={embedded ? "mb-4 text-center" : "mb-8 text-center"}>
-          {!embedded && <p className="mb-2 text-3xl font-bold text-primary">9Router</p>}
+          {!embedded && (
+            <div className="mb-3 flex justify-center">
+              <BrandLogo height={44} className="max-w-[200px]" imgClassName="max-w-full" />
+            </div>
+          )}
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-text-muted">{code}</p>
         </div>
       ) : null}
