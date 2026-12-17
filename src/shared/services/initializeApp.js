@@ -4,6 +4,11 @@ import { dirname, join } from "path";
 import { existsSync } from "fs";
 import { cleanupProviderConnections, getSettings, updateSettings, getApiKeys } from "@/lib/localDb";
 import {
+  resolveDatabaseProvider,
+  describeDatabaseTarget,
+  getPrisma,
+} from "@/lib/db/client.js";
+import {
   enableTunnel, enableTailscale,
   isTunnelManuallyDisabled, isTunnelReconnecting, isTailscaleReconnecting,
   getTunnelService, getTailscaleService, setTunnelUnexpectedExitCallback,
@@ -51,6 +56,13 @@ const g = global.__appSingleton ??= {
 
 export async function initializeApp() {
   try {
+    const provider = resolveDatabaseProvider();
+    console.log(
+      `[InitApp] Database configured — provider=${provider || "(unset)"} target=${describeDatabaseTarget()}`,
+    );
+    // Connect early so the provider shows in logs before deferred startup work.
+    getPrisma().catch((e) => console.error("[InitApp] Database connect failed:", e.message));
+
     // Register cleanup + exit-respawn callback immediately so signals and
     // unexpected cloudflared exits are handled even during the deferred window.
     if (!g.signalHandlersRegistered) {
@@ -120,9 +132,13 @@ async function runHeavyStartup() {
     .catch((e) => console.log("[BackgroundTokenRefresh] scheduler start failed:", e.message));
 }
 
+// Cheap local check: keeps the scheduler module (and its provider graph) unloaded
+// when nothing opted in. An enabled schedule counts on its own.
 function hasQuotaAutoPingEnabled(settings) {
-  return [settings?.claudeAutoPing, settings?.codexAutoPing]
-    .some((config) => Object.values(config?.connections || {}).some(Boolean));
+  return [settings?.claudeAutoPing, settings?.codexAutoPing].some((config) => (
+    Object.values(config?.connections || {}).some(Boolean)
+    || Object.values(config?.schedules || {}).some((schedule) => schedule?.enabled === true)
+  ));
 }
 
 async function autoStartMitm(settings) {

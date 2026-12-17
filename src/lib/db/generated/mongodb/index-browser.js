@@ -166,6 +166,10 @@ exports.Prisma.UserScalarFieldEnum = {
   permChat: 'permChat',
   permApi: 'permApi',
   projectId: 'projectId',
+  limitType: 'limitType',
+  limitValue: 'limitValue',
+  limitReset: 'limitReset',
+  expiresAt: 'expiresAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -182,9 +186,16 @@ exports.Prisma.ApiKeyScalarFieldEnum = {
   id: 'id',
   key: 'key',
   name: 'name',
+  note: 'note',
   machineId: 'machineId',
   userId: 'userId',
   isActive: 'isActive',
+  accessRestricted: 'accessRestricted',
+  accessAllow: 'accessAllow',
+  limitType: 'limitType',
+  limitValue: 'limitValue',
+  limitReset: 'limitReset',
+  expiresAt: 'expiresAt',
   createdAt: 'createdAt'
 };
 

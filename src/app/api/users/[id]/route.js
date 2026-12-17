@@ -3,6 +3,7 @@ import {
   getUserById, updateUser, resetUserPassword, countDashboardUsers, getProjectById,
 } from "@/lib/localDb";
 import { requireSession, PERMS } from "@/lib/auth/accessControl";
+import { validateKeyLimitInput } from "@/shared/utils/keyLimits.js";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,10 @@ export async function PUT(request, { params }) {
       }
       data.projectId = projectId;
     }
+
+    const limits = validateKeyLimitInput(body);
+    if (!limits.ok) return NextResponse.json({ error: limits.error }, { status: 400 });
+    Object.assign(data, limits.value);
 
     // Prevent lockout: last dashboard user cannot lose dashboard or be blocked while blockEnvPassword is on
     const losingDashboard =

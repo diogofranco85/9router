@@ -16,21 +16,42 @@ RUN if [ "$ALPINE_MIRROR" != "dl-cdn.alpinelinux.org" ]; then \
 
 FROM base AS builder
 ARG NPM_REGISTRY
+# Build-time only (Dokploy → Build Time Arguments). Runtime DB comes from
+# Dokploy Environment on the runner — never bake production credentials here.
+ARG DATABASE_URL
+ARG DATABASE_PROVIDER
+ENV DATABASE_URL=${DATABASE_URL}
+ENV DATABASE_PROVIDER=${DATABASE_PROVIDER}
 
 RUN apk add --no-cache python3 make g++ linux-headers
 
 COPY package.json ./
 COPY prisma ./prisma
 COPY scripts/prisma-generate.mjs ./scripts/prisma-generate.mjs
-# Dummy DB so prisma generate + next build page collection succeed (runtime overrides)
-ENV DATABASE_URL="postgresql://build:build@localhost:5432/build"
-ENV DATABASE_PROVIDER=postgres
 RUN --mount=type=cache,target=/root/.npm \
   npm install
 
 COPY . ./
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run prisma:generate && npm run build
+
+# https://github.com/decolua/9router/issues/5245
+# wreq-js and playwright-core are lazy runtime dependencies (loaded by
+# lazyRuntime.js via createRequire). Next standalone tracing does not include
+# them, so OpenCode Free fails with HTTP 502 ("resolve is undefined").
+# Install them (with their native bindings/transitive deps) in an isolated dir
+# so the runner stage can copy them into /app/node_modules.
+RUN --mount=type=cache,target=/root/.npm \
+    mkdir -p /opt/lazy-runtime && cd /opt/lazy-runtime && \
+    npm init -y >/dev/null && \
+    npm install --no-save \
+      --registry="${NPM_REGISTRY}" \
+      --fetch-retries=5 \
+      --fetch-retry-factor=2 \
+      --fetch-retry-mintimeout=10000 \
+      --fetch-retry-maxtimeout=120000 \
+      --fetch-timeout=300000 \
+      wreq-js playwright-core
 
 FROM ${NODE_IMAGE} AS runner
 ARG ALPINE_MIRROR
@@ -44,11 +65,8 @@ RUN if [ "$ALPINE_MIRROR" != "dl-cdn.alpinelinux.org" ]; then \
 LABEL org.opencontainers.image.title="9router" \
       org.opencontainers.image.version="${APP_VERSION}"
 
-ENV NODE_ENV=production
-ENV PORT=20128
-ENV HOSTNAME=0.0.0.0
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV DATA_DIR=/app/data
+# Runtime config (NODE_ENV, PORT, HOSTNAME, DATA_DIR, …) comes from Dokploy
+# Environment — do not bake deploy values into the image.
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/static ./.next/static
@@ -66,6 +84,11 @@ COPY --from=builder /app/node_modules/next ./node_modules/next
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma/client ./node_modules/@prisma/client
+# node-machine-id is createRequire-loaded at runtime; tracing omits it.
+COPY --from=builder /app/node_modules/node-machine-id ./node_modules/node-machine-id
+# wreq-js + playwright-core (and deps) are lazy-loaded at runtime and omitted by
+# tracing. See https://github.com/decolua/9router/issues/5245
+COPY --from=builder /opt/lazy-runtime/node_modules/. ./node_modules/
 
 RUN mkdir -p /app/data && chown -R node:node /app && \
   mkdir -p /app/data-home && chown node:node /app/data-home && \
@@ -73,8 +96,8 @@ RUN mkdir -p /app/data && chown -R node:node /app && \
 
 # Avoid a full distribution upgrade in the runtime image. It makes builds less
 # reproducible and is unrelated to installing the runtime entrypoint helper.
-# openssl + libc6-compat: Prisma engine on Alpine; su-exec: drop privileges.
-RUN apk add --no-cache su-exec openssl libc6-compat && \
+# openssl + libc6-compat: Prisma engine on Alpine; ffmpeg: media tooling; su-exec: drop privileges.
+RUN apk add --no-cache su-exec ffmpeg openssl libc6-compat && \
   printf '#!/bin/sh\nchown -R node:node /app/data /app/data-home 2>/dev/null\nexec su-exec node "$@"\n' > /entrypoint.sh && \
   chmod +x /entrypoint.sh
 

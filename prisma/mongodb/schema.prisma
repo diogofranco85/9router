@@ -66,16 +66,21 @@ model ProxyPool {
 }
 
 model User {
-  id                 String   @id @map("_id")
-  email              String   @unique
+  id                 String    @id @map("_id")
+  email              String    @unique
   name               String?
   passwordHash       String
-  mustChangePassword Boolean  @default(true)
-  isBlocked          Boolean  @default(false)
-  permDashboard      Boolean  @default(true)
-  permChat           Boolean  @default(true)
-  permApi            Boolean  @default(true)
+  mustChangePassword Boolean   @default(true)
+  isBlocked          Boolean   @default(false)
+  permDashboard      Boolean   @default(true)
+  permChat           Boolean   @default(true)
+  permApi            Boolean   @default(true)
   projectId          String?
+  // Per-user usage limit (USD or tokens per reset) + expiry; null = none.
+  limitType          String?
+  limitValue         Float?
+  limitReset         String?
+  expiresAt          DateTime?
   createdAt          DateTime
   updatedAt          DateTime
 
@@ -95,13 +100,21 @@ model Project {
 }
 
 model ApiKey {
-  id        String   @id @map("_id")
-  key       String   @unique
-  name      String?
-  machineId String?
-  userId    String?
-  isActive  Boolean  @default(true)
-  createdAt DateTime
+  id               String    @id @map("_id")
+  key              String    @unique
+  name             String?
+  note             String?
+  machineId        String?
+  userId           String?
+  isActive         Boolean   @default(true)
+  accessRestricted Boolean   @default(false)
+  accessAllow      Json?
+  // Per-key usage limit (USD or tokens per reset) + expiry; null = none.
+  limitType        String?
+  limitValue       Float?
+  limitReset       String?
+  expiresAt        DateTime?
+  createdAt        DateTime
 
   @@index([userId])
   @@map("apiKeys")
@@ -150,7 +163,8 @@ model UsageHistory {
   @@index([provider])
   @@index([model])
   @@index([connectionId])
-  @@index([userId])
+  @@index([apiKey, timestamp])
+  @@index([userId, timestamp])
   @@index([projectId])
   @@map("usageHistory")
 }

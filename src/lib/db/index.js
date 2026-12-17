@@ -45,6 +45,7 @@ export {
 export {
   getApiKeys, getApiKeysByUserId, getApiKeyById, getApiKeyByKey,
   createApiKey, updateApiKey, deleteApiKey, validateApiKey,
+  getApiKeyPeriodUsage, getUserPeriodUsage,
 } from "./repos/apiKeysRepo.js";
 
 // Combos

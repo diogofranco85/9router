@@ -17,6 +17,7 @@ export {
   createProject, updateProject, deleteProject, countUsersByProject,
   getApiKeys, getApiKeysByUserId, getApiKeyById, getApiKeyByKey,
   createApiKey, updateApiKey, deleteApiKey, validateApiKey,
+  getApiKeyPeriodUsage, getUserPeriodUsage,
   getCombos, getComboById, getComboByName,
   createCombo, updateCombo, deleteCombo,
   getChatSessions, getChatSessionById,

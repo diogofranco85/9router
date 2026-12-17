@@ -3,6 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, Button, Input, Toggle, Modal } from "@/shared/components";
 import { ConfirmModal } from "@/shared/components/Modal";
+import KeyLimitFields, {
+  limitFormFromKey,
+  limitFormError,
+  limitPayloadFromForm,
+} from "@/app/(dashboard)/dashboard/endpoint/components/KeyLimitFields";
+import { KeyLimitBadge, KeyLimitMeter } from "@/app/(dashboard)/dashboard/endpoint/components/KeyLimitStatus";
 
 function emptyForm() {
   return {
@@ -12,6 +18,7 @@ function emptyForm() {
     permDashboard: true,
     permChat: true,
     permApi: true,
+    limits: limitFormFromKey(null),
   };
 }
 
@@ -69,13 +76,19 @@ export default function AccessControlPageClient() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
+    const invalid = limitFormError(form.limits);
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
     setSaving(true);
     setError("");
     try {
+      const { limits, ...rest } = form;
       const res = await fetch("/api/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...rest, ...limitPayloadFromForm(limits) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create user");
@@ -97,6 +110,11 @@ export default function AccessControlPageClient() {
   const handleSaveEdit = async (e) => {
     e.preventDefault();
     if (!editUser) return;
+    const invalid = limitFormError(editUser.limits || limitFormFromKey(editUser));
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
     setSaving(true);
     setError("");
     try {
@@ -110,6 +128,7 @@ export default function AccessControlPageClient() {
           permChat: editUser.permChat,
           permApi: editUser.permApi,
           projectId: editUser.projectId || null,
+          ...limitPayloadFromForm(editUser.limits || limitFormFromKey(editUser)),
         }),
       });
       const data = await res.json();
@@ -266,9 +285,18 @@ export default function AccessControlPageClient() {
                       user.permApi && "API",
                     ].filter(Boolean).join(" · ") || "No permissions"}
                   </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <KeyLimitBadge status={user.limitStatus} />
+                    <KeyLimitMeter status={user.limitStatus} />
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Button size="sm" variant="ghost" icon="edit" onClick={() => setEditUser({ ...user })}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon="edit"
+                    onClick={() => setEditUser({ ...user, limits: limitFormFromKey(user) })}
+                  >
                     Edit
                   </Button>
                   <Button size="sm" variant="ghost" icon="key" onClick={() => handleResetPassword(user)}>
@@ -343,6 +371,20 @@ export default function AccessControlPageClient() {
               </label>
             ))}
           </div>
+          <div className="border-t border-border-subtle pt-3">
+            <p className="mb-2 text-sm font-medium">API usage limit</p>
+            <p className="mb-3 text-xs text-text-muted">
+              Applies across all API keys owned by this user.
+            </p>
+            <KeyLimitFields
+              idPrefix="new-user"
+              value={form.limits}
+              onChange={(limits) => {
+                setError("");
+                setForm((f) => ({ ...f, limits }));
+              }}
+            />
+          </div>
           <p className="text-xs text-text-muted">
             A random password will be generated. The user must change it on first login.
           </p>
@@ -408,6 +450,20 @@ export default function AccessControlPageClient() {
               />
               Blocked
             </label>
+            <div className="border-t border-border-subtle pt-3">
+              <p className="mb-2 text-sm font-medium">API usage limit</p>
+              <p className="mb-3 text-xs text-text-muted">
+                Applies across all API keys owned by this user.
+              </p>
+              <KeyLimitFields
+                idPrefix="edit-user"
+                value={editUser.limits || limitFormFromKey(editUser)}
+                onChange={(limits) => {
+                  setError("");
+                  setEditUser((u) => ({ ...u, limits }));
+                }}
+              />
+            </div>
             <Button type="submit" variant="primary" loading={saving}>
               Save
             </Button>
