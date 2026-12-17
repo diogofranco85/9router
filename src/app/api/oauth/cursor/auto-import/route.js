@@ -76,40 +76,34 @@ const normalize = (value) => {
 };
 
 /**
- * Extract tokens via better-sqlite3 (bundled dependency).
- * This is the preferred strategy — no external CLI required.
+ * Extract tokens via Node's built-in node:sqlite (Node ≥22.5).
+ * No better-sqlite3 / app SQLite dependency — only reads Cursor's local state DB.
  */
-function extractTokensViaBetterSqlite(dbPath) {
-  // Dynamic require so the route stays importable even if native bindings fail
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const Database = require("better-sqlite3");
-  const db = new Database(dbPath, { readonly: true, fileMustExist: true });
+async function extractTokensViaNodeSqlite(dbPath) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const db = new DatabaseSync(dbPath, { readOnly: true });
 
   const query = (key) => {
     const row = db.prepare("SELECT value FROM itemTable WHERE key=? LIMIT 1").get(key);
     return row?.value || null;
   };
 
-  const normalize = (value) => {
-    if (typeof value !== "string") return value;
-    try {
-      const parsed = JSON.parse(value);
-      return typeof parsed === "string" ? parsed : value;
-    } catch {
-      return value;
-    }
-  };
-
   let accessToken = null;
   for (const key of ACCESS_TOKEN_KEYS) {
     const raw = query(key);
-    if (raw) { accessToken = normalize(raw); break; }
+    if (raw) {
+      accessToken = normalize(raw);
+      break;
+    }
   }
 
   let machineId = null;
   for (const key of MACHINE_ID_KEYS) {
     const raw = query(key);
-    if (raw) { machineId = normalize(raw); break; }
+    if (raw) {
+      machineId = normalize(raw);
+      break;
+    }
   }
 
   const refreshToken = normalize(query(REFRESH_TOKEN_KEY));
@@ -120,7 +114,7 @@ function extractTokensViaBetterSqlite(dbPath) {
 
 /**
  * Extract tokens via sqlite3 CLI.
- * Fallback when better-sqlite3 native bindings are unavailable.
+ * Fallback when node:sqlite is unavailable.
  */
 async function extractTokensViaCLI(dbPath) {
   const normalize = (raw) => {
@@ -218,7 +212,8 @@ async function revealCursorSession(tokens) {
 /**
  * GET /api/oauth/cursor/auto-import
  * Auto-detect and extract Cursor tokens from local SQLite database.
- * Strategy: better-sqlite3 → sqlite3 CLI → manual fallback
+ * Strategy: node:sqlite → sqlite3 CLI → manual fallback
+ * (Does not use better-sqlite3 — app persistence is Prisma/Postgres|Mongo.)
  */
 export async function GET() {
   try {
@@ -264,12 +259,12 @@ export async function GET() {
       }
     }
 
-    // Strategy 1: better-sqlite3 (bundled — no external tools required)
+    // Strategy 1: node:sqlite (built-in on Node ≥22.5 — no npm package)
     // Strategy 2: sqlite3 CLI. A decrypt or keychain failure is returned as-is;
     // it is not a missing database driver.
     let extracted = null;
     try {
-      extracted = extractTokensViaBetterSqlite(dbPath);
+      extracted = await extractTokensViaNodeSqlite(dbPath);
     } catch {
       extracted = null;
     }
