@@ -14,14 +14,27 @@ import {
 const EMPTY_PRESET = { name: "", system: "", pairs: [] };
 const PROMPT_FIELD = "w-full rounded-lg border border-border bg-transparent p-2.5 text-sm focus:border-primary focus:outline-none";
 
+function normalizePromptSettings(raw = {}) {
+  const presets = Array.isArray(raw.presets) ? raw.presets : [];
+  const active =
+    typeof raw.active === "string" && presets.some((p) => p.name === raw.active)
+      ? raw.active
+      : presets[0]?.name || "";
+  return {
+    enabled: !!raw.enabled,
+    active,
+    presets,
+  };
+}
+
 function CustomPromptPresets({ settings, onChange }) {
-  const { enabled, presets, active } = settings;
+  const { enabled, presets, active } = normalizePromptSettings(settings);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
-  const selected = presets.find(p => p.name === active);
+  const selected = presets.find((p) => p.name === active);
   const editor = draft || EMPTY_PRESET;
 
   const closeEditor = () => {
@@ -42,7 +55,10 @@ function CustomPromptPresets({ settings, onChange }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not save preset");
-      onChange({ enabled: data.customPromptEnabled, ...data.customPromptConfig });
+      onChange(normalizePromptSettings({
+        enabled: data.customPromptEnabled,
+        ...data.customPromptConfig,
+      }));
       if (patch.customPromptConfig) setDraft(null);
     } catch (err) {
       setError(err.message || "Could not save preset");
@@ -635,7 +651,10 @@ export default function TokenSaverClient() {
           setCavemanLevel(data.cavemanLevel || "full");
           setPonytailEnabled(!!data.ponytailEnabled);
           setPonytailLevel(data.ponytailLevel || "full");
-          setPromptSettings({ enabled: !!data.customPromptEnabled, ...data.customPromptConfig });
+          setPromptSettings(normalizePromptSettings({
+            enabled: !!data.customPromptEnabled,
+            ...data.customPromptConfig,
+          }));
           setReaAllowEnabled(!!data.reaAllowEnabled);
           setPxpipeEnabled(!!data.pxpipeEnabled);
           if (typeof data.pxpipeMinChars === "number") setPxpipeMinChars(data.pxpipeMinChars);

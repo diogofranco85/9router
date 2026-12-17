@@ -196,6 +196,26 @@ export function trackPendingRequest(model, provider, connectionId, started, erro
   }
 
   scheduleStatsEvent("pending");
+  // Lightweight topology highlight — separate from batched usage totals.
+  statsEmitter.emit("activity");
+}
+
+/** Provider ids with at least one in-flight request (for live topology UI). */
+export function getActiveProviders() {
+  const providers = new Set();
+  for (const [modelKey, count] of Object.entries(pendingRequests.byModel)) {
+    if (!(count > 0)) continue;
+    const match = modelKey.match(/^(.*) \((.*)\)$/);
+    if (match?.[2]) providers.add(match[2]);
+  }
+  for (const models of Object.values(pendingRequests.byAccount)) {
+    for (const [modelKey, count] of Object.entries(models || {})) {
+      if (!(count > 0)) continue;
+      const match = modelKey.match(/^(.*) \((.*)\)$/);
+      if (match?.[2]) providers.add(match[2]);
+    }
+  }
+  return [...providers];
 }
 
 export async function getActiveRequests() {
