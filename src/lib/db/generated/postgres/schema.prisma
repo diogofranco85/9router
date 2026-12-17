@@ -81,12 +81,33 @@ model User {
   limitValue         Float?
   limitReset         String?
   expiresAt          DateTime?
+  // MFA: TOTP (authenticator app). Secret kept server-side until disabled.
+  totpSecret         String?
+  totpEnabled        Boolean   @default(false)
+  totpUpdatedAt      DateTime?
   createdAt          DateTime
   updatedAt          DateTime
 
   @@index([email])
   @@index([projectId])
   @@map("users")
+}
+
+model UserPasskey {
+  id           String    @id
+  userId       String
+  credentialId String    @unique
+  publicKey    String
+  counter      Int       @default(0)
+  transports   Json?
+  deviceType   String?
+  backedUp     Boolean   @default(false)
+  name         String?
+  createdAt    DateTime
+  lastUsedAt   DateTime?
+
+  @@index([userId])
+  @@map("userPasskeys")
 }
 
 model Project {

@@ -9,7 +9,7 @@ function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
 }
 
-function rowToUser(row, { includeHash = false } = {}) {
+function rowToUser(row, { includeHash = false, includeTotpSecret = false } = {}) {
   if (!row) return null;
   const user = {
     id: row.id,
@@ -23,10 +23,13 @@ function rowToUser(row, { includeHash = false } = {}) {
     projectId: row.projectId || null,
     limit: limitFromColumns(row),
     expiresAt: toIso(row.expiresAt),
+    totpEnabled: row.totpEnabled === true,
+    totpUpdatedAt: toIso(row.totpUpdatedAt),
     createdAt: toIso(row.createdAt),
     updatedAt: toIso(row.updatedAt),
   };
   if (includeHash) user.passwordHash = row.passwordHash;
+  if (includeTotpSecret) user.totpSecret = row.totpSecret || null;
   return user;
 }
 
@@ -72,18 +75,21 @@ export async function getUsers() {
   return rows.map((r) => rowToUser(r));
 }
 
-export async function getUserById(id, { includeHash = false } = {}) {
+export async function getUserById(id, { includeHash = false, includeTotpSecret = false } = {}) {
   const prisma = await getPrisma();
-  return rowToUser(await prisma.user.findUnique({ where: { id } }), { includeHash });
+  return rowToUser(await prisma.user.findUnique({ where: { id } }), {
+    includeHash,
+    includeTotpSecret,
+  });
 }
 
-export async function getUserByEmail(email, { includeHash = false } = {}) {
+export async function getUserByEmail(email, { includeHash = false, includeTotpSecret = false } = {}) {
   const prisma = await getPrisma();
   const normalized = normalizeEmail(email);
   if (!normalized) return null;
   return rowToUser(
     await prisma.user.findUnique({ where: { email: normalized } }),
-    { includeHash },
+    { includeHash, includeTotpSecret },
   );
 }
 
@@ -203,9 +209,54 @@ export async function resetUserPassword(id) {
 export async function deleteUser(id) {
   const prisma = await getPrisma();
   try {
+    await prisma.userPasskey.deleteMany({ where: { userId: id } }).catch(() => {});
     await prisma.user.delete({ where: { id } });
     return true;
   } catch {
     return false;
   }
+}
+
+/** Store a pending TOTP secret (not enabled until verified). */
+export async function setUserTotpSecret(id, secret) {
+  const prisma = await getPrisma();
+  const updated = await prisma.user.update({
+    where: { id },
+    data: {
+      totpSecret: secret,
+      totpEnabled: false,
+      totpUpdatedAt: new Date(),
+      updatedAt: new Date(),
+    },
+  });
+  return rowToUser(updated, { includeTotpSecret: true });
+}
+
+export async function enableUserTotp(id) {
+  const prisma = await getPrisma();
+  const row = await prisma.user.findUnique({ where: { id } });
+  if (!row?.totpSecret) throw new Error("No TOTP secret to enable");
+  const updated = await prisma.user.update({
+    where: { id },
+    data: {
+      totpEnabled: true,
+      totpUpdatedAt: new Date(),
+      updatedAt: new Date(),
+    },
+  });
+  return rowToUser(updated);
+}
+
+export async function disableUserTotp(id) {
+  const prisma = await getPrisma();
+  const updated = await prisma.user.update({
+    where: { id },
+    data: {
+      totpSecret: null,
+      totpEnabled: false,
+      totpUpdatedAt: new Date(),
+      updatedAt: new Date(),
+    },
+  });
+  return rowToUser(updated);
 }

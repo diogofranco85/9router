@@ -177,8 +177,25 @@ exports.Prisma.UserScalarFieldEnum = {
   limitValue: 'limitValue',
   limitReset: 'limitReset',
   expiresAt: 'expiresAt',
+  totpSecret: 'totpSecret',
+  totpEnabled: 'totpEnabled',
+  totpUpdatedAt: 'totpUpdatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.UserPasskeyScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  credentialId: 'credentialId',
+  publicKey: 'publicKey',
+  counter: 'counter',
+  transports: 'transports',
+  deviceType: 'deviceType',
+  backedUp: 'backedUp',
+  name: 'name',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt'
 };
 
 exports.Prisma.ProjectScalarFieldEnum = {
@@ -320,6 +337,7 @@ exports.Prisma.ModelName = {
   ProviderNode: 'ProviderNode',
   ProxyPool: 'ProxyPool',
   User: 'User',
+  UserPasskey: 'UserPasskey',
   Project: 'Project',
   ApiKey: 'ApiKey',
   Combo: 'Combo',

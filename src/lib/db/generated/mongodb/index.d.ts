@@ -44,6 +44,11 @@ export type ProxyPool = $Result.DefaultSelection<Prisma.$ProxyPoolPayload>
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model UserPasskey
+ * 
+ */
+export type UserPasskey = $Result.DefaultSelection<Prisma.$UserPasskeyPayload>
+/**
  * Model Project
  * 
  */
@@ -233,6 +238,16 @@ export class PrismaClient<
     * ```
     */
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.userPasskey`: Exposes CRUD operations for the **UserPasskey** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserPasskeys
+    * const userPasskeys = await prisma.userPasskey.findMany()
+    * ```
+    */
+  get userPasskey(): Prisma.UserPasskeyDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.project`: Exposes CRUD operations for the **Project** model.
@@ -770,6 +785,7 @@ export namespace Prisma {
     ProviderNode: 'ProviderNode',
     ProxyPool: 'ProxyPool',
     User: 'User',
+    UserPasskey: 'UserPasskey',
     Project: 'Project',
     ApiKey: 'ApiKey',
     Combo: 'Combo',
@@ -797,7 +813,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "meta" | "settings" | "providerConnection" | "providerNode" | "proxyPool" | "user" | "project" | "apiKey" | "combo" | "kv" | "usageHistory" | "usageDaily" | "requestDetail" | "chatSession" | "chatShare"
+      modelProps: "meta" | "settings" | "providerConnection" | "providerNode" | "proxyPool" | "user" | "userPasskey" | "project" | "apiKey" | "combo" | "kv" | "usageHistory" | "usageDaily" | "requestDetail" | "chatSession" | "chatShare"
       txIsolationLevel: never
     }
     model: {
@@ -1242,6 +1258,80 @@ export namespace Prisma {
           count: {
             args: Prisma.UserCountArgs<ExtArgs>
             result: $Utils.Optional<UserCountAggregateOutputType> | number
+          }
+        }
+      }
+      UserPasskey: {
+        payload: Prisma.$UserPasskeyPayload<ExtArgs>
+        fields: Prisma.UserPasskeyFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserPasskeyFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserPasskeyPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserPasskeyFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserPasskeyPayload>
+          }
+          findFirst: {
+            args: Prisma.UserPasskeyFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserPasskeyPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserPasskeyFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserPasskeyPayload>
+          }
+          findMany: {
+            args: Prisma.UserPasskeyFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserPasskeyPayload>[]
+          }
+          create: {
+            args: Prisma.UserPasskeyCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserPasskeyPayload>
+          }
+          createMany: {
+            args: Prisma.UserPasskeyCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.UserPasskeyDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserPasskeyPayload>
+          }
+          update: {
+            args: Prisma.UserPasskeyUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserPasskeyPayload>
+          }
+          deleteMany: {
+            args: Prisma.UserPasskeyDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserPasskeyUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.UserPasskeyUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserPasskeyPayload>
+          }
+          aggregate: {
+            args: Prisma.UserPasskeyAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserPasskey>
+          }
+          groupBy: {
+            args: Prisma.UserPasskeyGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserPasskeyGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.UserPasskeyFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.UserPasskeyAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.UserPasskeyCountArgs<ExtArgs>
+            result: $Utils.Optional<UserPasskeyCountAggregateOutputType> | number
           }
         }
       }
@@ -1996,6 +2086,7 @@ export namespace Prisma {
     providerNode?: ProviderNodeOmit
     proxyPool?: ProxyPoolOmit
     user?: UserOmit
+    userPasskey?: UserPasskeyOmit
     project?: ProjectOmit
     apiKey?: ApiKeyOmit
     combo?: ComboOmit
@@ -6843,6 +6934,9 @@ export namespace Prisma {
     limitValue: number | null
     limitReset: string | null
     expiresAt: Date | null
+    totpSecret: string | null
+    totpEnabled: boolean | null
+    totpUpdatedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -6862,6 +6956,9 @@ export namespace Prisma {
     limitValue: number | null
     limitReset: string | null
     expiresAt: Date | null
+    totpSecret: string | null
+    totpEnabled: boolean | null
+    totpUpdatedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -6881,6 +6978,9 @@ export namespace Prisma {
     limitValue: number
     limitReset: number
     expiresAt: number
+    totpSecret: number
+    totpEnabled: number
+    totpUpdatedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -6910,6 +7010,9 @@ export namespace Prisma {
     limitValue?: true
     limitReset?: true
     expiresAt?: true
+    totpSecret?: true
+    totpEnabled?: true
+    totpUpdatedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -6929,6 +7032,9 @@ export namespace Prisma {
     limitValue?: true
     limitReset?: true
     expiresAt?: true
+    totpSecret?: true
+    totpEnabled?: true
+    totpUpdatedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -6948,6 +7054,9 @@ export namespace Prisma {
     limitValue?: true
     limitReset?: true
     expiresAt?: true
+    totpSecret?: true
+    totpEnabled?: true
+    totpUpdatedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -7054,6 +7163,9 @@ export namespace Prisma {
     limitValue: number | null
     limitReset: string | null
     expiresAt: Date | null
+    totpSecret: string | null
+    totpEnabled: boolean
+    totpUpdatedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: UserCountAggregateOutputType | null
@@ -7092,6 +7204,9 @@ export namespace Prisma {
     limitValue?: boolean
     limitReset?: boolean
     expiresAt?: boolean
+    totpSecret?: boolean
+    totpEnabled?: boolean
+    totpUpdatedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["user"]>
@@ -7113,11 +7228,14 @@ export namespace Prisma {
     limitValue?: boolean
     limitReset?: boolean
     expiresAt?: boolean
+    totpSecret?: boolean
+    totpEnabled?: boolean
+    totpUpdatedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "mustChangePassword" | "isBlocked" | "permDashboard" | "permChat" | "permApi" | "projectId" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "mustChangePassword" | "isBlocked" | "permDashboard" | "permChat" | "permApi" | "projectId" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "totpSecret" | "totpEnabled" | "totpUpdatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
@@ -7137,6 +7255,9 @@ export namespace Prisma {
       limitValue: number | null
       limitReset: string | null
       expiresAt: Date | null
+      totpSecret: string | null
+      totpEnabled: boolean
+      totpUpdatedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["user"]>
@@ -7545,6 +7666,9 @@ export namespace Prisma {
     readonly limitValue: FieldRef<"User", 'Float'>
     readonly limitReset: FieldRef<"User", 'String'>
     readonly expiresAt: FieldRef<"User", 'DateTime'>
+    readonly totpSecret: FieldRef<"User", 'String'>
+    readonly totpEnabled: FieldRef<"User", 'Boolean'>
+    readonly totpUpdatedAt: FieldRef<"User", 'DateTime'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
   }
@@ -7892,6 +8016,1034 @@ export namespace Prisma {
      * Omit specific fields from the User
      */
     omit?: UserOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UserPasskey
+   */
+
+  export type AggregateUserPasskey = {
+    _count: UserPasskeyCountAggregateOutputType | null
+    _avg: UserPasskeyAvgAggregateOutputType | null
+    _sum: UserPasskeySumAggregateOutputType | null
+    _min: UserPasskeyMinAggregateOutputType | null
+    _max: UserPasskeyMaxAggregateOutputType | null
+  }
+
+  export type UserPasskeyAvgAggregateOutputType = {
+    counter: number | null
+  }
+
+  export type UserPasskeySumAggregateOutputType = {
+    counter: number | null
+  }
+
+  export type UserPasskeyMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    credentialId: string | null
+    publicKey: string | null
+    counter: number | null
+    deviceType: string | null
+    backedUp: boolean | null
+    name: string | null
+    createdAt: Date | null
+    lastUsedAt: Date | null
+  }
+
+  export type UserPasskeyMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    credentialId: string | null
+    publicKey: string | null
+    counter: number | null
+    deviceType: string | null
+    backedUp: boolean | null
+    name: string | null
+    createdAt: Date | null
+    lastUsedAt: Date | null
+  }
+
+  export type UserPasskeyCountAggregateOutputType = {
+    id: number
+    userId: number
+    credentialId: number
+    publicKey: number
+    counter: number
+    transports: number
+    deviceType: number
+    backedUp: number
+    name: number
+    createdAt: number
+    lastUsedAt: number
+    _all: number
+  }
+
+
+  export type UserPasskeyAvgAggregateInputType = {
+    counter?: true
+  }
+
+  export type UserPasskeySumAggregateInputType = {
+    counter?: true
+  }
+
+  export type UserPasskeyMinAggregateInputType = {
+    id?: true
+    userId?: true
+    credentialId?: true
+    publicKey?: true
+    counter?: true
+    deviceType?: true
+    backedUp?: true
+    name?: true
+    createdAt?: true
+    lastUsedAt?: true
+  }
+
+  export type UserPasskeyMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    credentialId?: true
+    publicKey?: true
+    counter?: true
+    deviceType?: true
+    backedUp?: true
+    name?: true
+    createdAt?: true
+    lastUsedAt?: true
+  }
+
+  export type UserPasskeyCountAggregateInputType = {
+    id?: true
+    userId?: true
+    credentialId?: true
+    publicKey?: true
+    counter?: true
+    transports?: true
+    deviceType?: true
+    backedUp?: true
+    name?: true
+    createdAt?: true
+    lastUsedAt?: true
+    _all?: true
+  }
+
+  export type UserPasskeyAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserPasskey to aggregate.
+     */
+    where?: UserPasskeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserPasskeys to fetch.
+     */
+    orderBy?: UserPasskeyOrderByWithRelationInput | UserPasskeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserPasskeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserPasskeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserPasskeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserPasskeys
+    **/
+    _count?: true | UserPasskeyCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: UserPasskeyAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UserPasskeySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserPasskeyMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserPasskeyMaxAggregateInputType
+  }
+
+  export type GetUserPasskeyAggregateType<T extends UserPasskeyAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserPasskey]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserPasskey[P]>
+      : GetScalarType<T[P], AggregateUserPasskey[P]>
+  }
+
+
+
+
+  export type UserPasskeyGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserPasskeyWhereInput
+    orderBy?: UserPasskeyOrderByWithAggregationInput | UserPasskeyOrderByWithAggregationInput[]
+    by: UserPasskeyScalarFieldEnum[] | UserPasskeyScalarFieldEnum
+    having?: UserPasskeyScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserPasskeyCountAggregateInputType | true
+    _avg?: UserPasskeyAvgAggregateInputType
+    _sum?: UserPasskeySumAggregateInputType
+    _min?: UserPasskeyMinAggregateInputType
+    _max?: UserPasskeyMaxAggregateInputType
+  }
+
+  export type UserPasskeyGroupByOutputType = {
+    id: string
+    userId: string
+    credentialId: string
+    publicKey: string
+    counter: number
+    transports: JsonValue | null
+    deviceType: string | null
+    backedUp: boolean
+    name: string | null
+    createdAt: Date
+    lastUsedAt: Date | null
+    _count: UserPasskeyCountAggregateOutputType | null
+    _avg: UserPasskeyAvgAggregateOutputType | null
+    _sum: UserPasskeySumAggregateOutputType | null
+    _min: UserPasskeyMinAggregateOutputType | null
+    _max: UserPasskeyMaxAggregateOutputType | null
+  }
+
+  type GetUserPasskeyGroupByPayload<T extends UserPasskeyGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserPasskeyGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserPasskeyGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserPasskeyGroupByOutputType[P]>
+            : GetScalarType<T[P], UserPasskeyGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserPasskeySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    credentialId?: boolean
+    publicKey?: boolean
+    counter?: boolean
+    transports?: boolean
+    deviceType?: boolean
+    backedUp?: boolean
+    name?: boolean
+    createdAt?: boolean
+    lastUsedAt?: boolean
+  }, ExtArgs["result"]["userPasskey"]>
+
+
+
+  export type UserPasskeySelectScalar = {
+    id?: boolean
+    userId?: boolean
+    credentialId?: boolean
+    publicKey?: boolean
+    counter?: boolean
+    transports?: boolean
+    deviceType?: boolean
+    backedUp?: boolean
+    name?: boolean
+    createdAt?: boolean
+    lastUsedAt?: boolean
+  }
+
+  export type UserPasskeyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "credentialId" | "publicKey" | "counter" | "transports" | "deviceType" | "backedUp" | "name" | "createdAt" | "lastUsedAt", ExtArgs["result"]["userPasskey"]>
+
+  export type $UserPasskeyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserPasskey"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      credentialId: string
+      publicKey: string
+      counter: number
+      transports: Prisma.JsonValue | null
+      deviceType: string | null
+      backedUp: boolean
+      name: string | null
+      createdAt: Date
+      lastUsedAt: Date | null
+    }, ExtArgs["result"]["userPasskey"]>
+    composites: {}
+  }
+
+  type UserPasskeyGetPayload<S extends boolean | null | undefined | UserPasskeyDefaultArgs> = $Result.GetResult<Prisma.$UserPasskeyPayload, S>
+
+  type UserPasskeyCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserPasskeyFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserPasskeyCountAggregateInputType | true
+    }
+
+  export interface UserPasskeyDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserPasskey'], meta: { name: 'UserPasskey' } }
+    /**
+     * Find zero or one UserPasskey that matches the filter.
+     * @param {UserPasskeyFindUniqueArgs} args - Arguments to find a UserPasskey
+     * @example
+     * // Get one UserPasskey
+     * const userPasskey = await prisma.userPasskey.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserPasskeyFindUniqueArgs>(args: SelectSubset<T, UserPasskeyFindUniqueArgs<ExtArgs>>): Prisma__UserPasskeyClient<$Result.GetResult<Prisma.$UserPasskeyPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserPasskey that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserPasskeyFindUniqueOrThrowArgs} args - Arguments to find a UserPasskey
+     * @example
+     * // Get one UserPasskey
+     * const userPasskey = await prisma.userPasskey.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserPasskeyFindUniqueOrThrowArgs>(args: SelectSubset<T, UserPasskeyFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserPasskeyClient<$Result.GetResult<Prisma.$UserPasskeyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserPasskey that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserPasskeyFindFirstArgs} args - Arguments to find a UserPasskey
+     * @example
+     * // Get one UserPasskey
+     * const userPasskey = await prisma.userPasskey.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserPasskeyFindFirstArgs>(args?: SelectSubset<T, UserPasskeyFindFirstArgs<ExtArgs>>): Prisma__UserPasskeyClient<$Result.GetResult<Prisma.$UserPasskeyPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserPasskey that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserPasskeyFindFirstOrThrowArgs} args - Arguments to find a UserPasskey
+     * @example
+     * // Get one UserPasskey
+     * const userPasskey = await prisma.userPasskey.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserPasskeyFindFirstOrThrowArgs>(args?: SelectSubset<T, UserPasskeyFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserPasskeyClient<$Result.GetResult<Prisma.$UserPasskeyPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserPasskeys that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserPasskeyFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserPasskeys
+     * const userPasskeys = await prisma.userPasskey.findMany()
+     * 
+     * // Get first 10 UserPasskeys
+     * const userPasskeys = await prisma.userPasskey.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const userPasskeyWithIdOnly = await prisma.userPasskey.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends UserPasskeyFindManyArgs>(args?: SelectSubset<T, UserPasskeyFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPasskeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserPasskey.
+     * @param {UserPasskeyCreateArgs} args - Arguments to create a UserPasskey.
+     * @example
+     * // Create one UserPasskey
+     * const UserPasskey = await prisma.userPasskey.create({
+     *   data: {
+     *     // ... data to create a UserPasskey
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserPasskeyCreateArgs>(args: SelectSubset<T, UserPasskeyCreateArgs<ExtArgs>>): Prisma__UserPasskeyClient<$Result.GetResult<Prisma.$UserPasskeyPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserPasskeys.
+     * @param {UserPasskeyCreateManyArgs} args - Arguments to create many UserPasskeys.
+     * @example
+     * // Create many UserPasskeys
+     * const userPasskey = await prisma.userPasskey.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserPasskeyCreateManyArgs>(args?: SelectSubset<T, UserPasskeyCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a UserPasskey.
+     * @param {UserPasskeyDeleteArgs} args - Arguments to delete one UserPasskey.
+     * @example
+     * // Delete one UserPasskey
+     * const UserPasskey = await prisma.userPasskey.delete({
+     *   where: {
+     *     // ... filter to delete one UserPasskey
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserPasskeyDeleteArgs>(args: SelectSubset<T, UserPasskeyDeleteArgs<ExtArgs>>): Prisma__UserPasskeyClient<$Result.GetResult<Prisma.$UserPasskeyPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserPasskey.
+     * @param {UserPasskeyUpdateArgs} args - Arguments to update one UserPasskey.
+     * @example
+     * // Update one UserPasskey
+     * const userPasskey = await prisma.userPasskey.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserPasskeyUpdateArgs>(args: SelectSubset<T, UserPasskeyUpdateArgs<ExtArgs>>): Prisma__UserPasskeyClient<$Result.GetResult<Prisma.$UserPasskeyPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserPasskeys.
+     * @param {UserPasskeyDeleteManyArgs} args - Arguments to filter UserPasskeys to delete.
+     * @example
+     * // Delete a few UserPasskeys
+     * const { count } = await prisma.userPasskey.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserPasskeyDeleteManyArgs>(args?: SelectSubset<T, UserPasskeyDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserPasskeys.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserPasskeyUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserPasskeys
+     * const userPasskey = await prisma.userPasskey.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserPasskeyUpdateManyArgs>(args: SelectSubset<T, UserPasskeyUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one UserPasskey.
+     * @param {UserPasskeyUpsertArgs} args - Arguments to update or create a UserPasskey.
+     * @example
+     * // Update or create a UserPasskey
+     * const userPasskey = await prisma.userPasskey.upsert({
+     *   create: {
+     *     // ... data to create a UserPasskey
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserPasskey we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserPasskeyUpsertArgs>(args: SelectSubset<T, UserPasskeyUpsertArgs<ExtArgs>>): Prisma__UserPasskeyClient<$Result.GetResult<Prisma.$UserPasskeyPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserPasskeys that matches the filter.
+     * @param {UserPasskeyFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const userPasskey = await prisma.userPasskey.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: UserPasskeyFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a UserPasskey.
+     * @param {UserPasskeyAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const userPasskey = await prisma.userPasskey.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: UserPasskeyAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of UserPasskeys.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserPasskeyCountArgs} args - Arguments to filter UserPasskeys to count.
+     * @example
+     * // Count the number of UserPasskeys
+     * const count = await prisma.userPasskey.count({
+     *   where: {
+     *     // ... the filter for the UserPasskeys we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserPasskeyCountArgs>(
+      args?: Subset<T, UserPasskeyCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserPasskeyCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserPasskey.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserPasskeyAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserPasskeyAggregateArgs>(args: Subset<T, UserPasskeyAggregateArgs>): Prisma.PrismaPromise<GetUserPasskeyAggregateType<T>>
+
+    /**
+     * Group by UserPasskey.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserPasskeyGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserPasskeyGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserPasskeyGroupByArgs['orderBy'] }
+        : { orderBy?: UserPasskeyGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserPasskeyGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserPasskeyGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserPasskey model
+   */
+  readonly fields: UserPasskeyFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserPasskey.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserPasskeyClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserPasskey model
+   */
+  interface UserPasskeyFieldRefs {
+    readonly id: FieldRef<"UserPasskey", 'String'>
+    readonly userId: FieldRef<"UserPasskey", 'String'>
+    readonly credentialId: FieldRef<"UserPasskey", 'String'>
+    readonly publicKey: FieldRef<"UserPasskey", 'String'>
+    readonly counter: FieldRef<"UserPasskey", 'Int'>
+    readonly transports: FieldRef<"UserPasskey", 'Json'>
+    readonly deviceType: FieldRef<"UserPasskey", 'String'>
+    readonly backedUp: FieldRef<"UserPasskey", 'Boolean'>
+    readonly name: FieldRef<"UserPasskey", 'String'>
+    readonly createdAt: FieldRef<"UserPasskey", 'DateTime'>
+    readonly lastUsedAt: FieldRef<"UserPasskey", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserPasskey findUnique
+   */
+  export type UserPasskeyFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
+    /**
+     * Filter, which UserPasskey to fetch.
+     */
+    where: UserPasskeyWhereUniqueInput
+  }
+
+  /**
+   * UserPasskey findUniqueOrThrow
+   */
+  export type UserPasskeyFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
+    /**
+     * Filter, which UserPasskey to fetch.
+     */
+    where: UserPasskeyWhereUniqueInput
+  }
+
+  /**
+   * UserPasskey findFirst
+   */
+  export type UserPasskeyFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
+    /**
+     * Filter, which UserPasskey to fetch.
+     */
+    where?: UserPasskeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserPasskeys to fetch.
+     */
+    orderBy?: UserPasskeyOrderByWithRelationInput | UserPasskeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserPasskeys.
+     */
+    cursor?: UserPasskeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserPasskeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserPasskeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserPasskeys.
+     */
+    distinct?: UserPasskeyScalarFieldEnum | UserPasskeyScalarFieldEnum[]
+  }
+
+  /**
+   * UserPasskey findFirstOrThrow
+   */
+  export type UserPasskeyFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
+    /**
+     * Filter, which UserPasskey to fetch.
+     */
+    where?: UserPasskeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserPasskeys to fetch.
+     */
+    orderBy?: UserPasskeyOrderByWithRelationInput | UserPasskeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserPasskeys.
+     */
+    cursor?: UserPasskeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserPasskeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserPasskeys.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserPasskeys.
+     */
+    distinct?: UserPasskeyScalarFieldEnum | UserPasskeyScalarFieldEnum[]
+  }
+
+  /**
+   * UserPasskey findMany
+   */
+  export type UserPasskeyFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
+    /**
+     * Filter, which UserPasskeys to fetch.
+     */
+    where?: UserPasskeyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserPasskeys to fetch.
+     */
+    orderBy?: UserPasskeyOrderByWithRelationInput | UserPasskeyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserPasskeys.
+     */
+    cursor?: UserPasskeyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserPasskeys from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserPasskeys.
+     */
+    skip?: number
+    distinct?: UserPasskeyScalarFieldEnum | UserPasskeyScalarFieldEnum[]
+  }
+
+  /**
+   * UserPasskey create
+   */
+  export type UserPasskeyCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
+    /**
+     * The data needed to create a UserPasskey.
+     */
+    data: XOR<UserPasskeyCreateInput, UserPasskeyUncheckedCreateInput>
+  }
+
+  /**
+   * UserPasskey createMany
+   */
+  export type UserPasskeyCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserPasskeys.
+     */
+    data: UserPasskeyCreateManyInput | UserPasskeyCreateManyInput[]
+  }
+
+  /**
+   * UserPasskey update
+   */
+  export type UserPasskeyUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
+    /**
+     * The data needed to update a UserPasskey.
+     */
+    data: XOR<UserPasskeyUpdateInput, UserPasskeyUncheckedUpdateInput>
+    /**
+     * Choose, which UserPasskey to update.
+     */
+    where: UserPasskeyWhereUniqueInput
+  }
+
+  /**
+   * UserPasskey updateMany
+   */
+  export type UserPasskeyUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserPasskeys.
+     */
+    data: XOR<UserPasskeyUpdateManyMutationInput, UserPasskeyUncheckedUpdateManyInput>
+    /**
+     * Filter which UserPasskeys to update
+     */
+    where?: UserPasskeyWhereInput
+    /**
+     * Limit how many UserPasskeys to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserPasskey upsert
+   */
+  export type UserPasskeyUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
+    /**
+     * The filter to search for the UserPasskey to update in case it exists.
+     */
+    where: UserPasskeyWhereUniqueInput
+    /**
+     * In case the UserPasskey found by the `where` argument doesn't exist, create a new UserPasskey with this data.
+     */
+    create: XOR<UserPasskeyCreateInput, UserPasskeyUncheckedCreateInput>
+    /**
+     * In case the UserPasskey was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserPasskeyUpdateInput, UserPasskeyUncheckedUpdateInput>
+  }
+
+  /**
+   * UserPasskey delete
+   */
+  export type UserPasskeyDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
+    /**
+     * Filter which UserPasskey to delete.
+     */
+    where: UserPasskeyWhereUniqueInput
+  }
+
+  /**
+   * UserPasskey deleteMany
+   */
+  export type UserPasskeyDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserPasskeys to delete
+     */
+    where?: UserPasskeyWhereInput
+    /**
+     * Limit how many UserPasskeys to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserPasskey findRaw
+   */
+  export type UserPasskeyFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * UserPasskey aggregateRaw
+   */
+  export type UserPasskeyAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * UserPasskey without action
+   */
+  export type UserPasskeyDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserPasskey
+     */
+    select?: UserPasskeySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserPasskey
+     */
+    omit?: UserPasskeyOmit<ExtArgs> | null
   }
 
 
@@ -16732,11 +17884,31 @@ export namespace Prisma {
     limitValue: 'limitValue',
     limitReset: 'limitReset',
     expiresAt: 'expiresAt',
+    totpSecret: 'totpSecret',
+    totpEnabled: 'totpEnabled',
+    totpUpdatedAt: 'totpUpdatedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+  export const UserPasskeyScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    credentialId: 'credentialId',
+    publicKey: 'publicKey',
+    counter: 'counter',
+    transports: 'transports',
+    deviceType: 'deviceType',
+    backedUp: 'backedUp',
+    name: 'name',
+    createdAt: 'createdAt',
+    lastUsedAt: 'lastUsedAt'
+  };
+
+  export type UserPasskeyScalarFieldEnum = (typeof UserPasskeyScalarFieldEnum)[keyof typeof UserPasskeyScalarFieldEnum]
 
 
   export const ProjectScalarFieldEnum: {
@@ -17249,6 +18421,9 @@ export namespace Prisma {
     limitValue?: FloatNullableFilter<"User"> | number | null
     limitReset?: StringNullableFilter<"User"> | string | null
     expiresAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    totpSecret?: StringNullableFilter<"User"> | string | null
+    totpEnabled?: BoolFilter<"User"> | boolean
+    totpUpdatedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
   }
@@ -17268,6 +18443,9 @@ export namespace Prisma {
     limitValue?: SortOrder
     limitReset?: SortOrder
     expiresAt?: SortOrder
+    totpSecret?: SortOrder
+    totpEnabled?: SortOrder
+    totpUpdatedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -17290,6 +18468,9 @@ export namespace Prisma {
     limitValue?: FloatNullableFilter<"User"> | number | null
     limitReset?: StringNullableFilter<"User"> | string | null
     expiresAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    totpSecret?: StringNullableFilter<"User"> | string | null
+    totpEnabled?: BoolFilter<"User"> | boolean
+    totpUpdatedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
   }, "id" | "email">
@@ -17309,6 +18490,9 @@ export namespace Prisma {
     limitValue?: SortOrder
     limitReset?: SortOrder
     expiresAt?: SortOrder
+    totpSecret?: SortOrder
+    totpEnabled?: SortOrder
+    totpUpdatedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: UserCountOrderByAggregateInput
@@ -17336,8 +18520,95 @@ export namespace Prisma {
     limitValue?: FloatNullableWithAggregatesFilter<"User"> | number | null
     limitReset?: StringNullableWithAggregatesFilter<"User"> | string | null
     expiresAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+    totpSecret?: StringNullableWithAggregatesFilter<"User"> | string | null
+    totpEnabled?: BoolWithAggregatesFilter<"User"> | boolean
+    totpUpdatedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
+  }
+
+  export type UserPasskeyWhereInput = {
+    AND?: UserPasskeyWhereInput | UserPasskeyWhereInput[]
+    OR?: UserPasskeyWhereInput[]
+    NOT?: UserPasskeyWhereInput | UserPasskeyWhereInput[]
+    id?: StringFilter<"UserPasskey"> | string
+    userId?: StringFilter<"UserPasskey"> | string
+    credentialId?: StringFilter<"UserPasskey"> | string
+    publicKey?: StringFilter<"UserPasskey"> | string
+    counter?: IntFilter<"UserPasskey"> | number
+    transports?: JsonNullableFilter<"UserPasskey">
+    deviceType?: StringNullableFilter<"UserPasskey"> | string | null
+    backedUp?: BoolFilter<"UserPasskey"> | boolean
+    name?: StringNullableFilter<"UserPasskey"> | string | null
+    createdAt?: DateTimeFilter<"UserPasskey"> | Date | string
+    lastUsedAt?: DateTimeNullableFilter<"UserPasskey"> | Date | string | null
+  }
+
+  export type UserPasskeyOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    credentialId?: SortOrder
+    publicKey?: SortOrder
+    counter?: SortOrder
+    transports?: SortOrder
+    deviceType?: SortOrder
+    backedUp?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+  }
+
+  export type UserPasskeyWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    credentialId?: string
+    AND?: UserPasskeyWhereInput | UserPasskeyWhereInput[]
+    OR?: UserPasskeyWhereInput[]
+    NOT?: UserPasskeyWhereInput | UserPasskeyWhereInput[]
+    userId?: StringFilter<"UserPasskey"> | string
+    publicKey?: StringFilter<"UserPasskey"> | string
+    counter?: IntFilter<"UserPasskey"> | number
+    transports?: JsonNullableFilter<"UserPasskey">
+    deviceType?: StringNullableFilter<"UserPasskey"> | string | null
+    backedUp?: BoolFilter<"UserPasskey"> | boolean
+    name?: StringNullableFilter<"UserPasskey"> | string | null
+    createdAt?: DateTimeFilter<"UserPasskey"> | Date | string
+    lastUsedAt?: DateTimeNullableFilter<"UserPasskey"> | Date | string | null
+  }, "id" | "credentialId">
+
+  export type UserPasskeyOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    credentialId?: SortOrder
+    publicKey?: SortOrder
+    counter?: SortOrder
+    transports?: SortOrder
+    deviceType?: SortOrder
+    backedUp?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+    _count?: UserPasskeyCountOrderByAggregateInput
+    _avg?: UserPasskeyAvgOrderByAggregateInput
+    _max?: UserPasskeyMaxOrderByAggregateInput
+    _min?: UserPasskeyMinOrderByAggregateInput
+    _sum?: UserPasskeySumOrderByAggregateInput
+  }
+
+  export type UserPasskeyScalarWhereWithAggregatesInput = {
+    AND?: UserPasskeyScalarWhereWithAggregatesInput | UserPasskeyScalarWhereWithAggregatesInput[]
+    OR?: UserPasskeyScalarWhereWithAggregatesInput[]
+    NOT?: UserPasskeyScalarWhereWithAggregatesInput | UserPasskeyScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"UserPasskey"> | string
+    userId?: StringWithAggregatesFilter<"UserPasskey"> | string
+    credentialId?: StringWithAggregatesFilter<"UserPasskey"> | string
+    publicKey?: StringWithAggregatesFilter<"UserPasskey"> | string
+    counter?: IntWithAggregatesFilter<"UserPasskey"> | number
+    transports?: JsonNullableWithAggregatesFilter<"UserPasskey">
+    deviceType?: StringNullableWithAggregatesFilter<"UserPasskey"> | string | null
+    backedUp?: BoolWithAggregatesFilter<"UserPasskey"> | boolean
+    name?: StringNullableWithAggregatesFilter<"UserPasskey"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"UserPasskey"> | Date | string
+    lastUsedAt?: DateTimeNullableWithAggregatesFilter<"UserPasskey"> | Date | string | null
   }
 
   export type ProjectWhereInput = {
@@ -18245,6 +19516,9 @@ export namespace Prisma {
     limitValue?: number | null
     limitReset?: string | null
     expiresAt?: Date | string | null
+    totpSecret?: string | null
+    totpEnabled?: boolean
+    totpUpdatedAt?: Date | string | null
     createdAt: Date | string
     updatedAt: Date | string
   }
@@ -18264,6 +19538,9 @@ export namespace Prisma {
     limitValue?: number | null
     limitReset?: string | null
     expiresAt?: Date | string | null
+    totpSecret?: string | null
+    totpEnabled?: boolean
+    totpUpdatedAt?: Date | string | null
     createdAt: Date | string
     updatedAt: Date | string
   }
@@ -18282,6 +19559,9 @@ export namespace Prisma {
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
     expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totpSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    totpEnabled?: BoolFieldUpdateOperationsInput | boolean
+    totpUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -18300,6 +19580,9 @@ export namespace Prisma {
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
     expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totpSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    totpEnabled?: BoolFieldUpdateOperationsInput | boolean
+    totpUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -18319,6 +19602,9 @@ export namespace Prisma {
     limitValue?: number | null
     limitReset?: string | null
     expiresAt?: Date | string | null
+    totpSecret?: string | null
+    totpEnabled?: boolean
+    totpUpdatedAt?: Date | string | null
     createdAt: Date | string
     updatedAt: Date | string
   }
@@ -18337,6 +19623,9 @@ export namespace Prisma {
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
     expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totpSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    totpEnabled?: BoolFieldUpdateOperationsInput | boolean
+    totpUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -18355,8 +19644,105 @@ export namespace Prisma {
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
     expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totpSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    totpEnabled?: BoolFieldUpdateOperationsInput | boolean
+    totpUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserPasskeyCreateInput = {
+    id: string
+    userId: string
+    credentialId: string
+    publicKey: string
+    counter?: number
+    transports?: InputJsonValue | null
+    deviceType?: string | null
+    backedUp?: boolean
+    name?: string | null
+    createdAt: Date | string
+    lastUsedAt?: Date | string | null
+  }
+
+  export type UserPasskeyUncheckedCreateInput = {
+    id: string
+    userId: string
+    credentialId: string
+    publicKey: string
+    counter?: number
+    transports?: InputJsonValue | null
+    deviceType?: string | null
+    backedUp?: boolean
+    name?: string | null
+    createdAt: Date | string
+    lastUsedAt?: Date | string | null
+  }
+
+  export type UserPasskeyUpdateInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    credentialId?: StringFieldUpdateOperationsInput | string
+    publicKey?: StringFieldUpdateOperationsInput | string
+    counter?: IntFieldUpdateOperationsInput | number
+    transports?: InputJsonValue | InputJsonValue | null
+    deviceType?: NullableStringFieldUpdateOperationsInput | string | null
+    backedUp?: BoolFieldUpdateOperationsInput | boolean
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UserPasskeyUncheckedUpdateInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    credentialId?: StringFieldUpdateOperationsInput | string
+    publicKey?: StringFieldUpdateOperationsInput | string
+    counter?: IntFieldUpdateOperationsInput | number
+    transports?: InputJsonValue | InputJsonValue | null
+    deviceType?: NullableStringFieldUpdateOperationsInput | string | null
+    backedUp?: BoolFieldUpdateOperationsInput | boolean
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UserPasskeyCreateManyInput = {
+    id: string
+    userId: string
+    credentialId: string
+    publicKey: string
+    counter?: number
+    transports?: InputJsonValue | null
+    deviceType?: string | null
+    backedUp?: boolean
+    name?: string | null
+    createdAt: Date | string
+    lastUsedAt?: Date | string | null
+  }
+
+  export type UserPasskeyUpdateManyMutationInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    credentialId?: StringFieldUpdateOperationsInput | string
+    publicKey?: StringFieldUpdateOperationsInput | string
+    counter?: IntFieldUpdateOperationsInput | number
+    transports?: InputJsonValue | InputJsonValue | null
+    deviceType?: NullableStringFieldUpdateOperationsInput | string | null
+    backedUp?: BoolFieldUpdateOperationsInput | boolean
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UserPasskeyUncheckedUpdateManyInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    credentialId?: StringFieldUpdateOperationsInput | string
+    publicKey?: StringFieldUpdateOperationsInput | string
+    counter?: IntFieldUpdateOperationsInput | number
+    transports?: InputJsonValue | InputJsonValue | null
+    deviceType?: NullableStringFieldUpdateOperationsInput | string | null
+    backedUp?: BoolFieldUpdateOperationsInput | boolean
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastUsedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ProjectCreateInput = {
@@ -19394,6 +20780,9 @@ export namespace Prisma {
     limitValue?: SortOrder
     limitReset?: SortOrder
     expiresAt?: SortOrder
+    totpSecret?: SortOrder
+    totpEnabled?: SortOrder
+    totpUpdatedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -19417,6 +20806,9 @@ export namespace Prisma {
     limitValue?: SortOrder
     limitReset?: SortOrder
     expiresAt?: SortOrder
+    totpSecret?: SortOrder
+    totpEnabled?: SortOrder
+    totpUpdatedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -19436,6 +20828,9 @@ export namespace Prisma {
     limitValue?: SortOrder
     limitReset?: SortOrder
     expiresAt?: SortOrder
+    totpSecret?: SortOrder
+    totpEnabled?: SortOrder
+    totpUpdatedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -19475,6 +20870,81 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
     isSet?: boolean
   }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    isSet?: boolean
+  }
+
+  export type UserPasskeyCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    credentialId?: SortOrder
+    publicKey?: SortOrder
+    counter?: SortOrder
+    transports?: SortOrder
+    deviceType?: SortOrder
+    backedUp?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+  }
+
+  export type UserPasskeyAvgOrderByAggregateInput = {
+    counter?: SortOrder
+  }
+
+  export type UserPasskeyMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    credentialId?: SortOrder
+    publicKey?: SortOrder
+    counter?: SortOrder
+    deviceType?: SortOrder
+    backedUp?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+  }
+
+  export type UserPasskeyMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    credentialId?: SortOrder
+    publicKey?: SortOrder
+    counter?: SortOrder
+    deviceType?: SortOrder
+    backedUp?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    lastUsedAt?: SortOrder
+  }
+
+  export type UserPasskeySumOrderByAggregateInput = {
+    counter?: SortOrder
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
+    isSet?: boolean
+  }
 
   export type ProjectCountOrderByAggregateInput = {
     id?: SortOrder
@@ -19498,18 +20968,6 @@ export namespace Prisma {
     code?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-  export type JsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    isSet?: boolean
   }
 
   export type ApiKeyCountOrderByAggregateInput = {
@@ -19567,21 +21025,6 @@ export namespace Prisma {
 
   export type ApiKeySumOrderByAggregateInput = {
     limitValue?: SortOrder
-  }
-  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedJsonNullableFilter<$PrismaModel>
-    _max?: NestedJsonNullableFilter<$PrismaModel>
-    isSet?: boolean
   }
 
   export type ComboCountOrderByAggregateInput = {
