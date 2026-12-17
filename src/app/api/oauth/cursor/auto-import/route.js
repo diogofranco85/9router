@@ -174,15 +174,25 @@ async function extractTokensViaCLI(dbPath) {
 }
 
 async function readCursorSafeStoragePassword() {
-  const { stdout } = await execFileAsync("security", [
-    "find-generic-password",
-    "-s", "Cursor Safe Storage",
-    "-a", "Cursor",
-    "-w",
-  ], { timeout: 20000 });
-  const password = stdout.trim();
-  if (!password) throw new Error("Cursor Safe Storage keychain item is empty");
-  return password;
+  // Cursor versions differ: newer installs use account "Cursor Key", older use "Cursor".
+  const accounts = ["Cursor Key", "Cursor"];
+  let lastError = null;
+  for (const account of accounts) {
+    try {
+      const { stdout } = await execFileAsync("security", [
+        "find-generic-password",
+        "-s", "Cursor Safe Storage",
+        "-a", account,
+        "-w",
+      ], { timeout: 20000 });
+      const password = stdout.trim();
+      if (password) return password;
+      lastError = new Error(`Cursor Safe Storage keychain item is empty (account=${account})`);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError || new Error("Cursor Safe Storage keychain item could not be found");
 }
 
 function cursorImportPayload(tokens) {
