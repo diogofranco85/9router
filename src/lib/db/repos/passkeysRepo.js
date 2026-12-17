@@ -96,3 +96,10 @@ export async function countPasskeysByUserId(userId) {
   const prisma = await getPrisma();
   return prisma.userPasskey.count({ where: { userId } });
 }
+
+export async function deletePasskeysByUserId(userId) {
+  if (!userId) return 0;
+  const prisma = await getPrisma();
+  const result = await prisma.userPasskey.deleteMany({ where: { userId } });
+  return result.count || 0;
+}

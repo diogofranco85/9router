@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Card, Button, Input } from "@/shared/components";
-import { authenticatePasskeyMfa, supportsPasskeys } from "@/shared/utils/webauthnClient";
+import { authenticatePasskeyLogin, supportsPasskeys } from "@/shared/utils/webauthnClient";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -157,15 +157,16 @@ export default function LoginPage() {
     }
   };
 
-  const handlePasskeyVerify = async () => {
-    if (!mfa?.mfaToken) return;
+  const handlePasskeyLogin = async () => {
     setLoading(true);
     setError("");
     try {
-      const data = await authenticatePasskeyMfa({ mfaToken: mfa.mfaToken });
+      const data = await authenticatePasskeyLogin({
+        email: email.trim() || undefined,
+      });
       redirectAfterLogin(data);
     } catch (err) {
-      setError(err.message || "Passkey failed");
+      setError(err.message || "Passkey login failed");
     } finally {
       setLoading(false);
     }
@@ -210,6 +211,7 @@ export default function LoginPage() {
   const passwordAvailable = authMode !== "oidc" || !(oidcConfigured || samlConfigured) || accessControlEnabled;
   const showEmailField = accessControlEnabled;
   const sharedStillAllowed = accessControlEnabled && !envPasswordBlocked;
+  const passkeyLoginAvailable = accessControlEnabled && supportsPasskeys();
 
   if (hasPassword === null) {
     return (
@@ -230,7 +232,7 @@ export default function LoginPage() {
           <h1 className="text-3xl font-bold text-primary mb-2">9Router</h1>
           <p className="text-text-muted">
             {showEmailField
-              ? "Sign in with your email and password"
+              ? "Sign in with your email and password or a passkey"
               : authMode === "oidc" && oidcConfigured
                 ? "Sign in with your OIDC provider to access the dashboard"
                 : "Enter your password to access the dashboard"}
@@ -262,35 +264,25 @@ export default function LoginPage() {
           ) : mfa ? (
             <div className="flex flex-col gap-4">
               <p className="text-sm text-text-muted text-center">
-                Extra verification for <span className="font-medium text-text-main">{mfa.user?.email}</span>
+                Enter the authenticator code for{" "}
+                <span className="font-medium text-text-main">{mfa.user?.email}</span>
               </p>
-              {mfa.methods.includes("totp") && (
-                <form onSubmit={handleTotpVerify} className="flex flex-col gap-3">
-                  <Input
-                    label="Authenticator code"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    placeholder="6-digit code"
-                    value={totpCode}
-                    onChange={(e) => setTotpCode(e.target.value)}
-                    required
-                    autoFocus
-                  />
-                  {error && <p className="text-xs text-red-500">{error}</p>}
-                  <Button type="submit" variant="primary" className="w-full" loading={loading} disabled={totpCode.length < 6}>
-                    Verify
-                  </Button>
-                </form>
-              )}
-              {mfa.methods.includes("passkey") && supportsPasskeys() && (
-                <>
-                  {mfa.methods.includes("totp") && <div className="h-px bg-border/60" />}
-                  <Button type="button" variant="secondary" className="w-full" loading={loading} onClick={handlePasskeyVerify}>
-                    Use passkey
-                  </Button>
-                  {error && !mfa.methods.includes("totp") && <p className="text-xs text-red-500">{error}</p>}
-                </>
-              )}
+              <form onSubmit={handleTotpVerify} className="flex flex-col gap-3">
+                <Input
+                  label="Authenticator code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  placeholder="6-digit code"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value)}
+                  required
+                  autoFocus
+                />
+                {error && <p className="text-xs text-red-500">{error}</p>}
+                <Button type="submit" variant="primary" className="w-full" loading={loading} disabled={totpCode.length < 6}>
+                  Verify
+                </Button>
+              </form>
               <Button
                 type="button"
                 variant="ghost"
@@ -374,6 +366,22 @@ export default function LoginPage() {
                 >
                   {retryAfter > 0 ? `Wait ${retryAfter}s` : "Login"}
                 </Button>
+
+                {passkeyLoginAvailable && (
+                  <>
+                    <div className="h-px bg-border/60" />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="w-full"
+                      loading={loading}
+                      disabled={retryAfter > 0}
+                      onClick={handlePasskeyLogin}
+                    >
+                      Sign in with passkey
+                    </Button>
+                  </>
+                )}
 
                 {!accessControlEnabled && (
                   <p className="text-xs text-center text-text-muted mt-2">

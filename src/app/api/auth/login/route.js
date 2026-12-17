@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getSettings, countUsers, getUserByEmail, verifyUserPassword } from "@/lib/localDb";
-import { countPasskeysByUserId } from "@/lib/db/repos/passkeysRepo.js";
 import { cookies } from "next/headers";
 import { setDashboardAuthCookie } from "@/lib/auth/dashboardSession";
 import { createMfaChallengeToken } from "@/lib/auth/mfa.js";
@@ -80,13 +79,10 @@ export async function POST(request) {
         return NextResponse.json({ error: "This account is blocked" }, { status: 403 });
       }
 
-      const passkeyCount = await countPasskeysByUserId(user.id);
-      const methods = [];
-      if (user.totpEnabled) methods.push("totp");
-      if (passkeyCount > 0) methods.push("passkey");
-
-      if (methods.length > 0) {
-        // Password ok — defer session until MFA succeeds.
+      // Passkeys are an alternative primary login (password OR passkey), not a
+      // second factor after password. Only TOTP is required post-password.
+      if (user.totpEnabled) {
+        const methods = ["totp"];
         const mfaToken = await createMfaChallengeToken({
           userId: user.id,
           email: user.email,

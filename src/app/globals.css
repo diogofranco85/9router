@@ -1338,7 +1338,8 @@ html.lg-sidebar-open .lg-scroll-region {
 }
 
 /* ---- local customizations (chat + highlight.js) ---- */
-Chat — Claude-inspired shell (scoped to .chat-claude)
+/* ============================================================
+   Chat — Claude-inspired shell (scoped to .chat-claude)
    ============================================================ */
 .chat-claude {
   --chat-bg: #ffffff;

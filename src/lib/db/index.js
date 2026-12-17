@@ -39,8 +39,8 @@ export {
 // Passkeys (WebAuthn)
 export {
   listPasskeysByUserId, getPasskeyByCredentialId, createPasskey,
-  updatePasskeyCounter, renamePasskey, deletePasskey, countPasskeysByUserId,
-  toPublicPasskey,
+  updatePasskeyCounter, renamePasskey, deletePasskey, deletePasskeysByUserId,
+  countPasskeysByUserId, toPublicPasskey,
 } from "./repos/passkeysRepo.js";
 
 // Projects (corporate)

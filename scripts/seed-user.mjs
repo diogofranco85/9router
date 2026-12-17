@@ -17,6 +17,9 @@
  * Usage:
  *   DATABASE_PROVIDER=mongodb DATABASE_URL=... node scripts/seed-user.mjs
  *   npm run seed:user
+ *
+ * Note: always clears passkeys for the seeded user — login is email+password
+ * (and optional TOTP if the user enables it later). Passkey is not part of seed.
  */
 import { disconnectPrisma, getDatabaseProvider, describeDatabaseTarget } from "../src/lib/db/client.js";
 // Import repos directly — the db barrel pulls modules that use the Next `@/` alias,
@@ -26,6 +29,7 @@ import {
   getUserByEmail,
   setUserPassword,
 } from "../src/lib/db/repos/usersRepo.js";
+import { deletePasskeysByUserId } from "../src/lib/db/repos/passkeysRepo.js";
 import { getSettings, updateSettings } from "../src/lib/db/repos/settingsRepo.js";
 
 function envFlag(name, defaultValue) {
@@ -53,9 +57,11 @@ if (!password || password.length < 6) {
 const provider = getDatabaseProvider();
 console.log(`[seed-user] provider=${provider} target=${describeDatabaseTarget()}`);
 
+let userId;
 const existing = await getUserByEmail(email);
 if (existing) {
   await setUserPassword(existing.id, password, { mustChangePassword });
+  userId = existing.id;
   console.log(`[seed-user] updated password for existing user ${email} (${existing.id})`);
 } else {
   const { user } = await createUser({
@@ -67,7 +73,16 @@ if (existing) {
     permChat: true,
     permApi: true,
   });
+  userId = user.id;
   console.log(`[seed-user] created user ${user.email} (${user.id})`);
+}
+
+// Seeded accounts authenticate with email+password only — strip any passkeys.
+const removed = await deletePasskeysByUserId(userId);
+if (removed > 0) {
+  console.log(`[seed-user] removed ${removed} passkey(s) for ${email}`);
+} else {
+  console.log(`[seed-user] no passkeys for ${email} (password-only login)`);
 }
 
 const settingsPatch = {};

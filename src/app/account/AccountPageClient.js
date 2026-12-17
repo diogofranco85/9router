@@ -31,7 +31,7 @@ export default function AccountPageClient() {
   const [confirmState, setConfirmState] = useState(null);
   const [loading, setLoading] = useState(true);
   const [totpEnabled, setTotpEnabled] = useState(false);
-  const [totpSetup, setTotpSetup] = useState(null); // { secret, otpauthUrl }
+  const [totpSetup, setTotpSetup] = useState(null); // { secret, otpauthUrl, qrDataUrl }
   const [totpCode, setTotpCode] = useState("");
   const [totpBusy, setTotpBusy] = useState(false);
   const [passkeys, setPasskeys] = useState([]);
@@ -170,7 +170,11 @@ export default function AccountPageClient() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Failed to start TOTP setup");
-      setTotpSetup({ secret: data.secret, otpauthUrl: data.otpauthUrl });
+      setTotpSetup({
+        secret: data.secret,
+        otpauthUrl: data.otpauthUrl,
+        qrDataUrl: data.qrDataUrl || null,
+      });
       setTotpCode("");
     } catch (err) {
       setError(err.message);
@@ -366,15 +370,17 @@ export default function AccountPageClient() {
           <Card>
             <h2 className="mb-1 text-lg font-semibold">Security</h2>
             <p className="mb-4 text-sm text-text-muted">
-              Protect your account with an authenticator app (2FA) and/or a passkey.
+              Use an authenticator app as a second factor after password, or a passkey as an alternative to password.
             </p>
 
             <div className="mb-6 flex flex-col gap-3 border-b border-border-subtle pb-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold">Authenticator app (2FA)</h3>
+                  <h3 className="text-sm font-semibold">Authenticator app (OTP)</h3>
                   <p className="text-xs text-text-muted">
-                    {totpEnabled ? "Enabled — required at login after password." : "Not enabled."}
+                    {totpEnabled
+                      ? "Enabled — required after password login."
+                      : "Not enabled. Scan the QR code with Google Authenticator, 1Password, etc."}
                   </p>
                 </div>
                 {totpEnabled ? (
@@ -391,17 +397,24 @@ export default function AccountPageClient() {
               {totpSetup && (
                 <form onSubmit={confirmTotpSetup} className="flex flex-col gap-3 rounded-lg bg-sidebar/60 p-3">
                   <p className="text-xs text-text-muted">
-                    Add this key in your authenticator app, then enter a 6-digit code.
+                    Scan this QR code with your authenticator app, then enter a 6-digit code.
                   </p>
+                  {totpSetup.qrDataUrl ? (
+                    <div className="flex justify-center rounded-lg bg-white p-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={totpSetup.qrDataUrl}
+                        alt="TOTP QR code"
+                        width={220}
+                        height={220}
+                        className="h-[220px] w-[220px]"
+                      />
+                    </div>
+                  ) : null}
+                  <p className="text-xs text-text-muted">Or enter this key manually:</p>
                   <code className="break-all rounded bg-bg px-2 py-1 font-mono text-xs select-all">
                     {totpSetup.secret}
                   </code>
-                  <a
-                    href={totpSetup.otpauthUrl}
-                    className="text-xs text-primary underline"
-                  >
-                    Open otpauth link
-                  </a>
                   <Input
                     label="Verification code"
                     inputMode="numeric"
@@ -434,7 +447,7 @@ export default function AccountPageClient() {
                 <div>
                   <h3 className="text-sm font-semibold">Passkeys</h3>
                   <p className="text-xs text-text-muted">
-                    Sign in with Face ID, Touch ID, Windows Hello, or a security key.
+                    Alternative to password — Face ID, Touch ID, Windows Hello, or a security key. Not asked after password login.
                   </p>
                 </div>
               </div>

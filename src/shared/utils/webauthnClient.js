@@ -26,22 +26,25 @@ export async function registerPasskey({ options, challengeKey, name }) {
   return data.passkey;
 }
 
-export async function authenticatePasskeyMfa({ mfaToken }) {
-  const optRes = await fetch("/api/auth/mfa/passkey/options", {
+/** Primary login with passkey (alternative to password). */
+export async function authenticatePasskeyLogin({ email } = {}) {
+  const optRes = await fetch("/api/auth/passkey/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mfaToken }),
+    body: JSON.stringify({
+      action: "options",
+      ...(email ? { email } : {}),
+    }),
   });
   const optData = await optRes.json().catch(() => ({}));
   if (!optRes.ok) throw new Error(optData.error || "Failed to start passkey login");
 
   const response = await startAuthentication({ optionsJSON: optData.options });
-  const verifyRes = await fetch("/api/auth/mfa/verify", {
+  const verifyRes = await fetch("/api/auth/passkey/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      mfaToken,
-      method: "passkey",
+      action: "verify",
       challengeKey: optData.challengeKey,
       response,
     }),

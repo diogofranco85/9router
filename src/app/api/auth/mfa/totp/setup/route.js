@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import QRCode from "qrcode";
 import { requireSession } from "@/lib/auth/accessControl";
 import {
   generateTotpSecret,
@@ -14,6 +15,15 @@ import {
 } from "@/lib/db/repos/usersRepo.js";
 
 export const dynamic = "force-dynamic";
+
+async function qrDataUrlFor(otpauthUrl) {
+  return QRCode.toDataURL(otpauthUrl, {
+    errorCorrectionLevel: "M",
+    margin: 2,
+    width: 220,
+    color: { dark: "#000000", light: "#ffffff" },
+  });
+}
 
 /** GET — current TOTP status + start setup (returns otpauth URI when beginning). */
 export async function GET() {
@@ -49,9 +59,11 @@ export async function POST(request) {
       const secret = generateTotpSecret();
       const user = await setUserTotpSecret(userId, secret);
       const uri = totpKeyUri({ secret, email: user.email });
+      const qrDataUrl = await qrDataUrlFor(uri);
       return NextResponse.json({
         secret,
         otpauthUrl: uri,
+        qrDataUrl,
         totpEnabled: false,
       });
     }

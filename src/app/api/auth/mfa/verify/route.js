@@ -1,12 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getUserById } from "@/lib/db/repos/usersRepo.js";
-import {
-  getPasskeyByCredentialId,
-  updatePasskeyCounter,
-} from "@/lib/db/repos/passkeysRepo.js";
 import { verifyMfaChallengeToken, verifyTotpCode } from "@/lib/auth/mfa.js";
-import { finishPasskeyAuthentication } from "@/lib/auth/passkeys.js";
 import { setDashboardAuthCookie } from "@/lib/auth/dashboardSession";
 import { permissionsFromUser } from "@/lib/auth/accessControl";
 import { checkLock, recordFail, recordSuccess, getClientIp } from "@/lib/auth/loginLimiter";
@@ -44,24 +39,12 @@ export async function POST(request) {
       }
       ok = verifyTotpCode(user.totpSecret, body?.code);
     } else if (method === "passkey") {
-      const credentialId = body?.response?.id;
-      const passkey = await getPasskeyByCredentialId(credentialId);
-      if (!passkey || passkey.userId !== user.id) {
-        return NextResponse.json({ error: "Unknown passkey" }, { status: 401 });
-      }
-      try {
-        const result = await finishPasskeyAuthentication({
-          request,
-          challengeKey: body.challengeKey,
-          response: body.response,
-          passkey,
-        });
-        await updatePasskeyCounter(passkey.id, result.newCounter);
-        ok = true;
-      } catch (err) {
-        ok = false;
-        console.log("[mfa] passkey verify failed:", err.message);
-      }
+      // Passkeys are a primary login method (see /api/auth/passkey/login), not a
+      // second factor after password. Reject here so clients use the right flow.
+      return NextResponse.json(
+        { error: "Use passkey as an alternative to password, not as a second factor" },
+        { status: 400 },
+      );
     } else {
       return NextResponse.json({ error: "Unsupported MFA method" }, { status: 400 });
     }
