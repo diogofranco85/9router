@@ -23,11 +23,10 @@ const PUBLIC_API_PATHS = [
   "/api/health",
   "/api/init",
   "/api/locale",
-  "/api/auth/login",
-  "/api/auth/logout",
-  "/api/auth/status",
-  "/api/auth/oidc",
-  "/api/auth/saml",
+  // All /api/auth/* are reachable without a session cookie. Sensitive sub-routes
+  // (change-password, totp/setup, passkeys register) enforce auth themselves.
+  // LOCAL_ONLY still applies first (e.g. /api/auth/reset-password).
+  "/api/auth",
   "/api/version",
   "/api/settings/require-login",
 ];
