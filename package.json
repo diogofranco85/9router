@@ -25,6 +25,7 @@
     "prisma:migrate:dev:postgres": "prisma migrate dev --schema prisma/postgres/schema.prisma",
     "prisma:push:mongodb": "prisma db push --schema prisma/mongodb/schema.prisma",
     "prisma:smoke": "node scripts/smoke-prisma.mjs",
+    "seed:user": "node scripts/seed-user.mjs",
     "deploy:gcp": "bash scripts/deploy-gcp-cloud-run.sh"
   },
   "dependencies": {
@@ -36,6 +37,8 @@
     "@next/third-parties": "^16.4.6",
     "@node-saml/node-saml": "^5.1.0",
     "@prisma/client": "^6.19.0",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@xyflow/react": "^12.10.1",
     "bcryptjs": "^3.0.3",
     "chalk": "^6.0.0",
@@ -54,6 +57,7 @@
     "node-machine-id": "^1.1.12",
     "open": "^11.0.0",
     "ora": "^9.1.0",
+    "otpauth": "^9.6.0",
     "prop-types": "^15.8.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",

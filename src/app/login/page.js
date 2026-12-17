@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Card, Button, Input } from "@/shared/components";
+import { authenticatePasskeyMfa, supportsPasskeys } from "@/shared/utils/webauthnClient";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -21,6 +22,8 @@ export default function LoginPage() {
   const [newPassword, setNewPassword] = useState("");
   const [accessControlEnabled, setAccessControlEnabled] = useState(false);
   const [envPasswordBlocked, setEnvPasswordBlocked] = useState(false);
+  const [mfa, setMfa] = useState(null); // { mfaToken, methods, user }
+  const [totpCode, setTotpCode] = useState("");
 
   useEffect(() => {
     if (retryAfter <= 0) return;
@@ -100,22 +103,69 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      const data = await res.json().catch(() => ({}));
 
-      if (res.ok) {
-        const data = await res.json();
+      if (res.ok || data.requiresMfa) {
+        if (data.requiresMfa) {
+          setMfa({
+            mfaToken: data.mfaToken,
+            methods: data.methods || [],
+            user: data.user,
+          });
+          setTotpCode("");
+          return;
+        }
         if (data.mustChangePassword && data.isLegacyAdmin) {
           setMustChange(true);
           return;
         }
         redirectAfterLogin(data);
       } else {
-        const data = await res.json();
         setError(data.error || "Invalid credentials");
         if (data.resetHint) setResetHint(data.resetHint);
         if (data.retryAfter) setRetryAfter(Number(data.retryAfter));
       }
     } catch {
       setError("An error occurred. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTotpVerify = async (e) => {
+    e.preventDefault();
+    if (!mfa?.mfaToken) return;
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/mfa/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mfaToken: mfa.mfaToken, method: "totp", code: totpCode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Invalid code");
+        if (data.retryAfter) setRetryAfter(Number(data.retryAfter));
+        return;
+      }
+      redirectAfterLogin(data);
+    } catch {
+      setError("An error occurred. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePasskeyVerify = async () => {
+    if (!mfa?.mfaToken) return;
+    setLoading(true);
+    setError("");
+    try {
+      const data = await authenticatePasskeyMfa({ mfaToken: mfa.mfaToken });
+      redirectAfterLogin(data);
+    } catch (err) {
+      setError(err.message || "Passkey failed");
     } finally {
       setLoading(false);
     }
@@ -209,6 +259,51 @@ export default function LoginPage() {
                 Set password
               </Button>
             </form>
+          ) : mfa ? (
+            <div className="flex flex-col gap-4">
+              <p className="text-sm text-text-muted text-center">
+                Extra verification for <span className="font-medium text-text-main">{mfa.user?.email}</span>
+              </p>
+              {mfa.methods.includes("totp") && (
+                <form onSubmit={handleTotpVerify} className="flex flex-col gap-3">
+                  <Input
+                    label="Authenticator code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="6-digit code"
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                  {error && <p className="text-xs text-red-500">{error}</p>}
+                  <Button type="submit" variant="primary" className="w-full" loading={loading} disabled={totpCode.length < 6}>
+                    Verify
+                  </Button>
+                </form>
+              )}
+              {mfa.methods.includes("passkey") && supportsPasskeys() && (
+                <>
+                  {mfa.methods.includes("totp") && <div className="h-px bg-border/60" />}
+                  <Button type="button" variant="secondary" className="w-full" loading={loading} onClick={handlePasskeyVerify}>
+                    Use passkey
+                  </Button>
+                  {error && !mfa.methods.includes("totp") && <p className="text-xs text-red-500">{error}</p>}
+                </>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full"
+                onClick={() => {
+                  setMfa(null);
+                  setTotpCode("");
+                  setError("");
+                }}
+              >
+                Back
+              </Button>
+            </div>
           ) : (
           <div className="flex flex-col gap-4">
             {samlAvailable && (

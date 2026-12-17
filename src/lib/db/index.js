@@ -33,7 +33,15 @@ export {
   countUsers, countDashboardUsers, getUsers, getUserById, getUserByEmail,
   createUser, updateUser, setUserPassword, resetUserPassword, deleteUser,
   generateRandomPassword, hashPassword, verifyUserPassword,
+  setUserTotpSecret, enableUserTotp, disableUserTotp,
 } from "./repos/usersRepo.js";
+
+// Passkeys (WebAuthn)
+export {
+  listPasskeysByUserId, getPasskeyByCredentialId, createPasskey,
+  updatePasskeyCounter, renamePasskey, deletePasskey, countPasskeysByUserId,
+  toPublicPasskey,
+} from "./repos/passkeysRepo.js";
 
 // Projects (corporate)
 export {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Card, Button, Input, Toggle, Modal } from "@/shared/components";
 import { ConfirmModal } from "@/shared/components/Modal";
+import { registerPasskey, supportsPasskeys } from "@/shared/utils/webauthnClient";
 
 async function logout() {
   try {
@@ -29,6 +30,13 @@ export default function AccountPageClient() {
   const [visibleKeys, setVisibleKeys] = useState(new Set());
   const [confirmState, setConfirmState] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [totpEnabled, setTotpEnabled] = useState(false);
+  const [totpSetup, setTotpSetup] = useState(null); // { secret, otpauthUrl }
+  const [totpCode, setTotpCode] = useState("");
+  const [totpBusy, setTotpBusy] = useState(false);
+  const [passkeys, setPasskeys] = useState([]);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyName, setPasskeyName] = useState("MacBook / iPhone");
 
   const load = useCallback(async () => {
     try {
@@ -36,10 +44,28 @@ export default function AccountPageClient() {
         fetch("/api/auth/status", { cache: "no-store" }),
         fetch("/api/keys", { cache: "no-store" }),
       ]);
-      if (statusRes.ok) setStatus(await statusRes.json());
+      let nextStatus = null;
+      if (statusRes.ok) {
+        nextStatus = await statusRes.json();
+        setStatus(nextStatus);
+      }
       if (keysRes.ok) {
         const data = await keysRes.json();
         setKeys(data.keys || []);
+      }
+      if (nextStatus?.userId) {
+        const [totpRes, pkRes] = await Promise.all([
+          fetch("/api/auth/mfa/totp/setup", { cache: "no-store" }),
+          fetch("/api/auth/mfa/passkeys", { cache: "no-store" }),
+        ]);
+        if (totpRes.ok) {
+          const totp = await totpRes.json();
+          setTotpEnabled(!!totp.totpEnabled);
+        }
+        if (pkRes.ok) {
+          const pk = await pkRes.json();
+          setPasskeys(pk.passkeys || []);
+        }
       }
     } catch (err) {
       setError(err.message);
@@ -131,6 +157,114 @@ export default function AccountPageClient() {
   const canCreateKeys = !status?.userId || status?.permissions?.api !== false;
   const showDashboard = status?.permissions?.dashboard !== false || status?.isLegacyAdmin;
   const showChat = status?.permissions?.chat !== false || status?.isLegacyAdmin;
+  const isUserAccount = !!status?.userId;
+
+  const beginTotpSetup = async () => {
+    setError("");
+    setTotpBusy(true);
+    try {
+      const res = await fetch("/api/auth/mfa/totp/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "begin" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to start TOTP setup");
+      setTotpSetup({ secret: data.secret, otpauthUrl: data.otpauthUrl });
+      setTotpCode("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setTotpBusy(false);
+    }
+  };
+
+  const confirmTotpSetup = async (e) => {
+    e.preventDefault();
+    setError("");
+    setTotpBusy(true);
+    try {
+      const res = await fetch("/api/auth/mfa/totp/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "confirm", code: totpCode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Invalid code");
+      setTotpEnabled(true);
+      setTotpSetup(null);
+      setTotpCode("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setTotpBusy(false);
+    }
+  };
+
+  const disableTotp = async () => {
+    setError("");
+    const password = window.prompt("Enter your password to disable 2FA");
+    if (password == null) return;
+    setTotpBusy(true);
+    try {
+      const res = await fetch("/api/auth/mfa/totp/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "disable", password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to disable 2FA");
+      setTotpEnabled(false);
+      setTotpSetup(null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setTotpBusy(false);
+    }
+  };
+
+  const addPasskey = async () => {
+    setError("");
+    setPasskeyBusy(true);
+    try {
+      const optRes = await fetch("/api/auth/mfa/passkeys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "options" }),
+      });
+      const optData = await optRes.json().catch(() => ({}));
+      if (!optRes.ok) throw new Error(optData.error || "Failed to start passkey registration");
+      const passkey = await registerPasskey({
+        options: optData.options,
+        challengeKey: optData.challengeKey,
+        name: passkeyName,
+      });
+      setPasskeys((prev) => [...prev, passkey]);
+    } catch (err) {
+      setError(err.message || "Passkey registration failed");
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
+
+  const removePasskey = async (id) => {
+    setPasskeyBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/mfa/passkeys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to remove passkey");
+      setPasskeys((prev) => prev.filter((p) => p.id !== id));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
 
   return (
     <div className="min-h-dvh bg-bg">
@@ -227,6 +361,129 @@ export default function AccountPageClient() {
             </Button>
           </form>
         </Card>
+
+        {isUserAccount && (
+          <Card>
+            <h2 className="mb-1 text-lg font-semibold">Security</h2>
+            <p className="mb-4 text-sm text-text-muted">
+              Protect your account with an authenticator app (2FA) and/or a passkey.
+            </p>
+
+            <div className="mb-6 flex flex-col gap-3 border-b border-border-subtle pb-6">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold">Authenticator app (2FA)</h3>
+                  <p className="text-xs text-text-muted">
+                    {totpEnabled ? "Enabled — required at login after password." : "Not enabled."}
+                  </p>
+                </div>
+                {totpEnabled ? (
+                  <Button size="sm" variant="ghost" loading={totpBusy} onClick={disableTotp}>
+                    Disable
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="secondary" loading={totpBusy} onClick={beginTotpSetup}>
+                    Set up
+                  </Button>
+                )}
+              </div>
+
+              {totpSetup && (
+                <form onSubmit={confirmTotpSetup} className="flex flex-col gap-3 rounded-lg bg-sidebar/60 p-3">
+                  <p className="text-xs text-text-muted">
+                    Add this key in your authenticator app, then enter a 6-digit code.
+                  </p>
+                  <code className="break-all rounded bg-bg px-2 py-1 font-mono text-xs select-all">
+                    {totpSetup.secret}
+                  </code>
+                  <a
+                    href={totpSetup.otpauthUrl}
+                    className="text-xs text-primary underline"
+                  >
+                    Open otpauth link
+                  </a>
+                  <Input
+                    label="Verification code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    required
+                  />
+                  <div className="flex gap-2">
+                    <Button type="submit" variant="primary" loading={totpBusy} disabled={totpCode.length < 6}>
+                      Confirm & enable
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => {
+                        setTotpSetup(null);
+                        setTotpCode("");
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold">Passkeys</h3>
+                  <p className="text-xs text-text-muted">
+                    Sign in with Face ID, Touch ID, Windows Hello, or a security key.
+                  </p>
+                </div>
+              </div>
+
+              {passkeys.length === 0 ? (
+                <p className="text-sm text-text-muted">No passkeys yet.</p>
+              ) : (
+                <div className="flex flex-col divide-y divide-border-subtle">
+                  {passkeys.map((pk) => (
+                    <div key={pk.id} className="flex items-center justify-between gap-3 py-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{pk.name}</p>
+                        <p className="text-xs text-text-muted">
+                          Added {pk.createdAt ? new Date(pk.createdAt).toLocaleDateString() : "—"}
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        loading={passkeyBusy}
+                        onClick={() => removePasskey(pk.id)}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {supportsPasskeys() ? (
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                  <Input
+                    label="Passkey name"
+                    value={passkeyName}
+                    onChange={(e) => setPasskeyName(e.target.value)}
+                    placeholder="My laptop"
+                  />
+                  <Button variant="secondary" loading={passkeyBusy} onClick={addPasskey}>
+                    Add passkey
+                  </Button>
+                </div>
+              ) : (
+                <p className="text-xs text-amber-600 dark:text-amber-400">
+                  This browser does not support passkeys.
+                </p>
+              )}
+            </div>
+          </Card>
+        )}
 
         <Card>
           <div className="mb-4 flex items-center justify-between gap-3">

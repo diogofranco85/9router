@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getSettings, countUsers, getUserByEmail, verifyUserPassword } from "@/lib/localDb";
+import { countPasskeysByUserId } from "@/lib/db/repos/passkeysRepo.js";
 import { cookies } from "next/headers";
 import { setDashboardAuthCookie } from "@/lib/auth/dashboardSession";
+import { createMfaChallengeToken } from "@/lib/auth/mfa.js";
 import { isOidcConfigured } from "@/lib/auth/oidc";
 import { isSamlConfigured } from "@/lib/auth/saml.js";
 import { checkLock, recordFail, recordSuccess, getClientIp } from "@/lib/auth/loginLimiter";
@@ -76,6 +78,27 @@ export async function POST(request) {
       }
       if (user.isBlocked) {
         return NextResponse.json({ error: "This account is blocked" }, { status: 403 });
+      }
+
+      const passkeyCount = await countPasskeysByUserId(user.id);
+      const methods = [];
+      if (user.totpEnabled) methods.push("totp");
+      if (passkeyCount > 0) methods.push("passkey");
+
+      if (methods.length > 0) {
+        // Password ok — defer session until MFA succeeds.
+        const mfaToken = await createMfaChallengeToken({
+          userId: user.id,
+          email: user.email,
+          methods,
+        });
+        return NextResponse.json({
+          success: false,
+          requiresMfa: true,
+          mfaToken,
+          methods,
+          user: { id: user.id, email: user.email, name: user.name },
+        }, { headers: NO_STORE_HEADERS });
       }
 
       recordSuccess(ip);
