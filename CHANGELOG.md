@@ -10,6 +10,7 @@
 - **Persian** improves translations and right-to-left layout starting on the sign-in screen. The Persian README now covers per-key usage reports. (thanks @mohamadkheiry)
 
 ## Fixes
+- **Security**: bump `body-parser`, `deepmerge-ts`, `dompurify`, `effect`, `es-toolkit`, `follow-redirects`, `http-proxy-middleware`, `node-forge`, `proxy-addr`, `source-map-js`, `ws`, `js-yaml` and `brace-expansion` to versions that clear the HIGH/CRITICAL Trivy findings.
 - **Security**: general improvements across the dashboard and gateway. (thanks AiChatBot and @AhooraZen)
 - **OIDC** lets you test a connection without saving changes.
 - **Headroom** shows proxy status and configuration errors in Token Saver. Manage optional packages and view installation logs on the 9Router host.
