@@ -1,6 +1,7 @@
 # v0.6.13 (2026-12-31)
 
 ## Features
+- **CI**: pull requests to `main`/`master` now validate the app build, build the Docker image and fail on HIGH/CRITICAL findings from Trivy.
 - **CLI Tools** adds setup and restore for Mistral Vibe, Aider, Goose, Cursor Agent CLI and Zed. DeepSeek Harness now supports 9Router models and combos in both Web and Headless modes.
 - **Antigravity Desktop** lets you add 9Router models and combos alongside Google models on macOS and Linux, then restore the previous setup.
 - **Upstage** adds direct API key access to Solar Mini 4.5 and Solar Pro 4 for chat. (thanks @mohamadkheiry)
@@ -9,6 +10,8 @@
 - **Persian** improves translations and right-to-left layout starting on the sign-in screen. The Persian README now covers per-key usage reports. (thanks @mohamadkheiry)
 
 ## Fixes
+- **Security**: bump `body-parser`, `deepmerge-ts`, `dompurify`, `effect`, `es-toolkit`, `follow-redirects`, `http-proxy-middleware`, `node-forge`, `proxy-addr`, `source-map-js`, `ws`, `js-yaml` and `brace-expansion` to versions that clear the HIGH/CRITICAL Trivy findings.
+- **Security**: the runtime image now starts as the non-root `node` user, clearing Trivy DS-0002.
 - **Security**: general improvements across the dashboard and gateway. (thanks AiChatBot and @AhooraZen)
 - **OIDC** lets you test a connection without saving changes.
 - **Headroom** shows proxy status and configuration errors in Token Saver. Manage optional packages and view installation logs on the 9Router host.

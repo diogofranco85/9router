@@ -90,15 +90,25 @@ COPY --from=builder /app/node_modules/node-machine-id ./node_modules/node-machin
 # tracing. See https://github.com/decolua/9router/issues/5245
 COPY --from=builder /opt/lazy-runtime/node_modules/. ./node_modules/
 
-RUN mkdir -p /app/data && chown -R node:node /app && \
-  mkdir -p /app/data-home && chown node:node /app/data-home && \
-  ln -sf /app/data-home /root/.9router 2>/dev/null || true
+RUN mkdir -p /app/data /app/data-home /home/node && chown -R node:node /app /home/node && \
+  ln -sfn /app/data-home /root/.9router && \
+  ln -sfn /app/data-home /home/node/.9router && \
+  chown -h node:node /home/node/.9router
 
 # Avoid a full distribution upgrade in the runtime image. It makes builds less
 # reproducible and is unrelated to installing the runtime entrypoint helper.
 # openssl + libc6-compat: Prisma engine on Alpine; ffmpeg: media tooling; su-exec: drop privileges.
+# The default runtime user is node. If the container is started as root, the
+# entrypoint still repairs volume ownership and then drops privileges.
 RUN apk add --no-cache su-exec ffmpeg openssl libc6-compat && \
-  printf '#!/bin/sh\nchown -R node:node /app/data /app/data-home 2>/dev/null\nexec su-exec node "$@"\n' > /entrypoint.sh && \
+  printf '%s\n' \
+    '#!/bin/sh' \
+    'if [ "$(id -u)" = "0" ]; then' \
+    '  chown -R node:node /app/data /app/data-home 2>/dev/null || true' \
+    '  exec su-exec node "$@"' \
+    'fi' \
+    'exec "$@"' \
+    > /entrypoint.sh && \
   chmod +x /entrypoint.sh
 
 VOLUME ["/app/data"]
@@ -109,6 +119,8 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||20128)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 STOPSIGNAL SIGTERM
+
+USER node
 
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["node", "custom-server.js"]
