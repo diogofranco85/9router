@@ -1,6 +1,7 @@
 # v0.6.13 (2026-12-31)
 
 ## Features
+- **CI**: pull requests to `main`/`master` now validate the app build, build the Docker image and fail on HIGH/CRITICAL findings from Trivy.
 - **CLI Tools** adds setup and restore for Mistral Vibe, Aider, Goose, Cursor Agent CLI and Zed. DeepSeek Harness now supports 9Router models and combos in both Web and Headless modes.
 - **Antigravity Desktop** lets you add 9Router models and combos alongside Google models on macOS and Linux, then restore the previous setup.
 - **Upstage** adds direct API key access to Solar Mini 4.5 and Solar Pro 4 for chat. (thanks @mohamadkheiry)
