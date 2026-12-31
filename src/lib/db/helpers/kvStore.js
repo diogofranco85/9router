@@ -33,6 +33,48 @@ export async function upsertKv(client, scope, key, value) {
   await client.kv.create({ data: { scope, key, value } });
 }
 
+export function makeExpiringKeys(scope) {
+  const store = makeKv(scope);
+  return {
+    async get(key, fallback = null) {
+      const value = await store.get(key, fallback);
+      if (value == null) return fallback;
+      const numeric = Number(value);
+      return Number.isSafeInteger(numeric) ? numeric : value;
+    },
+    async addOnce(key, expiresAt, { consumeKey = null } = {}) {
+      const prisma = await getPrisma();
+      const now = Date.now();
+      if (!Number.isSafeInteger(expiresAt) || expiresAt <= now) return false;
+
+      return prisma.$transaction(async (tx) => {
+        const rows = await tx.kv.findMany({ where: { scope } });
+        const expiredKeys = rows
+          .filter((row) => Number(asJson(row.value, 0)) <= now)
+          .map((row) => row.key);
+        if (expiredKeys.length) {
+          await tx.kv.deleteMany({ where: { scope, key: { in: expiredKeys } } });
+        }
+        if (consumeKey !== null) {
+          const prerequisite = await tx.kv.findFirst({ where: { scope, key: consumeKey } });
+          if (!prerequisite) return false;
+        }
+        const existing = await tx.kv.findFirst({ where: { scope, key } });
+        if (existing) return false;
+        try {
+          await tx.kv.create({ data: { scope, key, value: expiresAt } });
+        } catch {
+          return false;
+        }
+        if (consumeKey !== null) {
+          await tx.kv.deleteMany({ where: { scope, key: consumeKey } });
+        }
+        return true;
+      });
+    },
+  };
+}
+
 export function makeKv(scope) {
   return {
     async get(key, fallback = null) {

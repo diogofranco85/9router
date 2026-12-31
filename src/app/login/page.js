@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, Button, Input } from "@/shared/components";
 import BrandLogo from "@/shared/components/BrandLogo";
+import LanguageSwitcher from "@/shared/components/LanguageSwitcher";
 import { authenticatePasskeyLogin, supportsPasskeys } from "@/shared/utils/webauthnClient";
 
 export default function LoginPage() {
@@ -403,6 +404,7 @@ export default function LoginPage() {
           </div>
           )}
         </Card>
+        <LanguageSwitcher className="mt-4 flex justify-center" />
       </div>
     </div>
   );

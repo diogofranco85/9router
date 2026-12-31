@@ -1,6 +1,71 @@
 import { v4 as uuidv4 } from "uuid";
 import { getPrisma } from "../client.js";
-import { asObject, toDate, toIso } from "../helpers/dates.js";
+import { asJson, asObject, toDate, toIso } from "../helpers/dates.js";
+import { upsertKv } from "../helpers/kvStore.js";
+
+const CATALOG_SCOPE = "providerModels";
+
+export async function readProviderCatalogs(providers) {
+  const catalogs = new Map();
+  if (!providers.size) return catalogs;
+  const prisma = await getPrisma();
+  const rows = providers.size === 1
+    ? await prisma.kv.findMany({ where: { scope: CATALOG_SCOPE, key: providers.values().next().value } })
+    : await prisma.kv.findMany({ where: { scope: CATALOG_SCOPE } });
+  for (const { key, value } of rows) {
+    if (!providers.has(key)) continue;
+    const entry = asJson(value);
+    if (entry?.provider === key && Array.isArray(entry.models) && entry.models.length) {
+      catalogs.set(key, entry);
+    }
+  }
+  return catalogs;
+}
+
+export async function listCatalogProviders() {
+  const prisma = await getPrisma();
+  const [connections, catalogs] = await Promise.all([
+    prisma.providerConnection.findMany({ where: { isActive: true }, select: { provider: true } }),
+    prisma.kv.findMany({ where: { scope: CATALOG_SCOPE }, select: { key: true } }),
+  ]);
+  const saved = new Set(catalogs.map((row) => row.key));
+  return [...new Set(connections.map((row) => row.provider))].map((provider) => ({
+    provider,
+    savedId: saved.has(provider) ? provider : null,
+  }));
+}
+
+export async function saveProviderCatalog(conn, catalog) {
+  const prisma = await getPrisma();
+  return prisma.$transaction(async (tx) => {
+    const row = await tx.providerConnection.findUnique({ where: { id: conn.id } });
+    const current = rowToConn(row);
+    if (!current?.isActive || catalogSourceChanged(conn, current)) return false;
+    await upsertKv(tx, CATALOG_SCOPE, conn.provider, JSON.parse(JSON.stringify(catalog)));
+    return true;
+  });
+}
+
+function catalogSourceChanged(before, after) {
+  return before.provider !== after.provider || before.apiKey !== after.apiKey ||
+    before.email !== after.email || before.authType !== after.authType || before.projectId !== after.projectId ||
+    (before.authType === "access_token" && before.accessToken !== after.accessToken) ||
+    ["baseUrl", "region", "kimchiEndpoint", "chatgptAccountId", "projectId", "antigravityAccountBinding"].some((key) =>
+      before.providerSpecificData?.[key] !== after.providerSpecificData?.[key]);
+}
+
+async function clearUnusedCatalog(tx, provider, excludeId) {
+  const remaining = await tx.providerConnection.count({
+    where: excludeId ? { provider, id: { not: excludeId } } : { provider },
+  });
+  if (remaining) return;
+  const deleted = await tx.kv.deleteMany({ where: { scope: CATALOG_SCOPE, key: provider } });
+  if (deleted.count) globalThis.__routerModelSync?.forget(provider);
+}
+
+function scheduleCatalog(conn) {
+  if (conn?.isActive) globalThis.__routerModelSync?.enqueue(conn);
+}
 
 const OPTIONAL_FIELDS = [
   "displayName", "email", "globalPriority", "defaultModel",
@@ -29,6 +94,15 @@ function resetHealthStateOnActivation(existing, patch) {
     if (key.startsWith(MODEL_LOCK_PREFIX)) normalized[key] = null;
   }
 
+  // Both OAuth reconnection and a duplicate sign-in activate the row inside this transaction.
+  if (existing.provider === "antigravity" && patch.authType === "oauth" && patch.providerSpecificData?.antigravityAccountBinding) {
+    const binding = existing.providerSpecificData?.antigravityAccountBinding;
+    const sameAccount = binding
+      ? binding === patch.providerSpecificData.antigravityAccountBinding
+      : existing.email && existing.email.trim().toLowerCase() === patch.email?.trim().toLowerCase();
+    if (!sameAccount) throw new Error("Sign in with the original Google account or add a separate Antigravity connection.");
+    normalized.providerSpecificData = { ...existing.providerSpecificData, ...patch.providerSpecificData };
+  }
   return normalized;
 }
 
@@ -131,7 +205,7 @@ export async function createProviderConnection(data) {
   const prisma = await getPrisma();
   const now = new Date().toISOString();
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const all = (await tx.providerConnection.findMany({ where: { provider: data.provider } }))
       .map(rowToConn);
 
@@ -178,6 +252,7 @@ export async function createProviderConnection(data) {
       }
       const normalized = resetHealthStateOnActivation(existing, data);
       const merged = { ...existing, ...normalized, updatedAt: now };
+      if (catalogSourceChanged(existing, merged)) await clearUnusedCatalog(tx, existing.provider, existing.id);
       await upsertConn(tx, merged);
       return merged;
     }
@@ -213,20 +288,28 @@ export async function createProviderConnection(data) {
     await reorderInTx(tx, data.provider);
     return conn;
   });
+  scheduleCatalog(result);
+  return result;
 }
 
 export async function updateProviderConnection(id, data) {
   const prisma = await getPrisma();
-  return prisma.$transaction(async (tx) => {
+  let resync = false;
+  const result = await prisma.$transaction(async (tx) => {
     const row = await tx.providerConnection.findUnique({ where: { id } });
     if (!row) return null;
     const existing = rowToConn(row);
     const normalized = resetHealthStateOnActivation(existing, data);
     const merged = { ...existing, ...normalized, updatedAt: new Date().toISOString() };
     await upsertConn(tx, merged);
+    const changed = catalogSourceChanged(existing, merged);
+    if (changed) await clearUnusedCatalog(tx, existing.provider, id);
+    resync = changed || (!existing.isActive && merged.isActive);
     if (data.priority !== undefined) await reorderInTx(tx, existing.provider);
     return merged;
   });
+  if (resync) scheduleCatalog(result);
+  return result;
 }
 
 export async function deleteProviderConnection(id) {
@@ -235,6 +318,7 @@ export async function deleteProviderConnection(id) {
     const row = await tx.providerConnection.findUnique({ where: { id } });
     if (!row) return false;
     await tx.providerConnection.delete({ where: { id } });
+    await clearUnusedCatalog(tx, row.provider, id);
     await reorderInTx(tx, row.provider);
     return true;
   });
@@ -242,7 +326,11 @@ export async function deleteProviderConnection(id) {
 
 export async function deleteProviderConnectionsByProvider(providerId) {
   const prisma = await getPrisma();
-  const result = await prisma.providerConnection.deleteMany({ where: { provider: providerId } });
+  const result = await prisma.$transaction(async (tx) => {
+    await tx.kv.deleteMany({ where: { scope: CATALOG_SCOPE, key: providerId } });
+    return tx.providerConnection.deleteMany({ where: { provider: providerId } });
+  });
+  globalThis.__routerModelSync?.forget(providerId);
   return result.count;
 }
 
