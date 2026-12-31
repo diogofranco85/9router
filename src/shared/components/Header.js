@@ -192,9 +192,9 @@ const getPageInfo = (pathname) => {
     };
   if (pathname === "/dashboard")
     return {
-      title: "Visão geral",
-      description: "Atividade recente do gateway",
-      icon: "dashboard",
+      title: "Endpoint",
+      description: "API endpoint configuration",
+      icon: "api",
       breadcrumbs: [],
     };
   return { title: "", description: "", breadcrumbs: [] };

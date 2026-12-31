@@ -1,8 +1,20 @@
+import {
+  hasAnyPermission,
+  hasAnyRole,
+  hasRole,
+  permissionsFromClaims,
+  rolesFromClaims,
+} from "@frani-ai/auth-sdk";
+
 const BIFROST_HOSTS = new Set([
   "accounts.frani.com.br",
   "identity.frani.com.br",
   "identity-hml.frani.com.br",
 ]);
+
+const BIFROST_ADMIN_ROLES = ["admin", "owner", "administrador"];
+const BIFROST_FEATURE_ACTIONS = ["read", "use", "access"];
+const BIFROST_FEATURES = ["dashboard", "chat", "api"];
 
 export const BIFROST_DEFAULT_SCOPES = "openid profile email offline_access";
 export const BIFROST_LOGIN_LABEL = "Entrar com Bifrost";
@@ -77,23 +89,58 @@ export function pickBifrostTenant(profile = {}) {
 }
 
 export function pickBifrostRoles(profile = {}) {
-  const raw = Array.isArray(profile?.roles)
-    ? profile.roles
-    : Array.isArray(profile?.realm_access?.roles)
-      ? profile.realm_access.roles
-      : [];
+  const fromSdk = rolesFromClaims(profile);
+  if (fromSdk.length) return fromSdk.map((role) => role.trim()).filter(Boolean);
+  const raw = Array.isArray(profile?.realm_access?.roles) ? profile.realm_access.roles : [];
   return raw.map((role) => String(role || "").trim()).filter(Boolean);
 }
 
-export function permissionsForBifrostUser({ existingUser = null, userCount = 0, roles = [] } = {}) {
-  if (existingUser) {
-    return {
-      dashboard: existingUser.permDashboard !== false,
-      chat: existingUser.permChat !== false,
-      api: existingUser.permApi !== false,
-    };
+export function pickBifrostPermissions(profile = {}) {
+  return permissionsFromClaims(profile).map((permission) => permission.trim()).filter(Boolean);
+}
+
+function collectBifrostRoles({ profile = null, roles = [] } = {}) {
+  const merged = [
+    ...pickBifrostRoles(profile || {}),
+    ...(Array.isArray(roles) ? roles : []),
+  ];
+  return [...new Set(merged.map((role) => String(role || "").trim()).filter(Boolean))];
+}
+
+function collectBifrostPermissions({ profile = null, permissions = [] } = {}) {
+  const merged = [
+    ...pickBifrostPermissions(profile || {}),
+    ...(Array.isArray(permissions) ? permissions : []),
+  ];
+  return [...new Set(merged.map((permission) => String(permission || "").trim()).filter(Boolean))];
+}
+
+function featureGranted(permissions, roles, resource) {
+  if (hasRole(roles, resource)) return true;
+  return hasAnyPermission(
+    permissions,
+    BIFROST_FEATURE_ACTIONS.map((action) => ({ resource, action })),
+  );
+}
+
+export function permissionsForBifrostUser({ profile = null, roles = [], permissions = [] } = {}) {
+  const resolvedRoles = collectBifrostRoles({ profile, roles });
+  const resolvedPermissions = collectBifrostPermissions({ profile, permissions });
+  if (hasAnyRole(resolvedRoles, BIFROST_ADMIN_ROLES)) {
+    return { dashboard: true, chat: true, api: true };
   }
-  return { dashboard: true, chat: true, api: true };
+  return Object.fromEntries(
+    BIFROST_FEATURES.map((resource) => [
+      resource,
+      featureGranted(resolvedPermissions, resolvedRoles, resource),
+    ]),
+  );
+}
+
+export function destinationForBifrostPermissions(permissions = {}) {
+  if (permissions.dashboard === true) return "/dashboard";
+  if (permissions.chat === true) return "/chat";
+  return "/account";
 }
 
 export function readBifrostEnvConfig() {

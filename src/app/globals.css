@@ -214,8 +214,7 @@ select {
   --shadow-elev: var(--shadow-elev);
   --shadow-focus: var(--shadow-focus);
 
-  /* Font — SF Pro on Apple hardware, next/font Inter elsewhere */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', var(--font-inter), 'Inter', system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
 }
 
 /* Base */
@@ -1081,7 +1080,6 @@ textarea.lg-inset:focus {
   color: var(--color-brand-500);
 }
 
-/* Optical sizing so SF Pro / Inter pick the right cut at every size */
 body {
   font-optical-sizing: auto;
   font-synthesis: none;

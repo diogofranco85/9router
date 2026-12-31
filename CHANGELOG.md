@@ -2,6 +2,7 @@
 
 ## Features
 - **SaaS workspace**: each signed-in user gets a generated tenant, their own dashboard, API keys, providers and usage. The `/v1` API uses only that tenant's providers.
+- **Bifrost permissions**: dashboard, chat and API access now follow Bifrost roles and `resource:action` permissions instead of local defaults.
 - **Bifrost**: dashboard login uses Frani Bifrost OIDC as the only SaaS sign-in. Anyone the portal authenticates or allows to register is accepted, a local user is created on first login, and password, passkey and SAML stay disabled while Bifrost is configured.
 - **Accounts**: Corporativo now keeps only the Accounts page, showing the Bifrost email, tenant, permissions and API keys.
 - **Bifrost webhook**: `POST /api/auth/webhook` verifies `X-Bifrost-Signature` and applies user block, unblock, inactivation and role changes to the local account.

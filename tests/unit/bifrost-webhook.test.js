@@ -87,7 +87,7 @@ describe("Bifrost webhook events", () => {
       payload: {
         id: "evt-3",
         event: "role.assigned",
-        data: { userId: "bifrost-user-1", roles: ["admin"] },
+        data: { userId: "bifrost-user-1", roles: ["dashboard", "chat"] },
       },
       deps: {
         getUserByBifrostUserId: async () => ({ id: "local-1", isBlocked: false }),
@@ -100,7 +100,7 @@ describe("Bifrost webhook events", () => {
     expect(updateUser).toHaveBeenCalledWith("local-1", {
       permDashboard: true,
       permChat: true,
-      permApi: true,
+      permApi: false,
     });
   });
 

@@ -19,7 +19,7 @@ import { setDashboardAuthCookie, shouldUseSecureCookie } from "@/lib/auth/dashbo
 import { getSettings, getUserByEmail } from "@/lib/localDb";
 import { permissionsFromUser } from "@/lib/auth/accessControl";
 import { ensureBifrostLocalUser } from "@/lib/auth/bifrostUsers";
-import { isBifrostOnlyAuth } from "@/lib/auth/bifrost";
+import { destinationForBifrostPermissions, isBifrostOnlyAuth } from "@/lib/auth/bifrost";
 import { oidcCallbackErrorCode } from "@/lib/auth/oidcCallbackError";
 
 function clearOidcCookies(cookieStore) {
@@ -109,7 +109,13 @@ export async function GET(request) {
         userinfoEndpoint: discovery.userinfo_endpoint,
         accessToken: tokenData.access_token,
       });
-      profile = { ...payload, ...accessPayload, ...userinfo };
+      profile = {
+        ...payload,
+        ...accessPayload,
+        ...userinfo,
+        roles: userinfo?.roles ?? accessPayload?.roles ?? payload?.roles,
+        permissions: userinfo?.permissions ?? accessPayload?.permissions ?? payload?.permissions,
+      };
     }
 
     const email = pickOidcEmail(profile);
@@ -164,7 +170,7 @@ export async function GET(request) {
         cookieStore.set(BIFROST_COOKIE_NAMES.refreshToken, tokenData.refresh_token, tokenCookieOptions(request, 7 * 24 * 60 * 60));
       }
 
-      const dest = localUser.permissions.dashboard ? "/dashboard" : "/chat";
+      const dest = destinationForBifrostPermissions(localUser.permissions);
       return NextResponse.redirect(new URL(dest, getPublicOrigin(request)));
     }
 

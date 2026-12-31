@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BrandLogo from "@/shared/components/BrandLogo";
 import Orbit from "./Orbit";
+import RoutingDemo from "./RoutingDemo";
 import styles from "./landing.module.css";
 
 export const metadata = {
@@ -30,7 +31,6 @@ export default function HomePage() {
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.wrap}>
             <div className={styles.copy}>
-              
               <h1 id="hero-title">Vários modelos.<br /><strong>Uma só API.</strong></h1>
               <p className={styles.intro}>Conecte sua aplicação ao GPT, Claude, Gemini e outros modelos. Troque de provedor sem reescrever sua integração.</p>
               <div className={styles.actions}>
@@ -41,7 +41,10 @@ export default function HomePage() {
             <Orbit />
           </div>
         </section>
-        <section id="recursos" className={`${styles.wrap} ${styles.features}`} aria-label="Recursos">
+        <div id="recursos" className={styles.wrap}>
+          <RoutingDemo />
+        </div>
+        <section className={`${styles.wrap} ${styles.features}`} aria-label="Recursos">
           {features.map(([icon, title, description]) => (
             <article key={icon}>
               <span aria-hidden="true" className="material-symbols-outlined">{icon}</span>

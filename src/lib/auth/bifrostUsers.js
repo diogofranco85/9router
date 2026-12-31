@@ -1,5 +1,5 @@
-import { countUsers, createUser, getUserByEmail, getUsers, updateUser } from "@/lib/localDb";
-import { permissionsForBifrostUser, pickBifrostRoles } from "./bifrost.js";
+import { createUser, getUserByEmail, getUsers, updateUser } from "@/lib/localDb";
+import { permissionsForBifrostUser } from "./bifrost.js";
 import { isBifrostUserBlocked } from "./bifrostWebhook.js";
 import { generateWorkspaceTenant, isGeneratedWorkspaceTenant } from "./workspaceTenant.js";
 
@@ -27,7 +27,7 @@ export async function ensureBifrostLocalUser({ email, name, profile } = {}) {
     throw error;
   }
 
-  const roles = pickBifrostRoles(profile);
+  const permissions = permissionsForBifrostUser({ profile });
   let user = await getUserByEmail(normalized);
   if (user?.isBlocked) {
     const error = new Error("User is blocked");
@@ -35,9 +35,8 @@ export async function ensureBifrostLocalUser({ email, name, profile } = {}) {
     throw error;
   }
 
+  let createdNow = false;
   if (!user) {
-    const userCount = await countUsers();
-    const permissions = permissionsForBifrostUser({ existingUser: null, userCount, roles });
     const workspace = generateWorkspaceTenant();
     try {
       const created = await createUser({
@@ -52,23 +51,27 @@ export async function ensureBifrostLocalUser({ email, name, profile } = {}) {
         bifrostUserId,
       });
       user = created.user;
+      createdNow = true;
     } catch (err) {
       if (!/already exists/i.test(String(err?.message || ""))) throw err;
       user = await getUserByEmail(normalized);
     }
-  } else {
+  }
+
+  if (user && !createdNow) {
     const workspace = isGeneratedWorkspaceTenant(user) ? user : generateWorkspaceTenant();
-    const patch = {};
+    const patch = {
+      permDashboard: permissions.dashboard,
+      permChat: permissions.chat,
+      permApi: permissions.api,
+    };
     if (!isGeneratedWorkspaceTenant(user)) {
       patch.tenantId = workspace.tenantId;
       patch.tenantSlug = workspace.tenantSlug;
     }
-    if (user.permDashboard === false) patch.permDashboard = true;
     if (name && name !== user.name) patch.name = name;
     if (bifrostUserId && bifrostUserId !== user.bifrostUserId) patch.bifrostUserId = bifrostUserId;
-    if (Object.keys(patch).length) {
-      user = await updateUser(user.id, patch) || { ...user, ...patch };
-    }
+    user = await updateUser(user.id, patch) || { ...user, ...patch };
   }
 
   if (!user || user.isBlocked) {
@@ -82,6 +85,6 @@ export async function ensureBifrostLocalUser({ email, name, profile } = {}) {
   return {
     user,
     tenant: { tenantId: user.tenantId, tenantSlug: user.tenantSlug },
-    permissions: permissionsForBifrostUser({ existingUser: { ...user, permDashboard: true }, userCount: 1, roles }),
+    permissions,
   };
 }

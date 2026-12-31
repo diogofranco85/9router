@@ -39,28 +39,28 @@ describe("Bifrost user mapping", () => {
     expect(pickBifrostRoles({ realm_access: { roles: ["viewer"] } })).toEqual(["viewer"]);
   });
 
-  it("keeps local permissions for a user who already exists", () => {
+  it("uses Bifrost roles instead of the local permission flags", () => {
     expect(permissionsForBifrostUser({
       existingUser: { permDashboard: false, permChat: true, permApi: false },
       userCount: 4,
       roles: ["admin"],
-    })).toEqual({ dashboard: false, chat: true, api: false });
+    })).toEqual({ dashboard: true, chat: true, api: true });
   });
 
-  it("gives the first Bifrost user full access so the SaaS can be bootstrapped", () => {
+  it("does not invent dashboard access when Bifrost sent no roles or permissions", () => {
     expect(permissionsForBifrostUser({
       existingUser: null,
       userCount: 0,
       roles: [],
-    })).toEqual({ dashboard: true, chat: true, api: true });
+    })).toEqual({ dashboard: false, chat: false, api: false });
   });
 
-  it("gives every later Bifrost signup its own dashboard, chat and API", () => {
+  it("does not grant dashboard to a later signup that only has the user role", () => {
     expect(permissionsForBifrostUser({
       existingUser: null,
       userCount: 3,
       roles: ["user"],
-    })).toEqual({ dashboard: true, chat: true, api: true });
+    })).toEqual({ dashboard: false, chat: false, api: false });
   });
 
   it("reads the Bifrost tenant from the token or userinfo", () => {
@@ -104,5 +104,11 @@ describe("Bifrost user mapping", () => {
       userCount: 3,
       roles: ["admin"],
     })).toEqual({ dashboard: true, chat: true, api: true });
+  });
+
+  it("maps Bifrost dashboard, chat and api roles", () => {
+    expect(permissionsForBifrostUser({
+      roles: ["dashboard", "api"],
+    })).toEqual({ dashboard: true, chat: false, api: true });
   });
 });

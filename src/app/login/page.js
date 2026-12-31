@@ -69,7 +69,13 @@ export default function LoginPage() {
               window.location.assign("/account/change-password");
               return;
             }
-            const dest = data.permissions?.dashboard !== false ? "/dashboard" : "/chat";
+            const dest = data.permissions?.dashboard === true
+              ? "/dashboard"
+              : data.permissions?.chat === true
+                ? "/chat"
+                : data.bifrostOnly === true
+                  ? "/account"
+                  : "/dashboard";
             window.location.assign(dest);
             return;
           }
@@ -102,11 +108,15 @@ export default function LoginPage() {
       window.location.assign("/account/change-password");
       return;
     }
-    if (data.permissions?.dashboard === false && data.permissions?.chat) {
+    if (data.permissions?.dashboard === true) {
+      window.location.assign("/dashboard");
+      return;
+    }
+    if (data.permissions?.chat === true) {
       window.location.assign("/chat");
       return;
     }
-    window.location.assign("/dashboard");
+    window.location.assign(data.bifrostOnly === true ? "/account" : "/dashboard");
   };
 
   const handleLogin = async (e) => {

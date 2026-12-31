@@ -116,13 +116,10 @@ export async function applyBifrostWebhookEvent({ payload, deps = defaultDeps() }
   if (event === "role.assigned" || event === "role.removed") {
     if (!user) return { action: "ignored", event, reason: "user_not_found" };
     const roles = Array.isArray(payload?.data?.roles) ? payload.data.roles : [];
-    const permissions = permissionsForBifrostUser({
-      existingUser: null,
-      userCount: 1,
-      roles,
-    });
+    const bifrostPermissions = Array.isArray(payload?.data?.permissions) ? payload.data.permissions : [];
+    const permissions = permissionsForBifrostUser({ roles, permissions: bifrostPermissions });
     await deps.updateUser(user.id, {
-      permDashboard: true,
+      permDashboard: permissions.dashboard,
       permChat: permissions.chat,
       permApi: permissions.api,
     });

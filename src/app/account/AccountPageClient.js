@@ -126,9 +126,9 @@ export default function AccountPageClient() {
     );
   }
 
-  const canCreateKeys = !status?.userId || status?.permissions?.api !== false;
-  const showDashboard = status?.permissions?.dashboard !== false || status?.isLegacyAdmin;
-  const showChat = status?.permissions?.chat !== false || status?.isLegacyAdmin;
+  const canCreateKeys = !status?.userId || status?.permissions?.api === true;
+  const showDashboard = status?.permissions?.dashboard === true || status?.isLegacyAdmin;
+  const showChat = status?.permissions?.chat === true || status?.isLegacyAdmin;
   const email = status?.oidcEmail || status?.email || "";
   const name = status?.oidcName || status?.displayName || "";
 
@@ -225,7 +225,7 @@ export default function AccountPageClient() {
         <Card>
           <h2 className="mb-1 text-lg font-semibold">Acesso neste tenant</h2>
           <p className="mb-4 text-sm text-text-muted">
-            Permissões desta conta no 9Router.
+            Permissões desta conta no Bifrost.
           </p>
           <div className="flex flex-wrap gap-2">
             {[

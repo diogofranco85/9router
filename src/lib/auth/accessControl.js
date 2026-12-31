@@ -45,8 +45,7 @@ export async function getAccessSession(request = null) {
       user = await updateUser(user.id, {
         tenantId: workspace.tenantId,
         tenantSlug: workspace.tenantSlug,
-        permDashboard: true,
-      }) || { ...user, ...workspace, permDashboard: true };
+      }) || { ...user, ...workspace };
       try {
         const { getUsers } = await import("@/lib/localDb");
         const users = await getUsers();

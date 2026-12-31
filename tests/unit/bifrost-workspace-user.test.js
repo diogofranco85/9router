@@ -37,11 +37,17 @@ describe("Bifrost workspace user", () => {
     mocks.updateUser.mockImplementation(async (id, data) => ({ id, ...data }));
   });
 
-  it("creates a later signup with its own dashboard and a generated tenant", async () => {
+  it("creates a later signup with Bifrost permissions and a generated tenant", async () => {
     const result = await ensureBifrostLocalUser({
       email: "cliente@example.com",
       name: "Cliente",
-      profile: { sub: "bifrost-2", tenantId: "ten-shared", tenant: "acme", roles: ["user"] },
+      profile: {
+        sub: "bifrost-2",
+        tenantId: "ten-shared",
+        tenant: "acme",
+        roles: ["user"],
+        permissions: ["dashboard:read", "chat:use", "api:use"],
+      },
     });
 
     expect(mocks.createUser).toHaveBeenCalledTimes(1);
@@ -78,13 +84,21 @@ describe("Bifrost workspace user", () => {
     const result = await ensureBifrostLocalUser({
       email: "cliente@example.com",
       name: "Cliente",
-      profile: { sub: "bifrost-2", tenantId: "ten-shared", tenant: "acme" },
+      profile: {
+        sub: "bifrost-2",
+        tenantId: "ten-shared",
+        tenant: "acme",
+        roles: ["user"],
+        permissions: ["chat:use"],
+      },
     });
 
     expect(mocks.updateUser).toHaveBeenCalled();
     const patch = mocks.updateUser.mock.calls[0][1];
     expect(isGeneratedWorkspaceTenant(patch)).toBe(true);
-    expect(patch.permDashboard).toBe(true);
-    expect(result.permissions.dashboard).toBe(true);
+    expect(patch.permDashboard).toBe(false);
+    expect(patch.permChat).toBe(true);
+    expect(result.permissions.dashboard).toBe(false);
+    expect(result.permissions.chat).toBe(true);
   });
 });
