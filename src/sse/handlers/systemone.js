@@ -23,6 +23,11 @@ import { saveRequestUsage } from "@/lib/usageDb.js";
  * @param {Request} request
  */
 export async function handleSystemone(request) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => handleSystemoneScoped(request));
+}
+
+async function handleSystemoneScoped(request) {
   let body;
   try {
     body = await request.json();

@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getDashboardAuthSession } from "@/lib/auth/dashboardSession";
-import { getSettings, getUserById, countUsers } from "@/lib/localDb";
+import { getSettings, getUserById, countUsers, updateUser } from "@/lib/localDb";
+import { generateWorkspaceTenant, isGeneratedWorkspaceTenant } from "@/lib/auth/workspaceTenant";
 
 export const PERMS = {
   dashboard: "dashboard",
@@ -37,8 +38,26 @@ export async function getAccessSession(request = null) {
   if (!payload?.authenticated) return null;
 
   if (payload.userId) {
-    const user = await getUserById(payload.userId);
+    let user = await getUserById(payload.userId);
     if (!user || user.isBlocked) return null;
+    if (!isGeneratedWorkspaceTenant(user)) {
+      const workspace = generateWorkspaceTenant();
+      user = await updateUser(user.id, {
+        tenantId: workspace.tenantId,
+        tenantSlug: workspace.tenantSlug,
+        permDashboard: true,
+      }) || { ...user, ...workspace, permDashboard: true };
+      try {
+        const { getUsers } = await import("@/lib/localDb");
+        const users = await getUsers();
+        if (users[0]?.id === user.id) {
+          const { claimUnscopedWorkspace } = await import("@/lib/db/repos/workspaceClaim.js");
+          await claimUnscopedWorkspace({ tenantId: user.tenantId, userId: user.id });
+        }
+      } catch {
+        // Claiming leftover shared resources is best-effort on first scoped session.
+      }
+    }
     return {
       authenticated: true,
       isLegacyAdmin: false,
@@ -47,6 +66,9 @@ export async function getAccessSession(request = null) {
       name: user.name,
       mustChangePassword: user.mustChangePassword === true,
       permissions: permissionsFromUser(user),
+      oidc: !!payload.oidc,
+      tenantId: user.tenantId || payload.oidcTenantId || null,
+      tenantSlug: user.tenantSlug || payload.oidcTenantSlug || null,
       user,
     };
   }
@@ -62,6 +84,8 @@ export async function getAccessSession(request = null) {
     permissions: fullPermissions(),
     oidc: !!payload.oidc,
     saml: !!payload.saml,
+    tenantId: payload.oidcTenantId || null,
+    tenantSlug: payload.oidcTenantSlug || null,
     user: null,
   };
 }

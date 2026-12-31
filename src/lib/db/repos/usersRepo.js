@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { getPrisma } from "../client.js";
 import { toDate, toIso } from "../helpers/dates.js";
 import { limitFromColumns, limitToColumns } from "../helpers/limits.js";
+import { generateWorkspaceTenant } from "../../auth/workspaceTenant.js";
 
 function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
@@ -21,6 +22,9 @@ function rowToUser(row, { includeHash = false, includeTotpSecret = false } = {})
     permChat: row.permChat !== false,
     permApi: row.permApi !== false,
     projectId: row.projectId || null,
+    tenantId: row.tenantId || null,
+    tenantSlug: row.tenantSlug || null,
+    bifrostUserId: row.bifrostUserId || null,
     limit: limitFromColumns(row),
     expiresAt: toIso(row.expiresAt),
     totpEnabled: row.totpEnabled === true,
@@ -83,6 +87,13 @@ export async function getUserById(id, { includeHash = false, includeTotpSecret =
   });
 }
 
+export async function getUserByBifrostUserId(bifrostUserId) {
+  const prisma = await getPrisma();
+  const id = String(bifrostUserId || "").trim();
+  if (!id) return null;
+  return rowToUser(await prisma.user.findFirst({ where: { bifrostUserId: id } }));
+}
+
 export async function getUserByEmail(email, { includeHash = false, includeTotpSecret = false } = {}) {
   const prisma = await getPrisma();
   const normalized = normalizeEmail(email);
@@ -104,6 +115,9 @@ export async function createUser({
   permChat = true,
   permApi = true,
   projectId = null,
+  tenantId = null,
+  tenantSlug = null,
+  bifrostUserId = null,
   mustChangePassword = true,
   isBlocked = false,
   limit = null,
@@ -118,6 +132,7 @@ export async function createUser({
   const passwordHash = await hashPassword(plainPassword);
   const now = new Date();
   const id = uuidv4();
+  const workspace = tenantId && tenantSlug ? { tenantId, tenantSlug } : generateWorkspaceTenant();
   const limitCols = limitToColumns(limit || null);
 
   const prisma = await getPrisma();
@@ -134,6 +149,9 @@ export async function createUser({
         permChat: permChat !== false,
         permApi: permApi !== false,
         projectId: projectId || null,
+        tenantId: workspace.tenantId,
+        tenantSlug: workspace.tenantSlug,
+        bifrostUserId: bifrostUserId || null,
         ...limitCols,
         expiresAt: expiresAt ? toDate(expiresAt) : null,
         createdAt: now,
@@ -174,6 +192,9 @@ export async function updateUser(id, data = {}) {
       permChat: data.permChat !== undefined ? !!data.permChat : row.permChat,
       permApi: data.permApi !== undefined ? !!data.permApi : row.permApi,
       projectId: data.projectId !== undefined ? (data.projectId || null) : row.projectId,
+      tenantId: data.tenantId !== undefined ? (data.tenantId || null) : row.tenantId,
+      tenantSlug: data.tenantSlug !== undefined ? (data.tenantSlug || null) : row.tenantSlug,
+      bifrostUserId: data.bifrostUserId !== undefined ? (data.bifrostUserId || null) : row.bifrostUserId,
       passwordHash: data.passwordHash !== undefined ? data.passwordHash : row.passwordHash,
       ...limitCols,
       expiresAt: nextExpiresAt ? toDate(nextExpiresAt) : null,

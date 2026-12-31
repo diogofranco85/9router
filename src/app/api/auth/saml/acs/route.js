@@ -9,10 +9,14 @@ import {
 } from "@/lib/auth/saml.js";
 import { setDashboardAuthCookie } from "@/lib/auth/dashboardSession";
 import { checkLock, recordFail, recordSuccess, getClientIp } from "@/lib/auth/loginLimiter";
+import { isBifrostOnlyAuth } from "@/lib/auth/bifrost";
 
 export async function POST(request) {
   const { enabled, settings } = await getSamlRuntimeConfig();
   const origin = getSamlBaseUrl(request, settings);
+  if (isBifrostOnlyAuth(settings)) {
+    return NextResponse.redirect(new URL("/login?error=oidc_callback_failed", origin));
+  }
   const ip = getClientIp(request);
 
   const lock = checkLock(ip);

@@ -1,7 +1,5 @@
-import ProjectsPageClient from "./ProjectsPageClient";
-
-export const dynamic = "force-dynamic";
+import { redirect } from "next/navigation";
 
 export default function ProjectsPage() {
-  return <ProjectsPageClient />;
+  redirect("/account");
 }

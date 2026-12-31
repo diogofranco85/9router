@@ -10,7 +10,7 @@ export {
   createProviderNode, updateProviderNode, deleteProviderNode,
   getProxyPools, getProxyPoolById,
   createProxyPool, updateProxyPool, deleteProxyPool,
-  countUsers, countDashboardUsers, getUsers, getUserById, getUserByEmail,
+  countUsers, countDashboardUsers, getUsers, getUserById, getUserByEmail, getUserByBifrostUserId,
   createUser, updateUser, setUserPassword, resetUserPassword, deleteUser,
   generateRandomPassword, hashPassword, verifyUserPassword,
   getProjects, getProjectById, getProjectMap,

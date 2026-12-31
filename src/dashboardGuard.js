@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getSettings, validateApiKey, getUserById } from "@/lib/localDb";
 import { getConsistentMachineId } from "@/shared/utils/machineId";
 import { getDashboardAuthSession, verifyDashboardAuthToken } from "@/lib/auth/dashboardSession";
+import { isBifrostOnlyAuth } from "@/lib/auth/bifrost";
 import { permissionsFromUser, fullPermissions } from "@/lib/auth/accessControl";
 import { hasTrustedPeerHeaders } from "@/lib/auth/trustedPeer";
 
@@ -218,7 +219,7 @@ async function loadSettings() {
 async function isAuthenticated(request) {
   if (await hasValidDashboardToken(request)) return true;
   const settings = await loadSettings();
-  if (settings && settings.requireLogin === false) return true;
+  if (settings && settings.requireLogin === false && !isBifrostOnlyAuth(settings)) return true;
   return false;
 }
 
@@ -423,7 +424,7 @@ export async function proxy(request) {
     try {
       const settings = await loadSettings();
       if (settings) {
-        requireLogin = settings.requireLogin !== false;
+        requireLogin = isBifrostOnlyAuth(settings) ? true : settings.requireLogin !== false;
         tunnelDashboardAccess = settings.tunnelDashboardAccess === true;
 
         if (!tunnelDashboardAccess) {
@@ -452,10 +453,6 @@ export async function proxy(request) {
     }
 
     return redirectLogin(request);
-  }
-
-  if (pathname === "/") {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   return NextResponse.next();

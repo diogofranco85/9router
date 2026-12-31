@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { checkDashboardPassword, setDashboardAuthCookie } from "@/lib/auth/dashboardSession";
 import { PasswordChangedError } from "@/lib/db/repos/settingsRepo.js";
 import { createMfaChallengeToken } from "@/lib/auth/mfa.js";
-import { isOidcConfigured } from "@/lib/auth/oidc";
+import { isBifrostOnlyAuth, isOidcConfigured } from "@/lib/auth/oidc";
 import { isSamlConfigured } from "@/lib/auth/saml.js";
 import { checkLock, recordFail, recordSuccess, getClientIp } from "@/lib/auth/loginLimiter";
 import { isLocalRequest } from "@/dashboardGuard";
@@ -43,6 +43,10 @@ export async function POST(request) {
 
     if (isTunnelRequest(request, settings) && settings.tunnelDashboardAccess !== true) {
       return NextResponse.json({ error: "Dashboard access via tunnel is disabled" }, { status: 403 });
+    }
+
+    if (isBifrostOnlyAuth(settings)) {
+      return NextResponse.json({ error: "Password login is disabled. Sign in with Bifrost." }, { status: 403 });
     }
 
     if (

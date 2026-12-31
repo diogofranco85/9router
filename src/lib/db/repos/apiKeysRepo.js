@@ -51,6 +51,10 @@ export async function getApiKeys({ userId } = {}) {
   const where = {};
   if (userId !== undefined) {
     where.userId = userId;
+  } else {
+    const { getWorkspaceScope } = await import("../../auth/workspaceTenant.js");
+    const scope = await getWorkspaceScope();
+    if (scope?.userId) where.userId = scope.userId;
   }
   const rows = await prisma.apiKey.findMany({
     where,

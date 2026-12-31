@@ -110,6 +110,11 @@ function withConnectionHeader(response, connectionId) {
  * POST /v1/videos/{generations|edits|extensions} — async job creation proxy.
  */
 export async function handleVideoCreate(request, action) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => handleVideoCreateScoped(request, action));
+}
+
+async function handleVideoCreateScoped(request, action) {
   const authError = await requireValidApiKey(request);
   if (authError) return authError;
 
@@ -223,6 +228,11 @@ export async function handleVideoCreate(request, action) {
  * caller pins the creating account via `x-connection-id` (returned on create).
  */
 export async function handleVideoGet(request, requestId) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => handleVideoGetScoped(request, requestId));
+}
+
+async function handleVideoGetScoped(request, requestId) {
   const authError = await requireValidApiKey(request);
   if (authError) return authError;
 

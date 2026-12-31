@@ -29,6 +29,7 @@ export default function AccessControlPageClient() {
   const [userCount, setUserCount] = useState(0);
   const [accessControlEnabled, setAccessControlEnabled] = useState(false);
   const [blockEnvPassword, setBlockEnvPassword] = useState(false);
+  const [bifrostOnly, setBifrostOnly] = useState(false);
   const [error, setError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState(emptyForm());
@@ -51,6 +52,7 @@ export default function AccessControlPageClient() {
       setUserCount(data.userCount || 0);
       setAccessControlEnabled(!!data.accessControlEnabled);
       setBlockEnvPassword(!!data.blockEnvPassword);
+      setBifrostOnly(!!data.bifrostOnly);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -94,11 +96,13 @@ export default function AccessControlPageClient() {
       if (!res.ok) throw new Error(data.error || "Failed to create user");
       setShowCreate(false);
       setForm(emptyForm());
-      setPasswordReveal({
-        email: data.user.email,
-        plainPassword: data.plainPassword,
-        title: "User created",
-      });
+      if (!bifrostOnly) {
+        setPasswordReveal({
+          email: data.user.email,
+          plainPassword: data.plainPassword,
+          title: "User created",
+        });
+      }
       await load();
     } catch (err) {
       setError(err.message);
@@ -209,8 +213,11 @@ export default function AccessControlPageClient() {
       <Card>
         <h2 className="text-lg font-semibold mb-1">Access control</h2>
         <p className="text-sm text-text-muted mb-4">
-          Enable per-user login with email and password. Shared .env password can be blocked once at least one user exists.
+          {bifrostOnly
+            ? "O login é só pelo Bifrost. Quem o portal autenticar ou cadastrar entra aqui; você gerencia projeto, limite e bloqueio."
+            : "Enable per-user login with email and password. Shared .env password can be blocked once at least one user exists."}
         </p>
+        {!bifrostOnly && (
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -248,13 +255,18 @@ export default function AccessControlPageClient() {
             />
           </div>
         </div>
+        )}
       </Card>
 
       <Card>
         <div className="flex items-center justify-between mb-4 gap-3">
           <div>
             <h2 className="text-lg font-semibold">Users</h2>
-            <p className="text-sm text-text-muted">Email cannot be changed after creation</p>
+            <p className="text-sm text-text-muted">
+              {bifrostOnly
+                ? "O e-mail precisa ser o mesmo da conta Bifrost. O cadastro acontece no portal."
+                : "Email cannot be changed after creation"}
+            </p>
           </div>
           <Button icon="person_add" onClick={() => { setForm(emptyForm()); setShowCreate(true); }}>
             Add user
@@ -263,7 +275,9 @@ export default function AccessControlPageClient() {
 
         {users.length === 0 ? (
           <div className="text-center py-10 text-text-muted text-sm">
-            No users yet. Create the first user to enable email login.
+            {bifrostOnly
+              ? "Nenhum usuário local ainda. O primeiro login Bifrost cria a conta."
+              : "No users yet. Create the first user to enable email login."}
           </div>
         ) : (
           <div className="flex flex-col divide-y divide-border-subtle">
@@ -275,7 +289,7 @@ export default function AccessControlPageClient() {
                     {user.name || "No name"}
                     {" · "}
                     {projects.find((p) => p.id === user.projectId)?.name || "Unassigned"}
-                    {user.mustChangePassword ? " · Must change password" : ""}
+                    {!bifrostOnly && user.mustChangePassword ? " · Must change password" : ""}
                     {user.isBlocked ? " · Blocked" : ""}
                   </p>
                   <p className="text-xs text-text-muted mt-1">
@@ -299,9 +313,11 @@ export default function AccessControlPageClient() {
                   >
                     Edit
                   </Button>
+                  {!bifrostOnly && (
                   <Button size="sm" variant="ghost" icon="key" onClick={() => handleResetPassword(user)}>
                     Reset password
                   </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"
@@ -386,7 +402,9 @@ export default function AccessControlPageClient() {
             />
           </div>
           <p className="text-xs text-text-muted">
-            A random password will be generated. The user must change it on first login.
+            {bifrostOnly
+              ? "A pessoa entra depois com a mesma conta no Bifrost. Não há senha local."
+              : "A random password will be generated. The user must change it on first login."}
           </p>
           <Button type="submit" variant="primary" loading={saving}>
             Create user

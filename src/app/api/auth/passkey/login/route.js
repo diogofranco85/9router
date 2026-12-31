@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth/passkeys.js";
 import { setDashboardAuthCookie } from "@/lib/auth/dashboardSession";
 import { permissionsFromUser } from "@/lib/auth/accessControl";
+import { isBifrostOnlyAuth } from "@/lib/auth/oidc";
 import { checkLock, recordFail, recordSuccess, getClientIp } from "@/lib/auth/loginLimiter";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -33,6 +34,9 @@ export async function POST(request) {
     }
 
     const settings = await getSettings();
+    if (isBifrostOnlyAuth(settings)) {
+      return NextResponse.json({ error: "Passkey login is disabled. Sign in with Bifrost." }, { status: 403 });
+    }
     if (settings.accessControlEnabled !== true) {
       return NextResponse.json({ error: "Passkey login requires access control" }, { status: 400 });
     }

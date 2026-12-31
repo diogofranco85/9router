@@ -20,6 +20,7 @@ const VISIBLE_MEDIA_KINDS = ["embedding", "image", "video", "tts", "stt", "syste
 const COMBINED_WEB_ITEM = { id: "web", label: "Web Fetch & Search", icon: "travel_explore", href: "/dashboard/media-providers/web" };
 
 const navItems = [
+  { href: "/dashboard", label: "Visão geral", icon: "dashboard" },
   { href: "/dashboard/endpoint", label: "Endpoint & Key", icon: "api" },
   { href: "/dashboard/providers", label: "Providers", icon: "dns" },
   // { href: "/dashboard/basic-chat", label: "Basic Chat", icon: "chat" }, // Hidden
@@ -36,10 +37,8 @@ const debugItems = [
   { href: "/dashboard/translator", label: "Translator", icon: "translate" },
 ];
 
-const corporativoItems = [
-  { href: "/dashboard/projects", label: "Projects", icon: "folder_managed" },
-  { href: "/dashboard/access-control", label: "Access Control", icon: "manage_accounts" },
-  { href: "/account", label: "Account", icon: "person" },
+const accountItems = [
+  { href: "/account", label: "Accounts", icon: "person" },
 ];
 
 const systemItems = [
@@ -50,7 +49,6 @@ const systemItems = [
 export default function Sidebar({ onClose }) {
   const pathname = usePathname();
   const [mediaOpen, setMediaOpen] = useState(false);
-  const [corporativoOpen, setCorporativoOpen] = useState(false);
   const [showRemoteModal, setShowRemoteModal] = useState(false);
   const [isDisconnected, setIsDisconnected] = useState(false);
   const [updateInfo, setUpdateInfo] = useState(null);
@@ -80,17 +78,10 @@ export default function Sidebar({ onClose }) {
   }, []);
 
   const isActive = (href) => {
-    if (href === "/dashboard/endpoint") {
-      return pathname === "/dashboard" || pathname.startsWith("/dashboard/endpoint");
-    }
+    if (href === "/dashboard") return pathname === href;
     return pathname.startsWith(href);
   };
 
-  const corporativoActive = corporativoItems.some((item) => isActive(item.href));
-
-  useEffect(() => {
-    if (corporativoActive) setCorporativoOpen(true);
-  }, [corporativoActive]);
 
   // Open manual update panel (no countdown yet — user must click Copy to trigger shutdown)
   const handleUpdate = () => {
@@ -126,16 +117,16 @@ export default function Sidebar({ onClose }) {
 
   return (
     <>
-      <aside className="flex w-72 flex-col border-r border-border-subtle bg-vibrancy backdrop-blur-xl transition-colors duration-300 min-h-full">
+      <aside className="dashboard-nav flex w-72 flex-col border-r border-border-subtle bg-vibrancy backdrop-blur-xl transition-colors duration-300 min-h-full">
         {/* Traffic lights */}
-        <div className="flex items-center gap-2 px-6 pt-5 pb-2">
+        <div className="dashboard-lights flex items-center gap-2 px-6 pt-5 pb-2">
           <div className="w-3 h-3 rounded-full bg-[#FF5F56]" />
           <div className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
           <div className="w-3 h-3 rounded-full bg-[#27C93F]" />
         </div>
 
         {/* Logo */}
-        <div className="px-6 py-4 flex flex-col gap-2">
+        <div className="dashboard-brand px-6 py-4 flex flex-col gap-2">
           <Link href="/dashboard" className="flex items-center gap-3 min-w-0">
             <BrandLogo height={36} priority className="min-w-0 max-w-[180px]" imgClassName="max-w-full" />
             <span className="shrink-0 text-xs text-text-muted">v{APP_CONFIG.version}</span>
@@ -249,43 +240,25 @@ export default function Sidebar({ onClose }) {
               </div>
             )}
 
-            {/* Corporativo accordion */}
-            <button
-              type="button"
-              onClick={() => setCorporativoOpen((v) => !v)}
-              className={cn(
-                "w-full flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
-                corporativoActive
-                  ? "bg-primary/10 text-primary"
-                  : "text-text-muted hover:bg-surface-2 hover:text-text-main"
-              )}
-            >
-              <span className="material-symbols-outlined text-[18px]">apartment</span>
-              <span className="text-[13px] font-medium flex-1 text-left">Corporativo</span>
-              <span className="material-symbols-outlined text-[14px] transition-transform" style={{ transform: corporativoOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
-                expand_more
-              </span>
-            </button>
-            {corporativoOpen && (
-              <div className="pl-4">
-                {corporativoItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={onClose}
-                    className={cn(
-                      "flex items-center gap-3 px-4 py-1 rounded-lg transition-all group",
-                      isActive(item.href)
-                        ? "bg-primary/10 text-primary"
-                        : "text-text-muted hover:bg-surface-2 hover:text-text-main"
-                    )}
-                  >
-                    <span className="material-symbols-outlined text-[16px]">{item.icon}</span>
-                    <span className="text-sm">{item.label}</span>
-                  </Link>
-                ))}
-              </div>
-            )}
+            <p className="px-4 pt-2 text-xs font-semibold text-text-muted/60 uppercase tracking-wider mb-2">
+              Accounts
+            </p>
+            {accountItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onClose}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
+                  isActive(item.href)
+                    ? "bg-primary/10 text-primary"
+                    : "text-text-muted hover:bg-surface-2 hover:text-text-main"
+                )}
+              >
+                <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+                <span className="text-[13px] font-medium">{item.label}</span>
+              </Link>
+            ))}
 
             {systemItems.map((item) => (
               <Link
@@ -399,8 +372,8 @@ export default function Sidebar({ onClose }) {
               type="button"
               onClick={async () => {
                 try {
-                  const res = await fetch("/api/auth/logout", { method: "POST" });
-                  if (res.ok) window.location.assign("/login");
+                  const { logoutAndRedirect } = await import("@/shared/utils/logoutClient");
+                  await logoutAndRedirect();
                 } catch {
                   window.location.assign("/login");
                 }

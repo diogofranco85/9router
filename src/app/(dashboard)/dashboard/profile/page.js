@@ -624,10 +624,8 @@ export default function ProfilePage() {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch("/api/auth/logout", { method: "POST" });
-      if (res.ok) {
-        window.location.assign("/login");
-      }
+      const { logoutAndRedirect } = await import("@/shared/utils/logoutClient");
+      await logoutAndRedirect();
     } catch (err) {
       console.error("Failed to logout:", err);
     }
@@ -1180,7 +1178,7 @@ export default function ProfilePage() {
                     <div className="flex flex-col gap-2">
                       <label className="font-medium text-sm sm:text-base">Issuer URL</label>
                       <Input
-                        placeholder="https://auth.example.com/application/o/9router/"
+                        placeholder="https://identity.frani.com.br/org/SEU_SLUG"
                         value={oidcForm.oidcIssuerUrl}
                         onChange={(e) => updateOidcForm("oidcIssuerUrl", e.target.value)}
                         disabled={loading || oidcLoading}
@@ -1212,7 +1210,7 @@ export default function ProfilePage() {
                     <div className="flex flex-col gap-2">
                       <label className="font-medium text-sm sm:text-base">Scopes</label>
                       <Input
-                        placeholder="openid profile email"
+                        placeholder="openid profile email offline_access"
                         value={oidcForm.oidcScopes}
                         onChange={(e) => updateOidcForm("oidcScopes", e.target.value)}
                         disabled={loading || oidcLoading}
@@ -1233,7 +1231,7 @@ export default function ProfilePage() {
                   <div className="rounded-lg border border-border bg-bg p-3 text-xs sm:text-sm text-text-muted">
                     <p className="font-medium text-text-main mb-1">Redirect URI</p>
                     <code className="block break-all font-mono">{oidcRedirectUri}</code>
-                    <p className="mt-2">Testing does not save changes. Existing private HTTPS issuers are kept on upgrade. For new private addresses, ask your server administrator to set OIDC_TRUSTED_ORIGINS.</p>
+                    <p className="mt-2">For Bifrost, use the issuer `https://identity.frani.com.br/org/SEU_SLUG` (HML: `https://identity-hml.frani.com.br/org/SEU_SLUG`). Register this exact redirect URI and this origin plus `/login` as the post-logout URI in Admin → Aplicações, and add the dashboard origin to Allowed Origins. Testing does not save changes. Existing private HTTPS issuers are kept on upgrade. For new private addresses, ask your server administrator to set OIDC_TRUSTED_ORIGINS.</p>
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-border/50">

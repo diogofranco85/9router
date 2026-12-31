@@ -157,8 +157,8 @@ const getPageInfo = (pathname) => {
     };
   if (pathname.includes("/account"))
     return {
-      title: "Account",
-      description: "Change password and manage your API keys",
+      title: "Accounts",
+      description: "Bifrost identity, tenant, and API keys",
       icon: "person",
       breadcrumbs: [],
     };
@@ -192,9 +192,9 @@ const getPageInfo = (pathname) => {
     };
   if (pathname === "/dashboard")
     return {
-      title: "Endpoint",
-      description: "API endpoint configuration",
-      icon: "api",
+      title: "Visão geral",
+      description: "Atividade recente do gateway",
+      icon: "dashboard",
       breadcrumbs: [],
     };
   return { title: "", description: "", breadcrumbs: [] };
@@ -238,10 +238,8 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch("/api/auth/logout", { method: "POST" });
-      if (res.ok) {
-        window.location.assign("/login");
-      }
+      const { logoutAndRedirect } = await import("@/shared/utils/logoutClient");
+      await logoutAndRedirect();
     } catch (err) {
       console.error("Failed to logout:", err);
     }

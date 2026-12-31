@@ -5,6 +5,7 @@ import {
 } from "@/lib/localDb";
 import { getUserPeriodUsage } from "@/lib/db/index.js";
 import { requireSession, PERMS } from "@/lib/auth/accessControl";
+import { isBifrostOnlyAuth } from "@/lib/auth/bifrost";
 import { keyLimitStatus, validateKeyLimitInput } from "@/shared/utils/keyLimits.js";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ export async function GET() {
       dashboardCount,
       accessControlEnabled: settings.accessControlEnabled === true,
       blockEnvPassword: settings.blockEnvPassword === true,
+      bifrostOnly: isBifrostOnlyAuth(settings),
     });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

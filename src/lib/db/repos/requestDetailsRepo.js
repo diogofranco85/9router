@@ -1,6 +1,25 @@
 import { getPrisma } from "../client.js";
 import { asObject, toDate, toIso } from "../helpers/dates.js";
 import { redactReasoning } from "../../../../open-sse/utils/requestLogger.js";
+import { getWorkspaceScope } from "../../auth/workspaceTenant.js";
+
+async function tenantConnectionIds() {
+  const scope = await getWorkspaceScope();
+  if (!scope?.tenantId) return null;
+  const { getProviderConnections } = await import("./connectionsRepo.js");
+  const connections = await getProviderConnections();
+  return connections.map((connection) => connection.id).filter(Boolean);
+}
+
+async function applyTenantConnectionFilter(where) {
+  const ids = await tenantConnectionIds();
+  if (!ids) return where;
+  if (!ids.length) return { ...where, connectionId: "__none__" };
+  if (where.connectionId) {
+    return ids.includes(where.connectionId) ? where : { ...where, connectionId: "__none__" };
+  }
+  return { ...where, connectionId: { in: ids } };
+}
 
 const DEFAULT_MAX_RECORDS = 200;
 const DEFAULT_BATCH_SIZE = 20;
@@ -198,14 +217,15 @@ export async function getRequestDetails(filter = {}) {
     if (filter.endDate) where.timestamp.lte = toDate(filter.endDate);
   }
 
-  const totalItems = await prisma.requestDetail.count({ where });
+  const scopedWhere = await applyTenantConnectionFilter(where);
+  const totalItems = await prisma.requestDetail.count({ where: scopedWhere });
   const page = filter.page || 1;
   const pageSize = filter.pageSize || 50;
   const totalPages = Math.ceil(totalItems / pageSize) || 0;
   const skip = (page - 1) * pageSize;
 
   const rows = await prisma.requestDetail.findMany({
-    where,
+    where: scopedWhere,
     orderBy: { timestamp: "desc" },
     take: pageSize,
     skip,
@@ -222,6 +242,7 @@ export async function getRequestDetails(filter = {}) {
 export async function getDistinctProviders() {
   const prisma = await getPrisma();
   const rows = await prisma.requestDetail.findMany({
+    where: await applyTenantConnectionFilter({}),
     select: { provider: true },
   });
   return [...new Set(rows.map((r) => r.provider).filter(Boolean))].sort();
@@ -230,7 +251,10 @@ export async function getDistinctProviders() {
 export async function getRequestDetailById(id) {
   const prisma = await getPrisma();
   const row = await prisma.requestDetail.findUnique({ where: { id } });
-  return row ? asObject(row.data) : null;
+  if (!row) return null;
+  const ids = await tenantConnectionIds();
+  if (ids && !ids.includes(row.connectionId)) return null;
+  return asObject(row.data);
 }
 
 const _shutdownHandler = async () => {

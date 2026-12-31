@@ -8,6 +8,12 @@ const useThemeStore = create(
   persist(
     (set, get) => ({
       theme: THEME_CONFIG.defaultTheme,
+      layout: "enterprise",
+
+      setLayout: (layout) => {
+        document.documentElement.dataset.layout = layout;
+        set({ layout });
+      },
 
       setTheme: (theme) => {
         set({ theme });
@@ -22,7 +28,8 @@ const useThemeStore = create(
       },
 
       initTheme: () => {
-        const theme = get().theme;
+        const { theme, layout } = get();
+        document.documentElement.dataset.layout = layout === "glass" ? "glass" : "enterprise";
         applyTheme(theme);
       },
     }),
@@ -51,4 +58,3 @@ function applyTheme(theme) {
 }
 
 export default useThemeStore;
-

@@ -89,6 +89,16 @@ async function initPrisma() {
   return client;
 }
 
+function clientHasUserField(client, field) {
+  const fields = client?._runtimeDataModel?.models?.User?.fields;
+  return Array.isArray(fields) && fields.some((item) => item?.name === field);
+}
+
+function clientHasModelField(client, model, field) {
+  const fields = client?._runtimeDataModel?.models?.[model]?.fields;
+  return Array.isArray(fields) && fields.some((item) => item?.name === field);
+}
+
 /** @returns {Promise<import('./generated/postgres').PrismaClient>} */
 export async function getPrisma() {
   // After prisma generate + HMR, a cached client may lack newly added models (e.g. user, project).
@@ -96,7 +106,9 @@ export async function getPrisma() {
     state.client &&
     (typeof state.client.user?.findMany !== "function" ||
       typeof state.client.project?.findMany !== "function" ||
-      typeof state.client.chatShare?.findMany !== "function")
+      typeof state.client.chatShare?.findMany !== "function" ||
+      !clientHasUserField(state.client, "bifrostUserId") ||
+      !clientHasModelField(state.client, "ProviderConnection", "tenantId"))
   ) {
     const stale = state.client;
     state.client = null;

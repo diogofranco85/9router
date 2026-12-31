@@ -25,6 +25,10 @@ vi.mock("@/lib/localDb", () => ({
 
 vi.mock("@/lib/auth/oidc", () => ({
   isOidcConfigured: mocks.isOidcConfigured,
+  isOidcLoginConfigured: mocks.isOidcConfigured,
+  readBifrostEnvConfig: () => null,
+  isBifrostIssuer: () => false,
+  isBifrostOnlyAuth: () => false,
 }));
 
 vi.mock("@/lib/auth/dashboardSession", () => ({

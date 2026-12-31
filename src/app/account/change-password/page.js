@@ -131,8 +131,8 @@ export default function ChangePasswordPage() {
               icon="logout"
               onClick={async () => {
                 try {
-                  const res = await fetch("/api/auth/logout", { method: "POST" });
-                  if (res.ok) window.location.assign("/login");
+                  const { logoutAndRedirect } = await import("@/shared/utils/logoutClient");
+                  await logoutAndRedirect();
                 } catch {
                   window.location.assign("/login");
                 }

@@ -25,6 +25,11 @@ const NO_AUTH_PROVIDERS = new Set(["sdwebui", "comfyui", "veoaifree-web"]);
  * @param {Request} request
  */
 export async function handleImageGeneration(request) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => handleImageGenerationScoped(request));
+}
+
+async function handleImageGenerationScoped(request) {
   let body;
   try {
     body = await request.json();

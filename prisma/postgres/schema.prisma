@@ -30,6 +30,8 @@ model ProviderConnection {
   email     String?
   priority  Int?
   isActive  Boolean  @default(true)
+  tenantId  String?
+  userId    String?
   data      Json
   createdAt DateTime
   updatedAt DateTime
@@ -37,6 +39,7 @@ model ProviderConnection {
   @@index([provider])
   @@index([provider, isActive])
   @@index([provider, priority])
+  @@index([tenantId])
   @@map("providerConnections")
 }
 
@@ -44,11 +47,14 @@ model ProviderNode {
   id        String   @id
   type      String?
   name      String?
+  tenantId  String?
+  userId    String?
   data      Json
   createdAt DateTime
   updatedAt DateTime
 
   @@index([type])
+  @@index([tenantId])
   @@map("providerNodes")
 }
 
@@ -56,12 +62,15 @@ model ProxyPool {
   id         String   @id
   isActive   Boolean  @default(true)
   testStatus String?
+  tenantId   String?
+  userId     String?
   data       Json
   createdAt  DateTime
   updatedAt  DateTime
 
   @@index([isActive])
   @@index([testStatus])
+  @@index([tenantId])
   @@map("proxyPools")
 }
 
@@ -76,6 +85,9 @@ model User {
   permChat           Boolean   @default(true)
   permApi            Boolean   @default(true)
   projectId          String?
+  tenantId           String?
+  tenantSlug         String?
+  bifrostUserId      String?
   // Per-user usage limit (USD or tokens per reset) + expiry; null = none.
   limitType          String?
   limitValue         Float?
@@ -90,6 +102,8 @@ model User {
 
   @@index([email])
   @@index([projectId])
+  @@index([tenantId])
+  @@index([bifrostUserId])
   @@map("users")
 }
 
@@ -144,12 +158,16 @@ model ApiKey {
 
 model Combo {
   id        String   @id
-  name      String   @unique
+  name      String
   kind      String?
+  tenantId  String?
+  userId    String?
   models    Json
   createdAt DateTime
   updatedAt DateTime
 
+  @@index([name])
+  @@index([tenantId, name])
   @@map("combos")
 }
 

@@ -1,7 +1,5 @@
-import AccessControlPageClient from "./AccessControlPageClient";
-
-export const dynamic = "force-dynamic";
+import { redirect } from "next/navigation";
 
 export default function AccessControlPage() {
-  return <AccessControlPageClient />;
+  redirect("/account");
 }

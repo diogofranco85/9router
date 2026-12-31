@@ -5,6 +5,7 @@ import {
   assertOidcClientBinding,
   DEFAULT_SCOPES,
   fetchOidcDiscovery,
+  getOidcRedirectUri,
   getPublicOrigin,
   OidcConfigError,
   probeOidcClientSecret,
@@ -40,7 +41,7 @@ export async function POST(request) {
     }
 
     const discovery = await fetchOidcDiscovery(issuerUrl);
-    const redirectUri = `${getPublicOrigin(request)}/api/auth/oidc/callback`;
+    const redirectUri = getOidcRedirectUri(request, { redirectUri: (process.env.BIFROST_REDIRECT_URI || "").trim() });
     const secretProbe = await probeOidcClientSecret({
       issuerUrl,
       tokenEndpoint: discovery.token_endpoint,

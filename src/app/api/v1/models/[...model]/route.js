@@ -38,7 +38,12 @@ function json(data, options = {}) {
  * GET /v1/models/{provider}/{model} - OpenAI-compatible single model lookup.
  * Supported kinds: image, tts, stt, embedding, image-to-text, web.
  */
-export async function GET(request, { params }) {
+export async function GET(request, context) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => getModelPathScoped(request, context));
+}
+
+async function getModelPathScoped(request, { params }) {
   try {
     const { model } = await params;
     const path = Array.isArray(model) ? model : [model];

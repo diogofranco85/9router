@@ -1,6 +1,31 @@
 import { EventEmitter } from "events";
 import { getPrisma } from "../client.js";
 import { asJson, asObject, toDate, toIso } from "../helpers/dates.js";
+import { getWorkspaceScope } from "../../auth/workspaceTenant.js";
+
+async function scopedUsageWhere(extra = {}) {
+  const scope = await getWorkspaceScope();
+  if (!scope?.userId) return extra;
+  const prisma = await getPrisma();
+  const keys = await prisma.apiKey.findMany({
+    where: { userId: scope.userId },
+    select: { key: true },
+  });
+  const values = keys.map((row) => row.key).filter(Boolean);
+  const ownership = [{ userId: scope.userId }];
+  if (values.length) ownership.push({ apiKey: { in: values } });
+  return { AND: [extra, { OR: ownership }] };
+}
+
+async function resolveUsageUserId(entry) {
+  if (entry?.userId) return entry.userId;
+  const scope = await getWorkspaceScope();
+  if (scope?.userId) return scope.userId;
+  if (!entry?.apiKey) return null;
+  const prisma = await getPrisma();
+  const row = await prisma.apiKey.findUnique({ where: { key: entry.apiKey }, select: { userId: true } });
+  return row?.userId || null;
+}
 
 function maskApiKey(key) {
   if (!key || typeof key !== "string") return null;
@@ -326,6 +351,7 @@ export async function saveRequestUsage(entry) {
           connectionId: entry.connectionId || null,
           apiKey: entry.apiKey || null,
           endpoint: entry.endpoint || null,
+          userId: await resolveUsageUserId(entry),
           promptTokens,
           completionTokens,
           cost: entry.cost || 0,
@@ -379,7 +405,7 @@ export async function getUsageHistory(filter = {}) {
   }
 
   const rows = await prisma.usageHistory.findMany({
-    where,
+    where: await scopedUsageWhere(where),
     orderBy: { timestamp: "asc" },
     select: {
       timestamp: true, provider: true, model: true, connectionId: true,
@@ -406,8 +432,12 @@ async function loadDaysInRange(prisma, maxDays) {
 
 export async function getKeyUsage(period = "7d", keyId = null) {
   const prisma = await getPrisma();
+  const scope = await getWorkspaceScope();
   const keys = await prisma.apiKey.findMany({
-    where: keyId !== null ? { id: keyId } : undefined,
+    where: {
+      ...(keyId !== null ? { id: keyId } : {}),
+      ...(scope?.userId ? { userId: scope.userId } : {}),
+    },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: { id: true, name: true, key: true, createdAt: true },
   });
@@ -419,7 +449,7 @@ export async function getKeyUsage(period = "7d", keyId = null) {
   if (keyId !== null) historyWhere.apiKey = keys[0].key;
 
   const rows = await prisma.usageHistory.findMany({
-    where: Object.keys(historyWhere).length ? historyWhere : undefined,
+    where: await scopedUsageWhere(historyWhere),
     select: { apiKey: true, promptTokens: true, completionTokens: true, cost: true, timestamp: true },
   });
 
@@ -481,8 +511,9 @@ export async function getUsageStats(period = "all", keyId = null) {
   const keyFilter = selected ? { apiKey: selected.key } : {};
   const pending = selected ? { byAccount: {}, byModel: {} } : pendingRequests;
 
+  const usageScope = await getWorkspaceScope();
   const recentRows = await prisma.usageHistory.findMany({
-    where: selected ? keyFilter : undefined,
+    where: await scopedUsageWhere(selected ? keyFilter : {}),
     orderBy: { timestamp: "desc" },
     take: 100,
     select: { timestamp: true, provider: true, model: true, tokens: true, status: true },
@@ -544,10 +575,10 @@ export async function getUsageStats(period = "all", keyId = null) {
     stats.last10Minutes.push(bucketMap[ts]);
   }
   const recent10 = await prisma.usageHistory.findMany({
-    where: {
+    where: await scopedUsageWhere({
       timestamp: { gte: tenMinutesAgo, lte: now },
       ...keyFilter,
-    },
+    }),
     select: { timestamp: true, promptTokens: true, completionTokens: true, cost: true },
   });
   for (const r of recent10) {
@@ -561,7 +592,7 @@ export async function getUsageStats(period = "all", keyId = null) {
     }
   }
 
-  const useDailySummary = !selected && period !== "24h" && period !== "today";
+  const useDailySummary = !selected && !usageScope?.userId && period !== "24h" && period !== "today";
 
   if (useDailySummary) {
     const periodDays = { "7d": 7, "30d": 30, "60d": 60 };
@@ -686,7 +717,7 @@ export async function getUsageStats(period = "all", keyId = null) {
     const start = usageStart(period);
     const cutoff = start ? new Date(start) : new Date(0);
     const filtered = await prisma.usageHistory.findMany({
-      where: { timestamp: { gte: cutoff }, ...keyFilter },
+      where: await scopedUsageWhere({ timestamp: { gte: cutoff }, ...keyFilter }),
       select: {
         timestamp: true, provider: true, model: true, connectionId: true, apiKey: true,
         endpoint: true, promptTokens: true, completionTokens: true, cost: true, tokens: true,
@@ -776,7 +807,32 @@ export async function getUsageStats(period = "all", keyId = null) {
   return stats;
 }
 
+async function getScopedChartData(period = "7d") {
+  const prisma = await getPrisma();
+  const days = period === "today" || period === "24h" ? 1 : period === "30d" ? 30 : period === "60d" ? 60 : period === "all" ? 3650 : 7;
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - days + 1);
+  const rows = await prisma.usageHistory.findMany({
+    where: await scopedUsageWhere({ timestamp: { gte: start } }),
+    select: { timestamp: true, promptTokens: true, completionTokens: true, cost: true },
+  });
+  const buckets = new Map();
+  for (const row of rows) {
+    const d = new Date(row.timestamp);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const bucket = buckets.get(key) || { label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), tokens: 0, cost: 0, requests: 0 };
+    bucket.tokens += (row.promptTokens || 0) + (row.completionTokens || 0);
+    bucket.cost += row.cost || 0;
+    bucket.requests += 1;
+    buckets.set(key, bucket);
+  }
+  return [...buckets.values()];
+}
+
 export async function getChartData(period = "7d") {
+  const scope = await getWorkspaceScope();
+  if (scope?.userId) return getScopedChartData(period);
   const prisma = await getPrisma();
   const now = Date.now();
 
@@ -791,7 +847,7 @@ export async function getChartData(period = "7d") {
     const buckets = Array.from({ length: bucketCount }, (_, i) => ({ label: labelFn(startTime + i * bucketMs), tokens: 0, cost: 0, requests: 0 }));
 
     const rows = await prisma.usageHistory.findMany({
-      where: { timestamp: { gte: new Date(startTime) } },
+      where: await scopedUsageWhere({ timestamp: { gte: new Date(startTime) } }),
       select: { timestamp: true, promptTokens: true, completionTokens: true, cost: true },
     });
     for (const r of rows) {
@@ -815,7 +871,7 @@ export async function getChartData(period = "7d") {
     const buckets = Array.from({ length: bucketCount }, (_, i) => ({ label: labelFn(startTime + i * bucketMs), tokens: 0, cost: 0, requests: 0 }));
 
     const rows = await prisma.usageHistory.findMany({
-      where: { timestamp: { gte: new Date(startTime) } },
+      where: await scopedUsageWhere({ timestamp: { gte: new Date(startTime) } }),
       select: { timestamp: true, promptTokens: true, completionTokens: true, cost: true },
     });
     for (const r of rows) {
@@ -888,6 +944,7 @@ export async function getRecentLogs(limit = 200) {
   try {
     const prisma = await getPrisma();
     const rows = await prisma.usageHistory.findMany({
+      where: await scopedUsageWhere(),
       orderBy: { timestamp: "desc" },
       take: limit,
       select: {

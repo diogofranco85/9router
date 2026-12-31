@@ -4196,6 +4196,8 @@ export namespace Prisma {
     email: string | null
     priority: number | null
     isActive: boolean | null
+    tenantId: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -4208,6 +4210,8 @@ export namespace Prisma {
     email: string | null
     priority: number | null
     isActive: boolean | null
+    tenantId: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -4220,6 +4224,8 @@ export namespace Prisma {
     email: number
     priority: number
     isActive: number
+    tenantId: number
+    userId: number
     data: number
     createdAt: number
     updatedAt: number
@@ -4243,6 +4249,8 @@ export namespace Prisma {
     email?: true
     priority?: true
     isActive?: true
+    tenantId?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -4255,6 +4263,8 @@ export namespace Prisma {
     email?: true
     priority?: true
     isActive?: true
+    tenantId?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -4267,6 +4277,8 @@ export namespace Prisma {
     email?: true
     priority?: true
     isActive?: true
+    tenantId?: true
+    userId?: true
     data?: true
     createdAt?: true
     updatedAt?: true
@@ -4367,6 +4379,8 @@ export namespace Prisma {
     email: string | null
     priority: number | null
     isActive: boolean
+    tenantId: string | null
+    userId: string | null
     data: JsonValue
     createdAt: Date
     updatedAt: Date
@@ -4399,6 +4413,8 @@ export namespace Prisma {
     email?: boolean
     priority?: boolean
     isActive?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -4412,6 +4428,8 @@ export namespace Prisma {
     email?: boolean
     priority?: boolean
     isActive?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -4425,6 +4443,8 @@ export namespace Prisma {
     email?: boolean
     priority?: boolean
     isActive?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -4438,12 +4458,14 @@ export namespace Prisma {
     email?: boolean
     priority?: boolean
     isActive?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProviderConnectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "provider" | "authType" | "name" | "email" | "priority" | "isActive" | "data" | "createdAt" | "updatedAt", ExtArgs["result"]["providerConnection"]>
+  export type ProviderConnectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "provider" | "authType" | "name" | "email" | "priority" | "isActive" | "tenantId" | "userId" | "data" | "createdAt" | "updatedAt", ExtArgs["result"]["providerConnection"]>
 
   export type $ProviderConnectionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ProviderConnection"
@@ -4456,6 +4478,8 @@ export namespace Prisma {
       email: string | null
       priority: number | null
       isActive: boolean
+      tenantId: string | null
+      userId: string | null
       data: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
@@ -4889,6 +4913,8 @@ export namespace Prisma {
     readonly email: FieldRef<"ProviderConnection", 'String'>
     readonly priority: FieldRef<"ProviderConnection", 'Int'>
     readonly isActive: FieldRef<"ProviderConnection", 'Boolean'>
+    readonly tenantId: FieldRef<"ProviderConnection", 'String'>
+    readonly userId: FieldRef<"ProviderConnection", 'String'>
     readonly data: FieldRef<"ProviderConnection", 'Json'>
     readonly createdAt: FieldRef<"ProviderConnection", 'DateTime'>
     readonly updatedAt: FieldRef<"ProviderConnection", 'DateTime'>
@@ -5272,6 +5298,8 @@ export namespace Prisma {
     id: string | null
     type: string | null
     name: string | null
+    tenantId: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5280,6 +5308,8 @@ export namespace Prisma {
     id: string | null
     type: string | null
     name: string | null
+    tenantId: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -5288,6 +5318,8 @@ export namespace Prisma {
     id: number
     type: number
     name: number
+    tenantId: number
+    userId: number
     data: number
     createdAt: number
     updatedAt: number
@@ -5299,6 +5331,8 @@ export namespace Prisma {
     id?: true
     type?: true
     name?: true
+    tenantId?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -5307,6 +5341,8 @@ export namespace Prisma {
     id?: true
     type?: true
     name?: true
+    tenantId?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -5315,6 +5351,8 @@ export namespace Prisma {
     id?: true
     type?: true
     name?: true
+    tenantId?: true
+    userId?: true
     data?: true
     createdAt?: true
     updatedAt?: true
@@ -5397,6 +5435,8 @@ export namespace Prisma {
     id: string
     type: string | null
     name: string | null
+    tenantId: string | null
+    userId: string | null
     data: JsonValue
     createdAt: Date
     updatedAt: Date
@@ -5423,6 +5463,8 @@ export namespace Prisma {
     id?: boolean
     type?: boolean
     name?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -5432,6 +5474,8 @@ export namespace Prisma {
     id?: boolean
     type?: boolean
     name?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -5441,6 +5485,8 @@ export namespace Prisma {
     id?: boolean
     type?: boolean
     name?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -5450,12 +5496,14 @@ export namespace Prisma {
     id?: boolean
     type?: boolean
     name?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProviderNodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "name" | "data" | "createdAt" | "updatedAt", ExtArgs["result"]["providerNode"]>
+  export type ProviderNodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "name" | "tenantId" | "userId" | "data" | "createdAt" | "updatedAt", ExtArgs["result"]["providerNode"]>
 
   export type $ProviderNodePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ProviderNode"
@@ -5464,6 +5512,8 @@ export namespace Prisma {
       id: string
       type: string | null
       name: string | null
+      tenantId: string | null
+      userId: string | null
       data: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
@@ -5893,6 +5943,8 @@ export namespace Prisma {
     readonly id: FieldRef<"ProviderNode", 'String'>
     readonly type: FieldRef<"ProviderNode", 'String'>
     readonly name: FieldRef<"ProviderNode", 'String'>
+    readonly tenantId: FieldRef<"ProviderNode", 'String'>
+    readonly userId: FieldRef<"ProviderNode", 'String'>
     readonly data: FieldRef<"ProviderNode", 'Json'>
     readonly createdAt: FieldRef<"ProviderNode", 'DateTime'>
     readonly updatedAt: FieldRef<"ProviderNode", 'DateTime'>
@@ -6276,6 +6328,8 @@ export namespace Prisma {
     id: string | null
     isActive: boolean | null
     testStatus: string | null
+    tenantId: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -6284,6 +6338,8 @@ export namespace Prisma {
     id: string | null
     isActive: boolean | null
     testStatus: string | null
+    tenantId: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -6292,6 +6348,8 @@ export namespace Prisma {
     id: number
     isActive: number
     testStatus: number
+    tenantId: number
+    userId: number
     data: number
     createdAt: number
     updatedAt: number
@@ -6303,6 +6361,8 @@ export namespace Prisma {
     id?: true
     isActive?: true
     testStatus?: true
+    tenantId?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -6311,6 +6371,8 @@ export namespace Prisma {
     id?: true
     isActive?: true
     testStatus?: true
+    tenantId?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -6319,6 +6381,8 @@ export namespace Prisma {
     id?: true
     isActive?: true
     testStatus?: true
+    tenantId?: true
+    userId?: true
     data?: true
     createdAt?: true
     updatedAt?: true
@@ -6401,6 +6465,8 @@ export namespace Prisma {
     id: string
     isActive: boolean
     testStatus: string | null
+    tenantId: string | null
+    userId: string | null
     data: JsonValue
     createdAt: Date
     updatedAt: Date
@@ -6427,6 +6493,8 @@ export namespace Prisma {
     id?: boolean
     isActive?: boolean
     testStatus?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -6436,6 +6504,8 @@ export namespace Prisma {
     id?: boolean
     isActive?: boolean
     testStatus?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -6445,6 +6515,8 @@ export namespace Prisma {
     id?: boolean
     isActive?: boolean
     testStatus?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -6454,12 +6526,14 @@ export namespace Prisma {
     id?: boolean
     isActive?: boolean
     testStatus?: boolean
+    tenantId?: boolean
+    userId?: boolean
     data?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProxyPoolOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "isActive" | "testStatus" | "data" | "createdAt" | "updatedAt", ExtArgs["result"]["proxyPool"]>
+  export type ProxyPoolOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "isActive" | "testStatus" | "tenantId" | "userId" | "data" | "createdAt" | "updatedAt", ExtArgs["result"]["proxyPool"]>
 
   export type $ProxyPoolPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ProxyPool"
@@ -6468,6 +6542,8 @@ export namespace Prisma {
       id: string
       isActive: boolean
       testStatus: string | null
+      tenantId: string | null
+      userId: string | null
       data: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
@@ -6897,6 +6973,8 @@ export namespace Prisma {
     readonly id: FieldRef<"ProxyPool", 'String'>
     readonly isActive: FieldRef<"ProxyPool", 'Boolean'>
     readonly testStatus: FieldRef<"ProxyPool", 'String'>
+    readonly tenantId: FieldRef<"ProxyPool", 'String'>
+    readonly userId: FieldRef<"ProxyPool", 'String'>
     readonly data: FieldRef<"ProxyPool", 'Json'>
     readonly createdAt: FieldRef<"ProxyPool", 'DateTime'>
     readonly updatedAt: FieldRef<"ProxyPool", 'DateTime'>
@@ -7297,6 +7375,9 @@ export namespace Prisma {
     permChat: boolean | null
     permApi: boolean | null
     projectId: string | null
+    tenantId: string | null
+    tenantSlug: string | null
+    bifrostUserId: string | null
     limitType: string | null
     limitValue: number | null
     limitReset: string | null
@@ -7319,6 +7400,9 @@ export namespace Prisma {
     permChat: boolean | null
     permApi: boolean | null
     projectId: string | null
+    tenantId: string | null
+    tenantSlug: string | null
+    bifrostUserId: string | null
     limitType: string | null
     limitValue: number | null
     limitReset: string | null
@@ -7341,6 +7425,9 @@ export namespace Prisma {
     permChat: number
     permApi: number
     projectId: number
+    tenantId: number
+    tenantSlug: number
+    bifrostUserId: number
     limitType: number
     limitValue: number
     limitReset: number
@@ -7373,6 +7460,9 @@ export namespace Prisma {
     permChat?: true
     permApi?: true
     projectId?: true
+    tenantId?: true
+    tenantSlug?: true
+    bifrostUserId?: true
     limitType?: true
     limitValue?: true
     limitReset?: true
@@ -7395,6 +7485,9 @@ export namespace Prisma {
     permChat?: true
     permApi?: true
     projectId?: true
+    tenantId?: true
+    tenantSlug?: true
+    bifrostUserId?: true
     limitType?: true
     limitValue?: true
     limitReset?: true
@@ -7417,6 +7510,9 @@ export namespace Prisma {
     permChat?: true
     permApi?: true
     projectId?: true
+    tenantId?: true
+    tenantSlug?: true
+    bifrostUserId?: true
     limitType?: true
     limitValue?: true
     limitReset?: true
@@ -7526,6 +7622,9 @@ export namespace Prisma {
     permChat: boolean
     permApi: boolean
     projectId: string | null
+    tenantId: string | null
+    tenantSlug: string | null
+    bifrostUserId: string | null
     limitType: string | null
     limitValue: number | null
     limitReset: string | null
@@ -7567,6 +7666,9 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: boolean
+    tenantId?: boolean
+    tenantSlug?: boolean
+    bifrostUserId?: boolean
     limitType?: boolean
     limitValue?: boolean
     limitReset?: boolean
@@ -7589,6 +7691,9 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: boolean
+    tenantId?: boolean
+    tenantSlug?: boolean
+    bifrostUserId?: boolean
     limitType?: boolean
     limitValue?: boolean
     limitReset?: boolean
@@ -7611,6 +7716,9 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: boolean
+    tenantId?: boolean
+    tenantSlug?: boolean
+    bifrostUserId?: boolean
     limitType?: boolean
     limitValue?: boolean
     limitReset?: boolean
@@ -7633,6 +7741,9 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: boolean
+    tenantId?: boolean
+    tenantSlug?: boolean
+    bifrostUserId?: boolean
     limitType?: boolean
     limitValue?: boolean
     limitReset?: boolean
@@ -7644,7 +7755,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "mustChangePassword" | "isBlocked" | "permDashboard" | "permChat" | "permApi" | "projectId" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "totpSecret" | "totpEnabled" | "totpUpdatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "mustChangePassword" | "isBlocked" | "permDashboard" | "permChat" | "permApi" | "projectId" | "tenantId" | "tenantSlug" | "bifrostUserId" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "totpSecret" | "totpEnabled" | "totpUpdatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
@@ -7660,6 +7771,9 @@ export namespace Prisma {
       permChat: boolean
       permApi: boolean
       projectId: string | null
+      tenantId: string | null
+      tenantSlug: string | null
+      bifrostUserId: string | null
       limitType: string | null
       limitValue: number | null
       limitReset: string | null
@@ -8102,6 +8216,9 @@ export namespace Prisma {
     readonly permChat: FieldRef<"User", 'Boolean'>
     readonly permApi: FieldRef<"User", 'Boolean'>
     readonly projectId: FieldRef<"User", 'String'>
+    readonly tenantId: FieldRef<"User", 'String'>
+    readonly tenantSlug: FieldRef<"User", 'String'>
+    readonly bifrostUserId: FieldRef<"User", 'String'>
     readonly limitType: FieldRef<"User", 'String'>
     readonly limitValue: FieldRef<"User", 'Float'>
     readonly limitReset: FieldRef<"User", 'String'>
@@ -11731,6 +11848,8 @@ export namespace Prisma {
     id: string | null
     name: string | null
     kind: string | null
+    tenantId: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -11739,6 +11858,8 @@ export namespace Prisma {
     id: string | null
     name: string | null
     kind: string | null
+    tenantId: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -11747,6 +11868,8 @@ export namespace Prisma {
     id: number
     name: number
     kind: number
+    tenantId: number
+    userId: number
     models: number
     createdAt: number
     updatedAt: number
@@ -11758,6 +11881,8 @@ export namespace Prisma {
     id?: true
     name?: true
     kind?: true
+    tenantId?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -11766,6 +11891,8 @@ export namespace Prisma {
     id?: true
     name?: true
     kind?: true
+    tenantId?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -11774,6 +11901,8 @@ export namespace Prisma {
     id?: true
     name?: true
     kind?: true
+    tenantId?: true
+    userId?: true
     models?: true
     createdAt?: true
     updatedAt?: true
@@ -11856,6 +11985,8 @@ export namespace Prisma {
     id: string
     name: string
     kind: string | null
+    tenantId: string | null
+    userId: string | null
     models: JsonValue
     createdAt: Date
     updatedAt: Date
@@ -11882,6 +12013,8 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     kind?: boolean
+    tenantId?: boolean
+    userId?: boolean
     models?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -11891,6 +12024,8 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     kind?: boolean
+    tenantId?: boolean
+    userId?: boolean
     models?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -11900,6 +12035,8 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     kind?: boolean
+    tenantId?: boolean
+    userId?: boolean
     models?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -11909,12 +12046,14 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     kind?: boolean
+    tenantId?: boolean
+    userId?: boolean
     models?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ComboOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "kind" | "models" | "createdAt" | "updatedAt", ExtArgs["result"]["combo"]>
+  export type ComboOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "kind" | "tenantId" | "userId" | "models" | "createdAt" | "updatedAt", ExtArgs["result"]["combo"]>
 
   export type $ComboPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Combo"
@@ -11923,6 +12062,8 @@ export namespace Prisma {
       id: string
       name: string
       kind: string | null
+      tenantId: string | null
+      userId: string | null
       models: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
@@ -12352,6 +12493,8 @@ export namespace Prisma {
     readonly id: FieldRef<"Combo", 'String'>
     readonly name: FieldRef<"Combo", 'String'>
     readonly kind: FieldRef<"Combo", 'String'>
+    readonly tenantId: FieldRef<"Combo", 'String'>
+    readonly userId: FieldRef<"Combo", 'String'>
     readonly models: FieldRef<"Combo", 'Json'>
     readonly createdAt: FieldRef<"Combo", 'DateTime'>
     readonly updatedAt: FieldRef<"Combo", 'DateTime'>
@@ -18998,6 +19141,8 @@ export namespace Prisma {
     email: 'email',
     priority: 'priority',
     isActive: 'isActive',
+    tenantId: 'tenantId',
+    userId: 'userId',
     data: 'data',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -19010,6 +19155,8 @@ export namespace Prisma {
     id: 'id',
     type: 'type',
     name: 'name',
+    tenantId: 'tenantId',
+    userId: 'userId',
     data: 'data',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -19022,6 +19169,8 @@ export namespace Prisma {
     id: 'id',
     isActive: 'isActive',
     testStatus: 'testStatus',
+    tenantId: 'tenantId',
+    userId: 'userId',
     data: 'data',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -19041,6 +19190,9 @@ export namespace Prisma {
     permChat: 'permChat',
     permApi: 'permApi',
     projectId: 'projectId',
+    tenantId: 'tenantId',
+    tenantSlug: 'tenantSlug',
+    bifrostUserId: 'bifrostUserId',
     limitType: 'limitType',
     limitValue: 'limitValue',
     limitReset: 'limitReset',
@@ -19107,6 +19259,8 @@ export namespace Prisma {
     id: 'id',
     name: 'name',
     kind: 'kind',
+    tenantId: 'tenantId',
+    userId: 'userId',
     models: 'models',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -19420,6 +19574,8 @@ export namespace Prisma {
     email?: StringNullableFilter<"ProviderConnection"> | string | null
     priority?: IntNullableFilter<"ProviderConnection"> | number | null
     isActive?: BoolFilter<"ProviderConnection"> | boolean
+    tenantId?: StringNullableFilter<"ProviderConnection"> | string | null
+    userId?: StringNullableFilter<"ProviderConnection"> | string | null
     data?: JsonFilter<"ProviderConnection">
     createdAt?: DateTimeFilter<"ProviderConnection"> | Date | string
     updatedAt?: DateTimeFilter<"ProviderConnection"> | Date | string
@@ -19433,6 +19589,8 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     priority?: SortOrderInput | SortOrder
     isActive?: SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     data?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -19449,6 +19607,8 @@ export namespace Prisma {
     email?: StringNullableFilter<"ProviderConnection"> | string | null
     priority?: IntNullableFilter<"ProviderConnection"> | number | null
     isActive?: BoolFilter<"ProviderConnection"> | boolean
+    tenantId?: StringNullableFilter<"ProviderConnection"> | string | null
+    userId?: StringNullableFilter<"ProviderConnection"> | string | null
     data?: JsonFilter<"ProviderConnection">
     createdAt?: DateTimeFilter<"ProviderConnection"> | Date | string
     updatedAt?: DateTimeFilter<"ProviderConnection"> | Date | string
@@ -19462,6 +19622,8 @@ export namespace Prisma {
     email?: SortOrderInput | SortOrder
     priority?: SortOrderInput | SortOrder
     isActive?: SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     data?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -19483,6 +19645,8 @@ export namespace Prisma {
     email?: StringNullableWithAggregatesFilter<"ProviderConnection"> | string | null
     priority?: IntNullableWithAggregatesFilter<"ProviderConnection"> | number | null
     isActive?: BoolWithAggregatesFilter<"ProviderConnection"> | boolean
+    tenantId?: StringNullableWithAggregatesFilter<"ProviderConnection"> | string | null
+    userId?: StringNullableWithAggregatesFilter<"ProviderConnection"> | string | null
     data?: JsonWithAggregatesFilter<"ProviderConnection">
     createdAt?: DateTimeWithAggregatesFilter<"ProviderConnection"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ProviderConnection"> | Date | string
@@ -19495,6 +19659,8 @@ export namespace Prisma {
     id?: StringFilter<"ProviderNode"> | string
     type?: StringNullableFilter<"ProviderNode"> | string | null
     name?: StringNullableFilter<"ProviderNode"> | string | null
+    tenantId?: StringNullableFilter<"ProviderNode"> | string | null
+    userId?: StringNullableFilter<"ProviderNode"> | string | null
     data?: JsonFilter<"ProviderNode">
     createdAt?: DateTimeFilter<"ProviderNode"> | Date | string
     updatedAt?: DateTimeFilter<"ProviderNode"> | Date | string
@@ -19504,6 +19670,8 @@ export namespace Prisma {
     id?: SortOrder
     type?: SortOrderInput | SortOrder
     name?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     data?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -19516,6 +19684,8 @@ export namespace Prisma {
     NOT?: ProviderNodeWhereInput | ProviderNodeWhereInput[]
     type?: StringNullableFilter<"ProviderNode"> | string | null
     name?: StringNullableFilter<"ProviderNode"> | string | null
+    tenantId?: StringNullableFilter<"ProviderNode"> | string | null
+    userId?: StringNullableFilter<"ProviderNode"> | string | null
     data?: JsonFilter<"ProviderNode">
     createdAt?: DateTimeFilter<"ProviderNode"> | Date | string
     updatedAt?: DateTimeFilter<"ProviderNode"> | Date | string
@@ -19525,6 +19695,8 @@ export namespace Prisma {
     id?: SortOrder
     type?: SortOrderInput | SortOrder
     name?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     data?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -19540,6 +19712,8 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"ProviderNode"> | string
     type?: StringNullableWithAggregatesFilter<"ProviderNode"> | string | null
     name?: StringNullableWithAggregatesFilter<"ProviderNode"> | string | null
+    tenantId?: StringNullableWithAggregatesFilter<"ProviderNode"> | string | null
+    userId?: StringNullableWithAggregatesFilter<"ProviderNode"> | string | null
     data?: JsonWithAggregatesFilter<"ProviderNode">
     createdAt?: DateTimeWithAggregatesFilter<"ProviderNode"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ProviderNode"> | Date | string
@@ -19552,6 +19726,8 @@ export namespace Prisma {
     id?: StringFilter<"ProxyPool"> | string
     isActive?: BoolFilter<"ProxyPool"> | boolean
     testStatus?: StringNullableFilter<"ProxyPool"> | string | null
+    tenantId?: StringNullableFilter<"ProxyPool"> | string | null
+    userId?: StringNullableFilter<"ProxyPool"> | string | null
     data?: JsonFilter<"ProxyPool">
     createdAt?: DateTimeFilter<"ProxyPool"> | Date | string
     updatedAt?: DateTimeFilter<"ProxyPool"> | Date | string
@@ -19561,6 +19737,8 @@ export namespace Prisma {
     id?: SortOrder
     isActive?: SortOrder
     testStatus?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     data?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -19573,6 +19751,8 @@ export namespace Prisma {
     NOT?: ProxyPoolWhereInput | ProxyPoolWhereInput[]
     isActive?: BoolFilter<"ProxyPool"> | boolean
     testStatus?: StringNullableFilter<"ProxyPool"> | string | null
+    tenantId?: StringNullableFilter<"ProxyPool"> | string | null
+    userId?: StringNullableFilter<"ProxyPool"> | string | null
     data?: JsonFilter<"ProxyPool">
     createdAt?: DateTimeFilter<"ProxyPool"> | Date | string
     updatedAt?: DateTimeFilter<"ProxyPool"> | Date | string
@@ -19582,6 +19762,8 @@ export namespace Prisma {
     id?: SortOrder
     isActive?: SortOrder
     testStatus?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     data?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -19597,6 +19779,8 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"ProxyPool"> | string
     isActive?: BoolWithAggregatesFilter<"ProxyPool"> | boolean
     testStatus?: StringNullableWithAggregatesFilter<"ProxyPool"> | string | null
+    tenantId?: StringNullableWithAggregatesFilter<"ProxyPool"> | string | null
+    userId?: StringNullableWithAggregatesFilter<"ProxyPool"> | string | null
     data?: JsonWithAggregatesFilter<"ProxyPool">
     createdAt?: DateTimeWithAggregatesFilter<"ProxyPool"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ProxyPool"> | Date | string
@@ -19616,6 +19800,9 @@ export namespace Prisma {
     permChat?: BoolFilter<"User"> | boolean
     permApi?: BoolFilter<"User"> | boolean
     projectId?: StringNullableFilter<"User"> | string | null
+    tenantId?: StringNullableFilter<"User"> | string | null
+    tenantSlug?: StringNullableFilter<"User"> | string | null
+    bifrostUserId?: StringNullableFilter<"User"> | string | null
     limitType?: StringNullableFilter<"User"> | string | null
     limitValue?: FloatNullableFilter<"User"> | number | null
     limitReset?: StringNullableFilter<"User"> | string | null
@@ -19638,6 +19825,9 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    tenantSlug?: SortOrderInput | SortOrder
+    bifrostUserId?: SortOrderInput | SortOrder
     limitType?: SortOrderInput | SortOrder
     limitValue?: SortOrderInput | SortOrder
     limitReset?: SortOrderInput | SortOrder
@@ -19663,6 +19853,9 @@ export namespace Prisma {
     permChat?: BoolFilter<"User"> | boolean
     permApi?: BoolFilter<"User"> | boolean
     projectId?: StringNullableFilter<"User"> | string | null
+    tenantId?: StringNullableFilter<"User"> | string | null
+    tenantSlug?: StringNullableFilter<"User"> | string | null
+    bifrostUserId?: StringNullableFilter<"User"> | string | null
     limitType?: StringNullableFilter<"User"> | string | null
     limitValue?: FloatNullableFilter<"User"> | number | null
     limitReset?: StringNullableFilter<"User"> | string | null
@@ -19685,6 +19878,9 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    tenantSlug?: SortOrderInput | SortOrder
+    bifrostUserId?: SortOrderInput | SortOrder
     limitType?: SortOrderInput | SortOrder
     limitValue?: SortOrderInput | SortOrder
     limitReset?: SortOrderInput | SortOrder
@@ -19715,6 +19911,9 @@ export namespace Prisma {
     permChat?: BoolWithAggregatesFilter<"User"> | boolean
     permApi?: BoolWithAggregatesFilter<"User"> | boolean
     projectId?: StringNullableWithAggregatesFilter<"User"> | string | null
+    tenantId?: StringNullableWithAggregatesFilter<"User"> | string | null
+    tenantSlug?: StringNullableWithAggregatesFilter<"User"> | string | null
+    bifrostUserId?: StringNullableWithAggregatesFilter<"User"> | string | null
     limitType?: StringNullableWithAggregatesFilter<"User"> | string | null
     limitValue?: FloatNullableWithAggregatesFilter<"User"> | number | null
     limitReset?: StringNullableWithAggregatesFilter<"User"> | string | null
@@ -19968,6 +20167,8 @@ export namespace Prisma {
     id?: StringFilter<"Combo"> | string
     name?: StringFilter<"Combo"> | string
     kind?: StringNullableFilter<"Combo"> | string | null
+    tenantId?: StringNullableFilter<"Combo"> | string | null
+    userId?: StringNullableFilter<"Combo"> | string | null
     models?: JsonFilter<"Combo">
     createdAt?: DateTimeFilter<"Combo"> | Date | string
     updatedAt?: DateTimeFilter<"Combo"> | Date | string
@@ -19977,6 +20178,8 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     kind?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     models?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -19984,20 +20187,24 @@ export namespace Prisma {
 
   export type ComboWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    name?: string
     AND?: ComboWhereInput | ComboWhereInput[]
     OR?: ComboWhereInput[]
     NOT?: ComboWhereInput | ComboWhereInput[]
+    name?: StringFilter<"Combo"> | string
     kind?: StringNullableFilter<"Combo"> | string | null
+    tenantId?: StringNullableFilter<"Combo"> | string | null
+    userId?: StringNullableFilter<"Combo"> | string | null
     models?: JsonFilter<"Combo">
     createdAt?: DateTimeFilter<"Combo"> | Date | string
     updatedAt?: DateTimeFilter<"Combo"> | Date | string
-  }, "id" | "name">
+  }, "id">
 
   export type ComboOrderByWithAggregationInput = {
     id?: SortOrder
     name?: SortOrder
     kind?: SortOrderInput | SortOrder
+    tenantId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
     models?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -20013,6 +20220,8 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Combo"> | string
     name?: StringWithAggregatesFilter<"Combo"> | string
     kind?: StringNullableWithAggregatesFilter<"Combo"> | string | null
+    tenantId?: StringNullableWithAggregatesFilter<"Combo"> | string | null
+    userId?: StringNullableWithAggregatesFilter<"Combo"> | string | null
     models?: JsonWithAggregatesFilter<"Combo">
     createdAt?: DateTimeWithAggregatesFilter<"Combo"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Combo"> | Date | string
@@ -20506,6 +20715,8 @@ export namespace Prisma {
     email?: string | null
     priority?: number | null
     isActive?: boolean
+    tenantId?: string | null
+    userId?: string | null
     data: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -20519,6 +20730,8 @@ export namespace Prisma {
     email?: string | null
     priority?: number | null
     isActive?: boolean
+    tenantId?: string | null
+    userId?: string | null
     data: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -20532,6 +20745,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: NullableIntFieldUpdateOperationsInput | number | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20545,6 +20760,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: NullableIntFieldUpdateOperationsInput | number | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20558,6 +20775,8 @@ export namespace Prisma {
     email?: string | null
     priority?: number | null
     isActive?: boolean
+    tenantId?: string | null
+    userId?: string | null
     data: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -20571,6 +20790,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: NullableIntFieldUpdateOperationsInput | number | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20584,6 +20805,8 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: NullableIntFieldUpdateOperationsInput | number | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20593,6 +20816,8 @@ export namespace Prisma {
     id: string
     type?: string | null
     name?: string | null
+    tenantId?: string | null
+    userId?: string | null
     data: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -20602,6 +20827,8 @@ export namespace Prisma {
     id: string
     type?: string | null
     name?: string | null
+    tenantId?: string | null
+    userId?: string | null
     data: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -20611,6 +20838,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     type?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20620,6 +20849,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     type?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20629,6 +20860,8 @@ export namespace Prisma {
     id: string
     type?: string | null
     name?: string | null
+    tenantId?: string | null
+    userId?: string | null
     data: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -20638,6 +20871,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     type?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20647,6 +20882,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     type?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20656,6 +20893,8 @@ export namespace Prisma {
     id: string
     isActive?: boolean
     testStatus?: string | null
+    tenantId?: string | null
+    userId?: string | null
     data: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -20665,6 +20904,8 @@ export namespace Prisma {
     id: string
     isActive?: boolean
     testStatus?: string | null
+    tenantId?: string | null
+    userId?: string | null
     data: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -20674,6 +20915,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
     testStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20683,6 +20926,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
     testStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20692,6 +20937,8 @@ export namespace Prisma {
     id: string
     isActive?: boolean
     testStatus?: string | null
+    tenantId?: string | null
+    userId?: string | null
     data: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -20701,6 +20948,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
     testStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20710,6 +20959,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
     testStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20726,6 +20977,9 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: string | null
+    tenantId?: string | null
+    tenantSlug?: string | null
+    bifrostUserId?: string | null
     limitType?: string | null
     limitValue?: number | null
     limitReset?: string | null
@@ -20748,6 +21002,9 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: string | null
+    tenantId?: string | null
+    tenantSlug?: string | null
+    bifrostUserId?: string | null
     limitType?: string | null
     limitValue?: number | null
     limitReset?: string | null
@@ -20770,6 +21027,9 @@ export namespace Prisma {
     permChat?: BoolFieldUpdateOperationsInput | boolean
     permApi?: BoolFieldUpdateOperationsInput | boolean
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    bifrostUserId?: NullableStringFieldUpdateOperationsInput | string | null
     limitType?: NullableStringFieldUpdateOperationsInput | string | null
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20792,6 +21052,9 @@ export namespace Prisma {
     permChat?: BoolFieldUpdateOperationsInput | boolean
     permApi?: BoolFieldUpdateOperationsInput | boolean
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    bifrostUserId?: NullableStringFieldUpdateOperationsInput | string | null
     limitType?: NullableStringFieldUpdateOperationsInput | string | null
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20814,6 +21077,9 @@ export namespace Prisma {
     permChat?: boolean
     permApi?: boolean
     projectId?: string | null
+    tenantId?: string | null
+    tenantSlug?: string | null
+    bifrostUserId?: string | null
     limitType?: string | null
     limitValue?: number | null
     limitReset?: string | null
@@ -20836,6 +21102,9 @@ export namespace Prisma {
     permChat?: BoolFieldUpdateOperationsInput | boolean
     permApi?: BoolFieldUpdateOperationsInput | boolean
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    bifrostUserId?: NullableStringFieldUpdateOperationsInput | string | null
     limitType?: NullableStringFieldUpdateOperationsInput | string | null
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20858,6 +21127,9 @@ export namespace Prisma {
     permChat?: BoolFieldUpdateOperationsInput | boolean
     permApi?: BoolFieldUpdateOperationsInput | boolean
     projectId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    bifrostUserId?: NullableStringFieldUpdateOperationsInput | string | null
     limitType?: NullableStringFieldUpdateOperationsInput | string | null
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21146,6 +21418,8 @@ export namespace Prisma {
     id: string
     name: string
     kind?: string | null
+    tenantId?: string | null
+    userId?: string | null
     models: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -21155,6 +21429,8 @@ export namespace Prisma {
     id: string
     name: string
     kind?: string | null
+    tenantId?: string | null
+    userId?: string | null
     models: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -21164,6 +21440,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     kind?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     models?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21173,6 +21451,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     kind?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     models?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21182,6 +21462,8 @@ export namespace Prisma {
     id: string
     name: string
     kind?: string | null
+    tenantId?: string | null
+    userId?: string | null
     models: JsonNullValueInput | InputJsonValue
     createdAt: Date | string
     updatedAt: Date | string
@@ -21191,6 +21473,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     kind?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     models?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21200,6 +21484,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     kind?: NullableStringFieldUpdateOperationsInput | string | null
+    tenantId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     models?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21871,6 +22157,8 @@ export namespace Prisma {
     email?: SortOrder
     priority?: SortOrder
     isActive?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     data?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -21888,6 +22176,8 @@ export namespace Prisma {
     email?: SortOrder
     priority?: SortOrder
     isActive?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -21900,6 +22190,8 @@ export namespace Prisma {
     email?: SortOrder
     priority?: SortOrder
     isActive?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -21968,6 +22260,8 @@ export namespace Prisma {
     id?: SortOrder
     type?: SortOrder
     name?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     data?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -21977,6 +22271,8 @@ export namespace Prisma {
     id?: SortOrder
     type?: SortOrder
     name?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -21985,6 +22281,8 @@ export namespace Prisma {
     id?: SortOrder
     type?: SortOrder
     name?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -21993,6 +22291,8 @@ export namespace Prisma {
     id?: SortOrder
     isActive?: SortOrder
     testStatus?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     data?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -22002,6 +22302,8 @@ export namespace Prisma {
     id?: SortOrder
     isActive?: SortOrder
     testStatus?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -22010,6 +22312,8 @@ export namespace Prisma {
     id?: SortOrder
     isActive?: SortOrder
     testStatus?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -22047,6 +22351,9 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrder
+    tenantId?: SortOrder
+    tenantSlug?: SortOrder
+    bifrostUserId?: SortOrder
     limitType?: SortOrder
     limitValue?: SortOrder
     limitReset?: SortOrder
@@ -22073,6 +22380,9 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrder
+    tenantId?: SortOrder
+    tenantSlug?: SortOrder
+    bifrostUserId?: SortOrder
     limitType?: SortOrder
     limitValue?: SortOrder
     limitReset?: SortOrder
@@ -22095,6 +22405,9 @@ export namespace Prisma {
     permChat?: SortOrder
     permApi?: SortOrder
     projectId?: SortOrder
+    tenantId?: SortOrder
+    tenantSlug?: SortOrder
+    bifrostUserId?: SortOrder
     limitType?: SortOrder
     limitValue?: SortOrder
     limitReset?: SortOrder
@@ -22322,6 +22635,8 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     kind?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     models?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -22331,6 +22646,8 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     kind?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -22339,6 +22656,8 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     kind?: SortOrder
+    tenantId?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }

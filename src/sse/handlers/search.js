@@ -22,6 +22,11 @@ import { getKeyAccessContext, enforceKeyAccessProvider } from "../services/keyAc
  * @param {Request} request
  */
 export async function handleSearch(request) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => handleSearchScoped(request));
+}
+
+async function handleSearchScoped(request) {
   let body;
   try {
     body = await request.json();

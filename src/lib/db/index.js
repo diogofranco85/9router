@@ -30,7 +30,7 @@ export {
 
 // Users (access control)
 export {
-  countUsers, countDashboardUsers, getUsers, getUserById, getUserByEmail,
+  countUsers, countDashboardUsers, getUsers, getUserById, getUserByEmail, getUserByBifrostUserId,
   createUser, updateUser, setUserPassword, resetUserPassword, deleteUser,
   generateRandomPassword, hashPassword, verifyUserPassword,
   setUserTotpSecret, enableUserTotp, disableUserTotp,
@@ -105,7 +105,7 @@ export {
 } from "./repos/requestDetailsRepo.js";
 
 function splitConn(c) {
-  const { id, provider, authType, name, email, priority, isActive, createdAt, updatedAt, ...rest } = c;
+  const { id, provider, authType, name, email, priority, isActive, tenantId, userId, createdAt, updatedAt, ...rest } = c;
   return {
     id,
     provider,
@@ -114,6 +114,8 @@ function splitConn(c) {
     email: email || null,
     priority: priority ?? null,
     isActive: isActive !== false,
+    tenantId: tenantId || null,
+    userId: userId || null,
     data: rest,
     createdAt: toDate(createdAt || new Date().toISOString()),
     updatedAt: toDate(updatedAt || new Date().toISOString()),
@@ -121,11 +123,13 @@ function splitConn(c) {
 }
 
 function splitNode(n) {
-  const { id, type, name, createdAt, updatedAt, ...rest } = n;
+  const { id, type, name, tenantId, userId, createdAt, updatedAt, ...rest } = n;
   return {
     id,
     type: type || null,
     name: name || null,
+    tenantId: tenantId || null,
+    userId: userId || null,
     data: rest,
     createdAt: toDate(createdAt || new Date().toISOString()),
     updatedAt: toDate(updatedAt || new Date().toISOString()),
@@ -133,11 +137,13 @@ function splitNode(n) {
 }
 
 function splitPool(p) {
-  const { id, isActive, testStatus, createdAt, updatedAt, ...rest } = p;
+  const { id, isActive, testStatus, tenantId, userId, createdAt, updatedAt, ...rest } = p;
   return {
     id,
     isActive: isActive !== false,
     testStatus: testStatus || "unknown",
+    tenantId: tenantId || null,
+    userId: userId || null,
     data: rest,
     createdAt: toDate(createdAt || new Date().toISOString()),
     updatedAt: toDate(updatedAt || new Date().toISOString()),
@@ -337,6 +343,8 @@ export async function importDb(payload) {
           id: c.id,
           name: c.name,
           kind: c.kind || null,
+          tenantId: c.tenantId || null,
+          userId: c.userId || null,
           models: c.models || [],
           createdAt: toDate(c.createdAt || new Date().toISOString()),
           updatedAt: toDate(c.updatedAt || new Date().toISOString()),

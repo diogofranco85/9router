@@ -36,6 +36,7 @@ import { getKeyAccessContext, enforceKeyAccess, filterAdapterModels } from "../s
 import { resolveSmartChoice } from "../services/systemoneRouter.js";
 import { detectClientTool } from "open-sse/utils/clientDetector.js";
 import { CLAUDE_COMPACT_HEADER, CLAUDE_COMPACT_TRIGGERS, isValidClaudeCompactModel } from "@/shared/constants/cliTools.js";
+import { withRequestWorkspace } from "@/lib/auth/workspaceTenant.js";
 
 function getClaudeCompactModel({ headers, endpoint }, body) {
   const model = headers?.[CLAUDE_COMPACT_HEADER];
@@ -54,6 +55,10 @@ function getClaudeCompactModel({ headers, endpoint }, body) {
  * Format detection and translation handled by translator
  */
 export async function handleChat(request, clientRawRequest = null) {
+  return withRequestWorkspace(request, () => handleChatScoped(request, clientRawRequest));
+}
+
+async function handleChatScoped(request, clientRawRequest = null) {
   let body;
   try {
     body = await request.json();

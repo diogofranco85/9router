@@ -1,6 +1,10 @@
 # v0.6.13 (2026-12-31)
 
 ## Features
+- **SaaS workspace**: each signed-in user gets a generated tenant, their own dashboard, API keys, providers and usage. The `/v1` API uses only that tenant's providers.
+- **Bifrost**: dashboard login uses Frani Bifrost OIDC as the only SaaS sign-in. Anyone the portal authenticates or allows to register is accepted, a local user is created on first login, and password, passkey and SAML stay disabled while Bifrost is configured.
+- **Accounts**: Corporativo now keeps only the Accounts page, showing the Bifrost email, tenant, permissions and API keys.
+- **Bifrost webhook**: `POST /api/auth/webhook` verifies `X-Bifrost-Signature` and applies user block, unblock, inactivation and role changes to the local account.
 - **CI**: pull requests to `main`/`master` now validate the app build, build the Docker image and fail on HIGH/CRITICAL findings from Trivy.
 - **CLI Tools** adds setup and restore for Mistral Vibe, Aider, Goose, Cursor Agent CLI and Zed. DeepSeek Harness now supports 9Router models and combos in both Web and Headless modes.
 - **Antigravity Desktop** lets you add 9Router models and combos alongside Google models on macOS and Linux, then restore the previous setup.

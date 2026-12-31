@@ -31,6 +31,11 @@ function exactEmbeddingUsage(raw) {
  * @param {Request} request
  */
 export async function handleEmbeddings(request) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => handleEmbeddingsScoped(request));
+}
+
+async function handleEmbeddingsScoped(request) {
   let body;
   try {
     body = await request.json();

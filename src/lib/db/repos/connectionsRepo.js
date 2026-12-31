@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import { getPrisma } from "../client.js";
 import { asJson, asObject, toDate, toIso } from "../helpers/dates.js";
 import { upsertKv } from "../helpers/kvStore.js";
+import { getWorkspaceScope, resourceBelongsToWorkspace } from "../../auth/workspaceTenant.js";
 
 const CATALOG_SCOPE = "providerModels";
 
@@ -24,8 +25,9 @@ export async function readProviderCatalogs(providers) {
 
 export async function listCatalogProviders() {
   const prisma = await getPrisma();
+  const scopeWhere = await scopedConnectionWhere({ isActive: true });
   const [connections, catalogs] = await Promise.all([
-    prisma.providerConnection.findMany({ where: { isActive: true }, select: { provider: true } }),
+    prisma.providerConnection.findMany({ where: scopeWhere, select: { provider: true } }),
     prisma.kv.findMany({ where: { scope: CATALOG_SCOPE }, select: { key: true } }),
   ]);
   const saved = new Set(catalogs.map((row) => row.key));
@@ -118,13 +120,15 @@ function rowToConn(row) {
     email: row.email,
     priority: row.priority,
     isActive: row.isActive === true,
+    tenantId: row.tenantId || extra.tenantId || null,
+    userId: row.userId || extra.userId || null,
     createdAt: toIso(row.createdAt),
     updatedAt: toIso(row.updatedAt),
   };
 }
 
 function connToData(c) {
-  const { id, provider, authType, name, email, priority, isActive, createdAt, updatedAt, ...rest } = c;
+  const { id, provider, authType, name, email, priority, isActive, tenantId, userId, createdAt, updatedAt, ...rest } = c;
   return {
     id,
     provider,
@@ -133,10 +137,23 @@ function connToData(c) {
     email: email ?? null,
     priority: priority ?? null,
     isActive: isActive !== false,
+    tenantId: tenantId || null,
+    userId: userId || null,
     data: rest,
     createdAt: toDate(createdAt),
     updatedAt: toDate(updatedAt),
   };
+}
+
+async function scopedConnectionWhere(extra = {}) {
+  const scope = await getWorkspaceScope();
+  return scope?.tenantId ? { ...extra, tenantId: scope.tenantId } : extra;
+}
+
+async function assertConnectionAccess(conn) {
+  if (!conn) return null;
+  const scope = await getWorkspaceScope();
+  return resourceBelongsToWorkspace(conn, scope) ? conn : null;
 }
 
 async function upsertConn(tx, c) {
@@ -151,6 +168,8 @@ async function upsertConn(tx, c) {
       email: r.email,
       priority: r.priority,
       isActive: r.isActive,
+      tenantId: r.tenantId,
+      userId: r.userId,
       data: r.data,
       updatedAt: r.updatedAt,
     },
@@ -168,8 +187,10 @@ function deriveConnectionName(data, fallbackName) {
   return fallbackName;
 }
 
-async function reorderInTx(tx, providerId) {
-  const list = (await tx.providerConnection.findMany({ where: { provider: providerId } }))
+async function reorderInTx(tx, providerId, tenantId = undefined) {
+  const where = { provider: providerId };
+  if (tenantId !== undefined) where.tenantId = tenantId;
+  const list = (await tx.providerConnection.findMany({ where }))
     .map(rowToConn);
   list.sort((a, b) => {
     const pDiff = (a.priority || 0) - (b.priority || 0);
@@ -186,9 +207,10 @@ async function reorderInTx(tx, providerId) {
 
 export async function getProviderConnections(filter = {}) {
   const prisma = await getPrisma();
-  const where = {};
+  const where = await scopedConnectionWhere();
   if (filter.provider) where.provider = filter.provider;
   if (filter.isActive !== undefined) where.isActive = !!filter.isActive;
+  if (filter.tenantId) where.tenantId = filter.tenantId;
   const rows = await prisma.providerConnection.findMany({ where });
   const list = rows.map(rowToConn);
   list.sort((a, b) => (a.priority || 999) - (b.priority || 999));
@@ -198,15 +220,18 @@ export async function getProviderConnections(filter = {}) {
 export async function getProviderConnectionById(id) {
   const prisma = await getPrisma();
   const row = await prisma.providerConnection.findUnique({ where: { id } });
-  return rowToConn(row);
+  return assertConnectionAccess(rowToConn(row));
 }
 
 export async function createProviderConnection(data) {
   const prisma = await getPrisma();
   const now = new Date().toISOString();
 
+  const scope = await getWorkspaceScope();
   const result = await prisma.$transaction(async (tx) => {
-    const all = (await tx.providerConnection.findMany({ where: { provider: data.provider } }))
+    const where = { provider: data.provider };
+    if (scope?.tenantId) where.tenantId = scope.tenantId;
+    const all = (await tx.providerConnection.findMany({ where }))
       .map(rowToConn);
 
     let existing = null;
@@ -273,6 +298,8 @@ export async function createProviderConnection(data) {
       name: connectionName,
       priority: connectionPriority,
       isActive: data.isActive !== undefined ? data.isActive : true,
+      tenantId: data.tenantId || scope?.tenantId || null,
+      userId: data.userId || scope?.userId || null,
       createdAt: now,
       updatedAt: now,
     };
@@ -285,7 +312,7 @@ export async function createProviderConnection(data) {
     if (data.email !== undefined) conn.email = data.email;
 
     await upsertConn(tx, conn);
-    await reorderInTx(tx, data.provider);
+    await reorderInTx(tx, data.provider, conn.tenantId);
     return conn;
   });
   scheduleCatalog(result);
@@ -298,14 +325,15 @@ export async function updateProviderConnection(id, data) {
   const result = await prisma.$transaction(async (tx) => {
     const row = await tx.providerConnection.findUnique({ where: { id } });
     if (!row) return null;
-    const existing = rowToConn(row);
+    const existing = await assertConnectionAccess(rowToConn(row));
+    if (!existing) return null;
     const normalized = resetHealthStateOnActivation(existing, data);
     const merged = { ...existing, ...normalized, updatedAt: new Date().toISOString() };
     await upsertConn(tx, merged);
     const changed = catalogSourceChanged(existing, merged);
     if (changed) await clearUnusedCatalog(tx, existing.provider, id);
     resync = changed || (!existing.isActive && merged.isActive);
-    if (data.priority !== undefined) await reorderInTx(tx, existing.provider);
+    if (data.priority !== undefined) await reorderInTx(tx, existing.provider, existing.tenantId);
     return merged;
   });
   if (resync) scheduleCatalog(result);
@@ -317,18 +345,21 @@ export async function deleteProviderConnection(id) {
   return prisma.$transaction(async (tx) => {
     const row = await tx.providerConnection.findUnique({ where: { id } });
     if (!row) return false;
+    const existing = await assertConnectionAccess(rowToConn(row));
+    if (!existing) return false;
     await tx.providerConnection.delete({ where: { id } });
     await clearUnusedCatalog(tx, row.provider, id);
-    await reorderInTx(tx, row.provider);
+    await reorderInTx(tx, row.provider, existing.tenantId);
     return true;
   });
 }
 
 export async function deleteProviderConnectionsByProvider(providerId) {
   const prisma = await getPrisma();
+  const where = await scopedConnectionWhere({ provider: providerId });
   const result = await prisma.$transaction(async (tx) => {
     await tx.kv.deleteMany({ where: { scope: CATALOG_SCOPE, key: providerId } });
-    return tx.providerConnection.deleteMany({ where: { provider: providerId } });
+    return tx.providerConnection.deleteMany({ where });
   });
   globalThis.__routerModelSync?.forget(providerId);
   return result.count;
@@ -336,8 +367,9 @@ export async function deleteProviderConnectionsByProvider(providerId) {
 
 export async function reorderProviderConnections(providerId) {
   const prisma = await getPrisma();
+  const scope = await getWorkspaceScope();
   await prisma.$transaction(async (tx) => {
-    await reorderInTx(tx, providerId);
+    await reorderInTx(tx, providerId, scope?.tenantId);
   });
 }
 

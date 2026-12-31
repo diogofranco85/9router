@@ -7,11 +7,16 @@ import {
   SAML_LOGIN_TTL_SEC,
 } from "@/lib/auth/saml.js";
 import { shouldUseSecureCookie } from "@/lib/auth/dashboardSession";
+import { isBifrostOnlyAuth } from "@/lib/auth/oidc";
+import { getSettings } from "@/lib/localDb";
 
 export async function GET(request) {
   const { enabled, settings } = await getSamlRuntimeConfig();
   const origin = getSamlBaseUrl(request, settings);
   try {
+    if (isBifrostOnlyAuth(await getSettings())) {
+      return NextResponse.redirect(new URL("/login?error=oidc_not_configured", origin));
+    }
     if (!enabled) {
       return NextResponse.redirect(new URL("/login?error=saml_not_configured", origin));
     }

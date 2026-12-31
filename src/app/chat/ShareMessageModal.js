@@ -106,7 +106,7 @@ export default function ShareMessageModal({
           </p>
         ) : peers.length === 0 ? (
           <p className="text-sm text-text-muted">
-            No other users with chat access. Create them under Corporativo → Access Control.
+            No other users with chat access. They appear here after signing in with Bifrost.
           </p>
         ) : (
           <>

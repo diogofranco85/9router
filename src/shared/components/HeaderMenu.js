@@ -3,14 +3,21 @@
 import { useState, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import { useRouter } from "next/navigation";
+import useThemeStore from "@/store/themeStore";
 import ChangelogModal from "./ChangelogModal";
 import { ConfirmModal } from "./Modal";
 
-function MenuItem({ icon, label, onClick, trailing, danger }) {
+const layouts = [
+  { id: "enterprise", label: "Enterprise", icon: "business_center" },
+  { id: "glass", label: "Liquid Glass", icon: "layers" },
+];
+
+function MenuItem({ icon, label, onClick, checked, danger }) {
   return (
     <button
       type="button"
-      role="menuitem"
+      role={checked === undefined ? "menuitem" : "menuitemradio"}
+      aria-checked={checked}
       onClick={onClick}
       className={`flex items-center gap-3 w-full px-3.5 py-1.5 text-[13px] rounded-[10px] transition-colors ${
         danger
@@ -22,7 +29,7 @@ function MenuItem({ icon, label, onClick, trailing, danger }) {
         {icon}
       </span>
       <span className="flex-1 text-left">{label}</span>
-      {trailing && <span className="text-base">{trailing}</span>}
+      {checked && <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">check</span>}
     </button>
   );
 }
@@ -31,11 +38,13 @@ MenuItem.propTypes = {
   icon: PropTypes.string.isRequired,
   label: PropTypes.string.isRequired,
   onClick: PropTypes.func.isRequired,
-  trailing: PropTypes.node,
+  checked: PropTypes.bool,
   danger: PropTypes.bool,
 };
 
 export default function HeaderMenu({ onLogout }) {
+  const layout = useThemeStore((state) => state.layout);
+  const setLayout = useThemeStore((state) => state.setLayout);
   const [isOpen, setIsOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [shutdownOpen, setShutdownOpen] = useState(false);
@@ -84,7 +93,7 @@ export default function HeaderMenu({ onLogout }) {
   const close = () => setIsOpen(false);
 
   const handleMenuKeyDown = (event) => {
-    const items = Array.from(menuPanelRef.current?.querySelectorAll('[role="menuitem"]') || []);
+    const items = Array.from(menuPanelRef.current?.querySelectorAll('[role^="menuitem"]') || []);
     const index = items.indexOf(document.activeElement);
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -124,7 +133,7 @@ export default function HeaderMenu({ onLogout }) {
           <div
             ref={menuPanelRef}
             id="app-menu"
-            className="absolute right-0 top-full mt-2 w-60 lg-menu rounded-[16px] z-50 lg-materialize origin-top-right overflow-hidden p-1.5"
+            className="absolute right-0 top-full mt-2 w-60 max-h-[calc(100dvh-6rem)] lg-menu rounded-[16px] z-50 lg-materialize origin-top-right overflow-y-auto p-1.5"
             role="menu"
             aria-label="App menu"
             onKeyDown={handleMenuKeyDown}
@@ -139,6 +148,23 @@ export default function HeaderMenu({ onLogout }) {
               label="Change Log"
               onClick={() => { close(); setChangelogOpen(true); }}
             />
+            <div role="separator" className="my-1 h-px bg-border-subtle" />
+            <div role="group" aria-label="Layout">
+              <p className="px-3.5 py-1 text-xs font-semibold text-text-muted">Layout</p>
+              {layouts.map(({ id, label, icon }) => (
+                <MenuItem
+                  key={id}
+                  icon={icon}
+                  label={label}
+                  checked={layout === id}
+                  onClick={() => {
+                    setLayout(id);
+                    close();
+                    triggerRef.current?.focus();
+                  }}
+                />
+              ))}
+            </div>
             <div role="separator" className="my-1 h-px bg-border-subtle" />
             <MenuItem
               icon="power_settings_new"

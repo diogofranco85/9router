@@ -6,8 +6,10 @@ import {
   createOidcState,
   createPkcePair,
   fetchOidcDiscovery,
+  getOidcRedirectUri,
   getOidcRuntimeConfig,
   getPublicOrigin,
+  isBifrostIssuer,
 } from "@/lib/auth/oidc";
 import { shouldUseSecureCookie } from "@/lib/auth/dashboardSession";
 
@@ -22,7 +24,8 @@ export async function GET(request) {
     const state = createOidcState();
     const nonce = createOidcNonce();
     const { verifier, challenge } = createPkcePair();
-    const redirectUri = `${getPublicOrigin(request)}/api/auth/oidc/callback`;
+    const redirectUri = getOidcRedirectUri(request, config);
+    const bifrost = isBifrostIssuer(config.issuerUrl);
     const authUrl = buildOidcAuthorizationUrl({
       authorizationEndpoint: discovery.authorization_endpoint,
       clientId: config.clientId,
@@ -31,6 +34,7 @@ export async function GET(request) {
       state,
       nonce,
       codeChallenge: challenge,
+      language: bifrost ? "pt-BR" : undefined,
     });
 
     const cookieStore = await cookies();

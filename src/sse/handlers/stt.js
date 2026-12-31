@@ -38,6 +38,11 @@ async function resolveCustomModelTransport(provider, model) {
 }
 
 export async function handleStt(request) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => handleSttScoped(request));
+}
+
+async function handleSttScoped(request) {
   let formData;
   try {
     formData = await request.formData();

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSettings, countUsers } from "@/lib/localDb";
-import { isOidcConfigured } from "@/lib/auth/oidc";
+import { isBifrostIssuer, isBifrostOnlyAuth, isOidcLoginConfigured, readBifrostEnvConfig } from "@/lib/auth/oidc";
+import { pickBifrostOrgSlug } from "@/lib/auth/bifrost";
 import { isSamlConfigured } from "@/lib/auth/saml.js";
 import { getAccessSession, isEnvPasswordBlocked } from "@/lib/auth/accessControl";
 
@@ -8,9 +9,22 @@ export async function GET() {
   try {
     const settings = await getSettings();
     const session = await getAccessSession();
-    const requireLogin = settings.requireLogin !== false;
-    const authMode = settings.authMode || "password";
-    const ssoType = settings.ssoType || "oidc";
+    const envBifrost = readBifrostEnvConfig();
+    const bifrostOnly = isBifrostOnlyAuth(settings);
+    const orgSlug = pickBifrostOrgSlug(envBifrost?.issuerUrl || settings.oidcIssuerUrl || "");
+    const requireLogin = bifrostOnly ? true : settings.requireLogin !== false;
+    const authMode = bifrostOnly ? "oidc" : (settings.authMode || "password");
+    const ssoType = bifrostOnly ? "oidc" : (settings.ssoType || "oidc");
+    const oidcConfigured = bifrostOnly || isOidcLoginConfigured(settings);
+    const bifrostLogin = bifrostOnly || !!(
+      (envBifrost && isBifrostIssuer(envBifrost.issuerUrl)) ||
+      (settings.oidcIssuerUrl && isBifrostIssuer(settings.oidcIssuerUrl))
+    );
+    const oidcLoginLabel = (
+      (bifrostOnly && (envBifrost?.loginLabel || "Entrar com Bifrost")) ||
+      settings.oidcLoginLabel ||
+      "Sign in with OIDC"
+    ).trim();
     const accessControlEnabled = settings.accessControlEnabled === true;
     const userCount = accessControlEnabled ? await countUsers() : 0;
     const envPasswordBlocked = await isEnvPasswordBlocked();
@@ -19,7 +33,7 @@ export async function GET() {
     let loginMethod = "Password";
     if (session?.userId) {
       displayName = session.name || session.email || "User";
-      loginMethod = "User";
+      loginMethod = session?.oidc ? "Bifrost" : "User";
     } else if (session?.oidc) {
       displayName = session.name || session.email || "OIDC user";
       loginMethod = "OIDC";
@@ -35,8 +49,10 @@ export async function GET() {
       requireLogin,
       authMode,
       ssoType,
-      oidcConfigured: isOidcConfigured(settings),
-      oidcLoginLabel: (settings.oidcLoginLabel || "Sign in with OIDC").trim() || "Sign in with OIDC",
+      oidcConfigured,
+      bifrostLogin,
+      bifrostOnly,
+      oidcLoginLabel: oidcLoginLabel || "Sign in with OIDC",
       samlConfigured: isSamlConfigured(settings),
       samlLoginLabel: (settings.samlLoginLabel || "Sign in with SAML SSO").trim() || "Sign in with SAML SSO",
       hasPassword: !!settings.password,
@@ -52,6 +68,9 @@ export async function GET() {
       isLegacyAdmin: session?.isLegacyAdmin === true,
       userId: session?.userId || null,
       email: session?.email || null,
+      tenantId: session?.tenantId || null,
+      tenantSlug: session?.tenantSlug || null,
+      orgSlug,
       oidcName: session?.name && session?.oidc ? session.name : null,
       oidcEmail: session?.email && session?.oidc ? session.email : null,
       oidcLogin: !!session?.oidc,
@@ -65,6 +84,8 @@ export async function GET() {
       authMode: "password",
       ssoType: "oidc",
       oidcConfigured: false,
+      bifrostLogin: false,
+      bifrostOnly: false,
       oidcLoginLabel: "Sign in with OIDC",
       samlConfigured: false,
       samlLoginLabel: "Sign in with SAML SSO",
@@ -81,6 +102,9 @@ export async function GET() {
       isLegacyAdmin: false,
       userId: null,
       email: null,
+      tenantId: null,
+      tenantSlug: null,
+      orgSlug: null,
       oidcName: null,
       oidcEmail: null,
       oidcLogin: false,

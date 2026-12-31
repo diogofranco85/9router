@@ -17,7 +17,12 @@ export async function OPTIONS() {
  * GET /v1beta/models - Gemini compatible models list
  * Returns models in Gemini API format
  */
-export async function GET() {
+export async function GET(request) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => getGeminiModelsScoped());
+}
+
+async function getGeminiModelsScoped() {
   try {
     const models = [];
     const seen = new Set();

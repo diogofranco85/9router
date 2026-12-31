@@ -4,13 +4,25 @@ import { Agent, fetch as directFetch } from "undici";
 import { createRemoteJWKSet, customFetch, jwtVerify } from "jose";
 import { assertPublicUrl, assertPublicUrlResolved } from "@/shared/utils/ssrfGuard.js";
 import { getSettings, isLegacyOidcIssuer, isOidcConfigured, OIDC_MODES } from "../db/repos/settingsRepo.js";
+import {
+  assertBifrostAccessClaims,
+  BIFROST_COOKIE_NAMES,
+  buildBifrostTokenBody,
+  isBifrostIssuer,
+  isBifrostOnlyAuth,
+  readBifrostEnvConfig,
+  withBifrostScopes,
+} from "./bifrost.js";
 
 export { isOidcConfigured };
+export { BIFROST_COOKIE_NAMES, isBifrostIssuer, isBifrostOnlyAuth, readBifrostEnvConfig };
 
 export const OIDC_COOKIE_NAMES = {
   state: "oidc_state",
   nonce: "oidc_nonce",
   verifier: "oidc_code_verifier",
+  idToken: BIFROST_COOKIE_NAMES.idToken,
+  refreshToken: BIFROST_COOKIE_NAMES.refreshToken,
 };
 
 export const DEFAULT_SCOPES = "openid profile email";
@@ -143,8 +155,18 @@ export async function prepareOidcUpdate(body) {
   };
 }
 
-function normalizeScopes(value) {
-  return (value || DEFAULT_SCOPES).trim() || DEFAULT_SCOPES;
+function normalizeScopes(value, issuerUrl = "") {
+  const scopes = (value || DEFAULT_SCOPES).trim() || DEFAULT_SCOPES;
+  return issuerUrl ? withBifrostScopes(scopes, issuerUrl) : scopes;
+}
+
+export function isOidcLoginConfigured(settings) {
+  return isOidcConfigured(settings) || !!readBifrostEnvConfig();
+}
+
+export function getOidcRedirectUri(request, config) {
+  if (config?.redirectUri) return config.redirectUri;
+  return `${getPublicOrigin(request)}/api/auth/oidc/callback`;
 }
 
 export function getPublicOrigin(request) {
@@ -169,16 +191,30 @@ export function getPublicOrigin(request) {
 }
 
 export async function getOidcRuntimeConfig() {
-  const settings = await getSettings();
-  if (!OIDC_MODES.includes(settings.authMode) || (settings.ssoType || "oidc") !== "oidc" || !isOidcConfigured(settings)) return null;
+  const envConfig = readBifrostEnvConfig();
+  if (envConfig) {
+    return {
+      ...envConfig,
+      scopes: normalizeScopes(envConfig.scopes, envConfig.issuerUrl),
+    };
+  }
 
+  const settings = await getSettings();
   const issuerUrl = trimTrailingSlashes(settings.oidcIssuerUrl);
+  const oidcMode = OIDC_MODES.includes(settings.authMode) && (settings.ssoType || "oidc") === "oidc";
+  const dashboardOidcReady = isOidcConfigured(settings) && (
+    oidcMode ||
+    settings.accessControlEnabled === true ||
+    isBifrostIssuer(issuerUrl)
+  );
+  if (!dashboardOidcReady) return null;
   return {
     issuerUrl,
     clientId: settings.oidcClientId.trim(),
     clientSecret: settings.oidcClientSecret.trim(),
-    scopes: normalizeScopes(settings.oidcScopes),
+    scopes: normalizeScopes(settings.oidcScopes, issuerUrl),
     loginLabel: (settings.oidcLoginLabel || DEFAULT_LOGIN_LABEL).trim() || DEFAULT_LOGIN_LABEL,
+    redirectUri: "",
   };
 }
 
@@ -197,7 +233,14 @@ export async function fetchOidcDiscovery(issuerUrl) {
     throw new OidcConfigError("The OIDC discovery issuer does not match the configured issuer.");
   }
   // A verified issuer may publish endpoints on separate HTTPS hosts.
-  const endpoints = [metadata.authorization_endpoint, metadata.token_endpoint, metadata.jwks_uri];
+  const endpoints = [
+    metadata.authorization_endpoint,
+    metadata.token_endpoint,
+    metadata.jwks_uri,
+    metadata.userinfo_endpoint,
+    metadata.end_session_endpoint,
+    metadata.revocation_endpoint,
+  ].filter(Boolean);
   await Promise.all(endpoints.map(value => checkEndpoint(parseOidcUrl(value), issuer)));
   return metadata;
 }
@@ -224,6 +267,7 @@ export function buildOidcAuthorizationUrl({
   state,
   nonce,
   codeChallenge,
+  language,
 }) {
   const url = new URL(authorizationEndpoint);
   url.searchParams.set("response_type", "code");
@@ -234,7 +278,24 @@ export function buildOidcAuthorizationUrl({
   url.searchParams.set("nonce", nonce);
   url.searchParams.set("code_challenge", codeChallenge);
   url.searchParams.set("code_challenge_method", "S256");
+  if (language) url.searchParams.set("language", language);
   return url.toString();
+}
+
+async function postOidcToken({
+  issuerUrl,
+  tokenEndpoint,
+  formBody,
+  jsonBody,
+}) {
+  const bifrost = isBifrostIssuer(issuerUrl);
+  const res = await fetchOidc(tokenEndpoint, issuerUrl, {
+    method: "POST",
+    headers: { "Content-Type": bifrost ? "application/json" : "application/x-www-form-urlencoded" },
+    body: bifrost ? JSON.stringify(jsonBody) : formBody,
+  });
+  const data = await res.json().catch(() => ({}));
+  return { res, data, bifrost };
 }
 
 export async function exchangeOidcCode({
@@ -258,13 +319,19 @@ export async function exchangeOidcCode({
     body.set("client_secret", clientSecret);
   }
 
-  const res = await fetchOidc(tokenEndpoint, issuerUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
+  const { res, data } = await postOidcToken({
+    issuerUrl,
+    tokenEndpoint,
+    formBody: body,
+    jsonBody: buildBifrostTokenBody({
+      grantType: "authorization_code",
+      clientId,
+      clientSecret,
+      code,
+      redirectUri,
+      codeVerifier,
+    }),
   });
-
-  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error("OIDC token exchange failed");
   }
@@ -296,13 +363,19 @@ export async function probeOidcClientSecret({
     code_verifier: "__oidc_test_invalid_verifier__",
   });
 
-  const res = await fetchOidc(tokenEndpoint, issuerUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
+  const { res, data } = await postOidcToken({
+    issuerUrl,
+    tokenEndpoint,
+    formBody: body,
+    jsonBody: buildBifrostTokenBody({
+      grantType: "authorization_code",
+      clientId,
+      clientSecret,
+      code: "__oidc_test_invalid_code__",
+      redirectUri,
+      codeVerifier: "__oidc_test_invalid_verifier__",
+    }),
   });
-
-  const data = await res.json().catch(() => ({}));
   const error = typeof data?.error === "string" ? data.error.toLowerCase() : "";
   const errorDescription = data?.error_description || data?.error || "";
 
@@ -343,6 +416,7 @@ export async function verifyOidcIdToken({
   audience,
   jwksUri,
   nonce,
+  algorithms,
 }) {
   const jwks = createRemoteJWKSet(new URL(jwksUri), {
     [customFetch]: (url, init) => fetchOidc(url, issuer, init),
@@ -350,9 +424,76 @@ export async function verifyOidcIdToken({
   const { payload } = await jwtVerify(idToken, jwks, {
     issuer,
     audience,
-    nonce,
+    ...(algorithms ? { algorithms } : {}),
   });
+  if (nonce && payload.nonce !== nonce) {
+    throw new Error("OIDC nonce mismatch");
+  }
+  if (payload.typ === "access") {
+    throw new Error("Token is not an id token");
+  }
   return payload;
+}
+
+export async function verifyOidcAccessToken({
+  accessToken,
+  issuer,
+  audience,
+  jwksUri,
+}) {
+  const jwks = createRemoteJWKSet(new URL(jwksUri), {
+    [customFetch]: (url, init) => fetchOidc(url, issuer, init),
+  });
+  const { payload } = await jwtVerify(accessToken, jwks, {
+    issuer,
+    audience,
+    algorithms: ["RS256"],
+  });
+  return assertBifrostAccessClaims(payload, { issuer, audience });
+}
+
+export async function fetchOidcUserInfo({
+  issuerUrl,
+  userinfoEndpoint,
+  accessToken,
+}) {
+  if (!userinfoEndpoint || !accessToken) return {};
+  const res = await fetchOidc(userinfoEndpoint, issuerUrl, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new Error("OIDC userinfo failed");
+  }
+  return res.json();
+}
+
+export async function revokeOidcToken({
+  issuerUrl,
+  revocationEndpoint,
+  clientId,
+  clientSecret,
+  token,
+}) {
+  if (!revocationEndpoint || !token) return;
+  const bifrost = isBifrostIssuer(issuerUrl);
+  const formBody = new URLSearchParams({
+    token,
+    client_id: clientId,
+  });
+  if (clientSecret) formBody.set("client_secret", clientSecret);
+
+  await fetchOidc(revocationEndpoint, issuerUrl, {
+    method: "POST",
+    headers: { "Content-Type": bifrost ? "application/json" : "application/x-www-form-urlencoded" },
+    body: bifrost
+      ? JSON.stringify({
+          token,
+          client_id: clientId,
+          ...(clientSecret ? { client_secret: clientSecret } : {}),
+        })
+      : formBody,
+  }).catch(() => {});
 }
 
 export function pickOidcDisplayName(payload = {}) {

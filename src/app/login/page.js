@@ -6,6 +6,18 @@ import BrandLogo from "@/shared/components/BrandLogo";
 import LanguageSwitcher from "@/shared/components/LanguageSwitcher";
 import { authenticatePasskeyLogin, supportsPasskeys } from "@/shared/utils/webauthnClient";
 
+const LOGIN_ERRORS = {
+  oidc_user_not_allowed: "Esta conta está bloqueada no 9Router.",
+  oidc_email_required: "O Bifrost não devolveu um e-mail para esta conta.",
+  oidc_callback_failed: "Não foi possível concluir o login Bifrost. Tente de novo.",
+  oidc_not_configured: "O login Bifrost ainda não está configurado.",
+  oidc_invalid_state: "A sessão de login expirou. Inicie o login de novo.",
+  oidc_missing_code: "O login foi cancelado ou ficou incompleto.",
+  oidc_start_failed: "Não foi possível iniciar o login Bifrost.",
+  invalid_request: "O Bifrost recusou o login. Tente de novo.",
+  access_denied: "O login foi cancelado.",
+};
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,6 +29,8 @@ export default function LoginPage() {
   const [authMode, setAuthMode] = useState("password");
   const [ssoType, setSsoType] = useState("oidc");
   const [oidcConfigured, setOidcConfigured] = useState(false);
+  const [bifrostLogin, setBifrostLogin] = useState(false);
+  const [bifrostOnly, setBifrostOnly] = useState(false);
   const [oidcLoginLabel, setOidcLoginLabel] = useState("Sign in with OIDC");
   const [samlConfigured, setSamlConfigured] = useState(false);
   const [samlLoginLabel, setSamlLoginLabel] = useState("Sign in with SAML SSO");
@@ -45,10 +59,13 @@ export default function LoginPage() {
         });
         clearTimeout(timeoutId);
 
+        const code = new URLSearchParams(window.location.search).get("error");
+        if (code) setError(LOGIN_ERRORS[code] || "Não foi possível entrar. Tente de novo.");
+
         if (res.ok) {
           const data = await res.json();
           if (data.authenticated === true || data.requireLogin === false) {
-            if (data.mustChangePassword) {
+            if (data.mustChangePassword && data.bifrostOnly !== true) {
               window.location.assign("/account/change-password");
               return;
             }
@@ -60,7 +77,9 @@ export default function LoginPage() {
           setAuthMode(data.authMode || "password");
           setSsoType(data.ssoType || "oidc");
           setOidcConfigured(data.oidcConfigured === true);
-          setOidcLoginLabel(data.oidcLoginLabel || "Sign in with OIDC");
+          setBifrostLogin(data.bifrostLogin === true);
+          setBifrostOnly(data.bifrostOnly === true);
+          setOidcLoginLabel(data.oidcLoginLabel || (data.bifrostOnly ? "Entrar com Bifrost" : "Sign in with OIDC"));
           setSamlConfigured(data.samlConfigured === true);
           setSamlLoginLabel(data.samlLoginLabel || "Sign in with SAML SSO");
           setAccessControlEnabled(!!data.accessControlEnabled);
@@ -70,6 +89,8 @@ export default function LoginPage() {
         }
       } catch {
         clearTimeout(timeoutId);
+        const code = new URLSearchParams(window.location.search).get("error");
+        if (code) setError(LOGIN_ERRORS[code] || "Não foi possível entrar. Tente de novo.");
         setHasPassword(true);
       }
     }
@@ -205,19 +226,22 @@ export default function LoginPage() {
     window.location.href = "/api/auth/saml/start";
   };
 
-  const oidcAvailable =
-    oidcConfigured && ssoType === "oidc" && ["oidc", "both"].includes(authMode) && !accessControlEnabled;
-  const samlAvailable =
+  const oidcAvailable = bifrostOnly
+    ? oidcConfigured
+    : oidcConfigured && (accessControlEnabled || bifrostLogin || (ssoType === "oidc" && ["oidc", "both"].includes(authMode)));
+  const samlAvailable = !bifrostOnly &&
     samlConfigured && ssoType === "saml" && ["oidc", "both"].includes(authMode) && !accessControlEnabled;
   const ssoAvailable = oidcAvailable || samlAvailable;
-  const passwordAvailable = authMode !== "oidc" || !(oidcConfigured || samlConfigured) || accessControlEnabled;
-  const showEmailField = accessControlEnabled;
-  const sharedStillAllowed = accessControlEnabled && !envPasswordBlocked;
-  const passkeyLoginAvailable = accessControlEnabled && supportsPasskeys();
+  const passwordAvailable = bifrostOnly
+    ? false
+    : authMode !== "oidc" || !(oidcConfigured || samlConfigured) || accessControlEnabled;
+  const showEmailField = !bifrostOnly && accessControlEnabled;
+  const sharedStillAllowed = !bifrostOnly && accessControlEnabled && !envPasswordBlocked;
+  const passkeyLoginAvailable = !bifrostOnly && accessControlEnabled && supportsPasskeys();
 
   if (hasPassword === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bg p-4">
+      <div className="login-page min-h-dvh flex items-center justify-center bg-bg p-4">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           <p className="text-text-muted mt-4">Loading...</p>
@@ -227,20 +251,25 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bg p-4 relative overflow-hidden">
+    <main className="login-page min-h-dvh flex items-center justify-center bg-bg p-4 relative">
       <div className="landing-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-md">
-        <div className="text-center mb-8">
+      <div className="login-panel relative z-10 w-full max-w-md">
+        <div className="login-heading text-center mb-8">
           <div className="mb-3 flex justify-center">
             <BrandLogo height={48} priority className="max-w-[220px]" imgClassName="max-w-full" />
           </div>
-          <p className="text-text-muted">
-            {showEmailField
+          <h1 className="hidden text-xl font-semibold text-text-main">
+            {mustChange ? "Set a new password" : mfa ? "Two-factor authentication" : bifrostOnly ? "Acesse sua conta" : "Sign in"}
+          </h1>
+          {!mustChange && !mfa && <p className="text-text-muted">
+            {bifrostOnly
+              ? "Entre com a sua conta da Frani ou crie uma conta nova."
+              : showEmailField
               ? "Sign in with your email and password or a passkey"
               : authMode === "oidc" && oidcConfigured
                 ? "Sign in with your OIDC provider to access the dashboard"
                 : "Enter your password to access the dashboard"}
-          </p>
+          </p>}
         </div>
 
         <Card>
@@ -250,8 +279,10 @@ export default function LoginPage() {
                 Set a new password before accessing the dashboard remotely.
               </p>
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium">New password</label>
+                <label htmlFor="new-password" className="text-sm font-medium">New password</label>
                 <Input
+                  id="new-password"
+                  autoComplete="new-password"
                   type="password"
                   placeholder="Enter new password"
                   value={newPassword}
@@ -320,8 +351,9 @@ export default function LoginPage() {
               <form onSubmit={handleLogin} className="flex flex-col gap-4">
                 {showEmailField && (
                   <div className="flex flex-col gap-2">
-                    <label className="text-sm font-medium">Email</label>
+                    <label htmlFor="login-email" className="text-sm font-medium">Email</label>
                     <Input
+                      id="login-email"
                       type="email"
                       placeholder="user@example.com"
                       value={email}
@@ -333,8 +365,9 @@ export default function LoginPage() {
                 )}
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium">Password</label>
+                  <label htmlFor="login-password" className="text-sm font-medium">Password</label>
                   <Input
+                    id="login-password"
                     type="password"
                     placeholder="Enter password"
                     value={password}
@@ -406,6 +439,6 @@ export default function LoginPage() {
         </Card>
         <LanguageSwitcher className="mt-4 flex justify-center" />
       </div>
-    </div>
+    </main>
   );
 }

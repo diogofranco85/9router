@@ -132,6 +132,8 @@ exports.Prisma.ProviderConnectionScalarFieldEnum = {
   email: 'email',
   priority: 'priority',
   isActive: 'isActive',
+  tenantId: 'tenantId',
+  userId: 'userId',
   data: 'data',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -141,6 +143,8 @@ exports.Prisma.ProviderNodeScalarFieldEnum = {
   id: 'id',
   type: 'type',
   name: 'name',
+  tenantId: 'tenantId',
+  userId: 'userId',
   data: 'data',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -150,6 +154,8 @@ exports.Prisma.ProxyPoolScalarFieldEnum = {
   id: 'id',
   isActive: 'isActive',
   testStatus: 'testStatus',
+  tenantId: 'tenantId',
+  userId: 'userId',
   data: 'data',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -166,6 +172,9 @@ exports.Prisma.UserScalarFieldEnum = {
   permChat: 'permChat',
   permApi: 'permApi',
   projectId: 'projectId',
+  tenantId: 'tenantId',
+  tenantSlug: 'tenantSlug',
+  bifrostUserId: 'bifrostUserId',
   limitType: 'limitType',
   limitValue: 'limitValue',
   limitReset: 'limitReset',
@@ -220,6 +229,8 @@ exports.Prisma.ComboScalarFieldEnum = {
   id: 'id',
   name: 'name',
   kind: 'kind',
+  tenantId: 'tenantId',
+  userId: 'userId',
   models: 'models',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

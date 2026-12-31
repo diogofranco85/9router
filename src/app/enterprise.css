@@ -1,0 +1,215 @@
+/* Keep dialogs portaled to body in the same palette as their page. */
+html[data-layout="enterprise"] body:has(.dashboard-sidebar, .login-page, .account-page) {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-bg: #f4f6fa;
+  --color-sidebar: #f3f4f6;
+  --color-bg-alt: #edf1f6;
+  --color-surface: #fff;
+  --color-surface-2: #182e510d;
+  --color-surface-3: #182e511a;
+  --color-border: #d7dee8;
+  --color-border-subtle: #e5eaf1;
+  --color-text-main: #152238;
+  --color-text: var(--color-text-main);
+  --color-text-muted: #52617a;
+  --color-text-subtle: #627089;
+  --color-brand-50: #faf5ff;
+  --color-brand-100: #f3e8ff;
+  --color-brand-200: #e9d5ff;
+  --color-brand-300: #d8b4fe;
+  --color-brand-400: #c084fc;
+  --color-brand-500: #a855f7;
+  --color-brand-600: #9333ea;
+  --color-brand-700: #7e22ce;
+  --color-brand-800: #6b21a8;
+  --color-brand-900: #581c87;
+  --color-primary: var(--color-brand-500);
+  --color-primary-hover: var(--color-brand-400);
+  --primary-ink: var(--color-brand-700);
+  --lg-border: var(--color-border);
+  --lg-border-strong: var(--color-border);
+  --lg-inset-bg: var(--color-bg);
+  --lg-pane-tint: var(--color-surface);
+  --lg-pane-flow-tint: var(--color-bg);
+  --lg-glow: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  --shadow-focus: 0 0 0 3px var(--lg-glow);
+  --radius-brand: 6px;
+  --radius-brand-lg: 10px;
+  --radius-glass: 10px;
+  font-family: var(--font-sans);
+
+  .lg-app-shell {
+    background: var(--color-bg);
+    color: var(--color-text-main);
+  }
+
+  .lg-app-shell::before, .lg-app-shell::after { content: none; }
+  .login-page {
+    background: radial-gradient(ellipse at 50% 0%, var(--lg-glow), transparent 60%), var(--color-bg);
+    .landing-grid { display: none; }
+    .login-panel {
+      max-width: 26rem;
+      padding: clamp(1.25rem, 5vw, 2.25rem);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      box-shadow: 0 12px 40px -16px #18233b33;
+      overflow-wrap: anywhere;
+    }
+    .login-heading { margin-bottom: 1.5rem; }
+    .login-heading img { max-height: 36px; }
+    .login-heading h1 { display: block; margin: 1.5rem 0 .375rem; }
+    .login-heading p { font-size: .875rem; line-height: 1.55; }
+    .login-panel > .lg-surface { padding: 0; border: 0; box-shadow: none; }
+    input, .lg-btn { min-height: 2.75rem; }
+    .lg-btn { height: auto; white-space: normal; padding-block: .625rem; }
+  }
+  .dashboard-sidebar, .lg-app-shell > main { padding: 0; }
+  .account-page {
+    header {
+      background: var(--color-surface);
+      border-color: var(--color-border);
+      padding-inline: max(1rem, (100% - 66rem) / 2);
+      min-height: 4.5rem;
+    }
+    header :is(a, button) { min-height: 44px; border-radius: 6px; }
+    .account-heading { display: flex; margin-bottom: .25rem; }
+    .account-content {
+      max-width: 70rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+      padding: clamp(1rem, 4vw, 2rem);
+    }
+    .account-content > * { grid-column: 1 / -1; min-width: 0; }
+    .account-content h2 { font-size: 1rem; }
+    .account-details .grid > div { background: var(--color-bg); }
+    @media (width >= 64rem) {
+      .account-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .account-content > .account-details { grid-column: auto; }
+    }
+    @media (width < 40rem) {
+      .account-content > .lg-surface { padding: 1rem; }
+      header :is(a, button) { padding-inline: .5rem; }
+    }
+  }
+  .dashboard-sidebar { flex: none; }
+
+  .lg-mobile-sidebar {
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--color-sidebar);
+    transition: transform 180ms ease-out;
+  }
+
+  .dashboard-nav {
+    width: min(15.75rem, 86vw);
+    height: 100%;
+    background: var(--color-sidebar);
+    color: var(--color-text-main);
+    border-right: 1px solid var(--color-border);
+    backdrop-filter: none;
+    --color-text-muted: #475569;
+
+    .dashboard-lights { display: none; }
+    .dashboard-brand {
+      min-height: 4.5rem;
+      justify-content: center;
+      padding-inline: 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .dashboard-brand a { justify-content: space-between; }
+    .dashboard-brand img { max-height: 30px; width: auto; }
+    nav { padding: 1rem .75rem; }
+    nav > div > p {
+      margin: .5rem 0;
+      padding-inline: .75rem;
+      font-size: .6875rem;
+      letter-spacing: .1em;
+      color: var(--color-text-subtle);
+    }
+    nav :is(a, button) {
+      min-height: 2.25rem;
+      border-radius: 6px;
+      transition: background-color 120ms, color 120ms;
+    }
+    nav .text-primary {
+      color: var(--primary-ink);
+      background: var(--color-brand-100);
+      box-shadow: inset 3px 0 var(--color-primary);
+    }
+    nav :focus-visible { outline: 2px solid var(--primary-ink); }
+  }
+
+  .lg-app-shell > main > header {
+    min-height: 4.5rem;
+    padding-inline: clamp(1rem, 2vw, 2rem);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    h1 { font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.4; }
+    p { font-size: .8125rem; }
+    .lg-inset { border-radius: 7px; }
+    button:hover { background-color: var(--color-surface-2); }
+  }
+
+  .dashboard-content { padding: clamp(1rem, 2vw, 2rem); }
+  .dashboard-content > div { max-width: 90rem; }
+  .dashboard-content :is(table, code) { font-variant-numeric: tabular-nums; }
+  .dashboard-content thead { background-color: var(--color-bg); }
+  .dashboard-content tbody tr:hover { background-color: var(--color-surface-2); }
+
+  :is(.lg-glass, .lg-glass-clear, .lg-glass-strong, .lg-surface, .lg-menu) {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    backdrop-filter: none;
+    box-shadow: 0 1px 2px #0f234009;
+  }
+  .login-panel, .lg-surface, .account-details .grid > div { border-radius: 4px; }
+  .lg-menu, .lg-glass-strong { box-shadow: 0 8px 24px #07173024; }
+  .lg-interactive:hover { border-color: var(--color-primary); }
+  .lg-btn, .lg-inset:not(.rounded-full) { border-radius: 6px; }
+  main .text-primary, .lg-menu .text-primary { color: var(--primary-ink); }
+  :is(input, select, textarea).lg-inset { background-color: var(--color-surface); border-radius: 6px; }
+  :is(input, select, textarea).lg-inset:focus {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-focus);
+  }
+  ::selection { background-color: var(--lg-glow); }
+
+  @media (pointer: coarse) {
+    .dashboard-nav nav :is(a, button), header .lg-inset:has(button) { min-height: 44px; }
+  }
+  @media (width < 64rem) {
+    .lg-app-shell > main > header { min-height: 3.75rem; gap: .5rem; }
+  }
+  @media (width < 48rem) {
+    .dashboard-content { padding: .875rem; }
+    .dashboard-content .lg-surface.p-6 { padding: 1rem; }
+  }
+  @media (prefers-contrast: more) {
+    --lg-border: currentColor;
+    :is(.lg-glass, .lg-glass-clear, .lg-glass-strong, .lg-surface, .lg-menu) { border-color: currentColor; }
+  }
+}
+
+html.dark[data-layout="enterprise"] body:has(.dashboard-sidebar, .login-page, .account-page) {
+  --color-sidebar: #142238;
+  .dashboard-nav {
+    --color-text-muted: #bbc9dc;
+    --color-text-main: #fff;
+    --color-surface-2: #ffffff10;
+    border-right: 0;
+    .dashboard-brand { border-color: #ffffff1f; }
+    nav .text-primary { color: white; background: #392958; }
+  }
+  --color-bg: #0e1624;
+  --color-bg-alt: #111d30;
+  --color-surface: #192538;
+  --color-surface-2: #c7dfff12;
+  --color-surface-3: #c7dfff20;
+  --color-border: #35455c;
+  --color-border-subtle: #2c3b51;
+  --color-text-main: #edf3fc;
+  --color-text-muted: #b1c0d5;
+  --color-text-subtle: #99abc3;
+  --primary-ink: var(--color-brand-300);
+}

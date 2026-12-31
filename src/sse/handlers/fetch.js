@@ -23,6 +23,11 @@ import { assertPublicUrlResolved } from "@/shared/utils/ssrfGuard.js";
  * @param {Request} request
  */
 export async function handleFetch(request) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => handleFetchScoped(request));
+}
+
+async function handleFetchScoped(request) {
   let body;
   try {
     body = await request.json();

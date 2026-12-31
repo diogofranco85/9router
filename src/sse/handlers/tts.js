@@ -20,6 +20,11 @@ const CREDENTIALED_PROVIDERS = new Set(
 );
 
 export async function handleTts(request) {
+  const { withRequestWorkspace } = await import("@/lib/auth/workspaceTenant.js");
+  return withRequestWorkspace(request, () => handleTtsScoped(request));
+}
+
+async function handleTtsScoped(request) {
   let body;
   try {
     body = await request.json();
