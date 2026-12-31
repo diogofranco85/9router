@@ -306,7 +306,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/diogofranco/Documents/projetos/9router/src/lib/db/generated/mongodb",
+      "value": "/home/antoniofranco/Documentos/9router/src/lib/db/generated/mongodb",
       "fromEnvVar": null
     },
     "config": {
@@ -315,17 +315,16 @@ const config = {
     "binaryTargets": [
       {
         "fromEnvVar": null,
-        "value": "darwin-arm64",
+        "value": "debian-openssl-3.0.x",
         "native": true
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/diogofranco/Documents/projetos/9router/prisma/mongodb/schema.prisma",
+    "sourceFilePath": "/home/antoniofranco/Documentos/9router/prisma/mongodb/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null,
-    "schemaEnvPath": "../../../../../.env"
+    "rootEnvPath": null
   },
   "relativePath": "../../../../../prisma/mongodb",
   "clientVersion": "6.19.3",
@@ -383,8 +382,8 @@ exports.PrismaClient = PrismaClient
 Object.assign(exports, Prisma)
 
 // file annotations for bundling tools to include these files
-path.join(__dirname, "libquery_engine-darwin-arm64.dylib.node");
-path.join(process.cwd(), "src/lib/db/generated/mongodb/libquery_engine-darwin-arm64.dylib.node")
+path.join(__dirname, "libquery_engine-debian-openssl-3.0.x.so.node");
+path.join(process.cwd(), "src/lib/db/generated/mongodb/libquery_engine-debian-openssl-3.0.x.so.node")
 // file annotations for bundling tools to include these files
 path.join(__dirname, "schema.prisma");
 path.join(process.cwd(), "src/lib/db/generated/mongodb/schema.prisma")

@@ -1,8 +1,10 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSettings, validateApiKey, getUserById } from "@/lib/localDb";
 import { getConsistentMachineId } from "@/shared/utils/machineId";
 import { getDashboardAuthSession, verifyDashboardAuthToken } from "@/lib/auth/dashboardSession";
 import { permissionsFromUser, fullPermissions } from "@/lib/auth/accessControl";
+import { hasTrustedPeerHeaders } from "@/lib/auth/trustedPeer";
 
 const CLI_TOKEN_HEADER = "x-9r-cli-token";
 const CLI_TOKEN_SALT = "9r-cli-auth";
@@ -13,10 +15,12 @@ async function getCliToken() {
   return cachedCliToken;
 }
 
-async function hasValidCliToken(request) {
+export async function hasValidCliToken(request) {
   const token = request.headers.get(CLI_TOKEN_HEADER);
   if (!token) return false;
-  return token === await getCliToken();
+  const provided = Buffer.from(token);
+  const expected = Buffer.from(await getCliToken());
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
 }
 
 const PUBLIC_API_PATHS = [
@@ -47,9 +51,19 @@ const ALWAYS_PROTECTED = [
   "/api/oauth/minimax-code-global/lease",
 ];
 
+// Desktop imports follow the dashboard login setting but always require a local peer.
+const LOCAL_AUTO_IMPORT_PATHS = new Set([
+  "/api/oauth/commandcode/auto-import",
+  "/api/oauth/xiaomi-mimo/auto-import",
+]);
+
+// Routes that spawn child processes or read host secrets — restrict to localhost.
 const LOCAL_ONLY_PATHS = [
   "/api/cli-tools/cowork-settings",
   "/api/cli-tools/antigravity-mitm",
+  "/api/cli-tools/antigravity-desktop-settings",
+  "/api/cli-tools/deepseek-harness-settings",
+  "/api/cli-tools/managed/",
   "/api/mcp/",
   "/api/tunnel/tailscale-install",
   "/api/tunnel/tailscale-enable",
@@ -64,6 +78,7 @@ const LOCAL_ONLY_PATHS = [
   "/api/oauth/minimax-code-global/lease",
   "/api/auth/reset-password",
   "/api/headroom/start",
+  "/api/headroom/restart",
   "/api/headroom/stop",
   "/api/headroom/proxy",
 ];
@@ -104,13 +119,10 @@ function isLoopbackPeer(request) {
 }
 
 export function isLocalRequest(request) {
+  // Stamped by custom-server.js when forwarding headers exist: request came through
+  // a reverse proxy, so the loopback socket is the proxy hop, not the end-user.
   if (request.headers.get("x-9r-via-proxy")) return false;
-  const realIp = request.headers.get("x-9r-real-ip");
-  if (realIp) {
-    if (!isLoopbackHostname(realIp)) return false;
-  } else if (!isLoopbackHostname(request.headers.get("host"))) {
-    return false;
-  }
+  if (!isLoopbackPeer(request)) return false;
   const origin = request.headers.get("origin");
   if (origin) {
     try {
@@ -118,6 +130,18 @@ export function isLocalRequest(request) {
     } catch { return false; }
   }
   return true;
+}
+
+export function isLocalDashboardRequest(request) {
+  if (!isLocalRequest(request)) return false;
+  const host = request.headers.get("host");
+  if (!isLoopbackHostname(host)) return false;
+  const origin = request.headers.get("origin");
+  if (!origin) return request.method === "GET";
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return false;
+  const url = new URL(origin);
+  return ["http:", "https:"].includes(url.protocol) && url.host === host.toLowerCase();
 }
 
 function isPublicLlmApi(pathname) {
@@ -146,7 +170,7 @@ async function canAccessPublicLlmApi(request) {
   return await hasValidApiKey(request);
 }
 
-async function canAccessLocalOnlyRoute(request) {
+export async function canAccessLocalOnlyRoute(request) {
   if (await hasValidCliToken(request)) return true;
   if (isLocalRequest(request) && await isAuthenticated(request)) return true;
   return false;
@@ -178,8 +202,8 @@ async function resolveSession(request) {
   };
 }
 
-async function hasValidToken(request) {
-  const token = request.cookies.get("auth_token")?.value;
+export async function hasValidDashboardToken(request) {
+  const token = request.cookies?.get("auth_token")?.value;
   return await verifyDashboardAuthToken(token);
 }
 
@@ -192,10 +216,43 @@ async function loadSettings() {
 }
 
 async function isAuthenticated(request) {
-  if (await hasValidToken(request)) return true;
+  if (await hasValidDashboardToken(request)) return true;
   const settings = await loadSettings();
   if (settings && settings.requireLogin === false) return true;
   return false;
+}
+
+export async function requireDashboardApiAccess(request, headers) {
+  if (await hasValidCliToken(request) || await isAuthenticated(request)) return null;
+  return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers });
+}
+
+export function isHeadroomInstallLog(request) {
+  const url = request.nextUrl ?? new URL(request.url);
+  return url.searchParams.get("log") === "1";
+}
+
+export async function requireHeadroomExtrasAccess(request) {
+  const headers = { "Cache-Control": "no-store" };
+  const readOnly = request.method === "GET" || request.method === "HEAD";
+  if (readOnly && !isHeadroomInstallLog(request)) return requireDashboardApiAccess(request, headers);
+
+  const site = request.headers.get("sec-fetch-site");
+  if ((!site || site === "same-origin") && isLocalDashboardRequest(request)) {
+    return requireDashboardApiAccess(request, headers);
+  }
+  if (!site && !request.headers.get("origin") && isLocalRequest(request) && await hasValidCliToken(request)) return null;
+  return NextResponse.json({ error: "Manage Headroom packages on the 9Router host." }, { status: 403, headers });
+}
+
+export async function requireLocalAutoImport(request) {
+  if (!request || !isLocalRequest(request)) {
+    return NextResponse.json(
+      { found: false, error: "Auto-import is only available on the machine running 9Router." },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  return requireDashboardApiAccess(request, { "Cache-Control": "no-store" });
 }
 
 function isPublicApi(pathname) {
@@ -312,6 +369,15 @@ export const __test__ = {
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
 
+  if (pathname === "/api/headroom/extras") {
+    return (await requireHeadroomExtrasAccess(request)) ?? NextResponse.next();
+  }
+
+  if (LOCAL_AUTO_IMPORT_PATHS.has(pathname)) {
+    return (await requireLocalAutoImport(request)) ?? NextResponse.next();
+  }
+
+  // Local-only gate for spawn-capable / host-secret routes.
   if (LOCAL_ONLY_PATHS.some((p) => pathname.startsWith(p))) {
     if (!(await canAccessLocalOnlyRoute(request))) {
       return NextResponse.json({ error: "Local only: CLI token required" }, { status: 403 });
@@ -319,7 +385,7 @@ export async function proxy(request) {
   }
 
   if (ALWAYS_PROTECTED.some((p) => pathname.startsWith(p))) {
-    if (await hasValidCliToken(request) || await hasValidToken(request))
+    if (await hasValidCliToken(request) || await hasValidDashboardToken(request))
       return NextResponse.next();
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

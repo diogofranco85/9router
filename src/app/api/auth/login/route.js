@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { getSettings, countUsers, getUserByEmail, verifyUserPassword } from "@/lib/localDb";
 import { cookies } from "next/headers";
-import { setDashboardAuthCookie } from "@/lib/auth/dashboardSession";
+import { checkDashboardPassword, setDashboardAuthCookie } from "@/lib/auth/dashboardSession";
+import { PasswordChangedError } from "@/lib/db/repos/settingsRepo.js";
 import { createMfaChallengeToken } from "@/lib/auth/mfa.js";
 import { isOidcConfigured } from "@/lib/auth/oidc";
 import { isSamlConfigured } from "@/lib/auth/saml.js";
 import { checkLock, recordFail, recordSuccess, getClientIp } from "@/lib/auth/loginLimiter";
 import { isLocalRequest } from "@/dashboardGuard";
 import { permissionsFromUser, fullPermissions } from "@/lib/auth/accessControl";
-import bcrypt from "bcryptjs";
 
 const RESET_HINT = "Forgot password? Reset to default via 9Router CLI → Settings → Reset Password to Default.";
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
@@ -20,9 +20,9 @@ function isTunnelRequest(request, settings) {
   return (tunnelHost && host === tunnelHost) || (tailscaleHost && host === tailscaleHost);
 }
 
-async function issueSession(request, claims) {
+async function issueSession(request, claims, expectedHash) {
   const cookieStore = await cookies();
-  await setDashboardAuthCookie(cookieStore, request, claims);
+  await setDashboardAuthCookie(cookieStore, request, claims, expectedHash);
 }
 
 export async function POST(request) {
@@ -126,11 +126,6 @@ export async function POST(request) {
       );
     }
 
-    if (accessControlEnabled && !email) {
-      // Access control on but no email — only allow shared password if not blocked
-      // (already checked above)
-    }
-
     if (
       settings.authMode === "oidc" &&
       (settings.ssoType === "saml" ? isSamlConfigured(settings) : isOidcConfigured(settings)) &&
@@ -140,27 +135,35 @@ export async function POST(request) {
     }
 
     const storedHash = settings.password;
-    let isValid = false;
-    if (storedHash) {
-      isValid = await bcrypt.compare(password, storedHash);
-    } else {
-      const initialPassword = process.env.INITIAL_PASSWORD || "123456";
-      isValid = password === initialPassword;
-    }
+    const { isValid, isDefault } = await checkDashboardPassword(password, storedHash);
 
     if (isValid) {
       recordSuccess(ip);
+
+      // Default password still in use on a remote client → force a password
+      // change before the dashboard is exposed remotely (keeps local UX intact).
+      const mustChangePassword = isDefault && !isLocalRequest(request);
+
+      if (mustChangePassword) {
+        // Do NOT issue a session token: a fresh install's default password is
+        // public knowledge ("123456"), so handing out a valid JWT would let any
+        // remote attacker authenticate and (e.g.) PATCH /api/settings to disable
+        // authentication entirely (CVE-2026-56679 class). Require the password
+        // to be changed first.
+        return NextResponse.json(
+          { success: false, error: "Default password must be changed before remote access. Change it from the local machine (or set INITIAL_PASSWORD).", mustChangePassword },
+          { status: 403, headers: NO_STORE_HEADERS }
+        );
+      }
+
       await issueSession(request, {
         isLegacyAdmin: true,
         permissions: fullPermissions(),
-      });
-
-      const mustChangePassword =
-        !storedHash && !process.env.INITIAL_PASSWORD && !isLocalRequest(request);
+      }, storedHash ?? null);
 
       return NextResponse.json({
         success: true,
-        mustChangePassword,
+        mustChangePassword: false,
         isLegacyAdmin: true,
         permissions: fullPermissions(),
       }, { headers: NO_STORE_HEADERS });
@@ -179,6 +182,9 @@ export async function POST(request) {
       { status: 401 }
     );
   } catch (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error instanceof PasswordChangedError) {
+      return NextResponse.json({ error: error.message }, { status: 409, headers: NO_STORE_HEADERS });
+    }
+    return NextResponse.json({ error: "Unable to sign in" }, { status: 500, headers: NO_STORE_HEADERS });
   }
 }

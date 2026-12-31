@@ -95,7 +95,7 @@ export {
 // Usage
 export {
   statsEmitter, trackPendingRequest, getActiveProviders, getActiveRequests,
-  saveRequestUsage, getUsageHistory, getUsageStats, getChartData,
+  saveRequestUsage, getUsageHistory, getUsageStats, getKeyUsage, getChartData,
   appendRequestLog, getRecentLogs,
 } from "./repos/usageRepo.js";
 
@@ -223,6 +223,7 @@ export async function exportDb() {
       permDashboard: r.permDashboard !== false,
       permChat: r.permChat !== false,
       permApi: r.permApi !== false,
+      projectId: r.projectId || null,
       createdAt: toIso(r.createdAt),
       updatedAt: toIso(r.updatedAt),
     })),
@@ -263,6 +264,11 @@ export async function importDb(payload) {
     throw new Error("Invalid database payload");
   }
   const prisma = await getPrisma();
+  const { exportSettings, retainLegacyOidcIssuer, rotateRestoredPasswordSessions, withoutPasswordInputs } = await import("./repos/settingsRepo.js");
+  const previousSettings = await exportSettings();
+  const restoredSettings = payload.settings ? withoutPasswordInputs(payload.settings) : {};
+  await rotateRestoredPasswordSessions(previousSettings, restoredSettings);
+  await retainLegacyOidcIssuer(restoredSettings.oidcIssuerUrl);
 
   await prisma.$transaction(async (tx) => {
     await tx.settings.deleteMany();
@@ -274,12 +280,12 @@ export async function importDb(payload) {
     await tx.combo.deleteMany();
     await tx.chatSession.deleteMany();
     await tx.kv.deleteMany({
-      where: { scope: { in: ["modelAliases", "customModels", "mitmAlias", "pricing"] } },
+      where: { scope: { in: ["modelAliases", "customModels", "mitmAlias", "pricing", "providerModels"] } },
     });
 
     if (payload.settings) {
       await tx.settings.create({
-        data: { id: 1, data: payload.settings },
+        data: { id: 1, data: restoredSettings },
       });
     } else {
       await tx.settings.create({ data: { id: 1, data: {} } });
@@ -319,6 +325,7 @@ export async function importDb(payload) {
           permDashboard: u.permDashboard !== false,
           permChat: u.permChat !== false,
           permApi: u.permApi !== false,
+          projectId: u.projectId || null,
           createdAt: toDate(u.createdAt || new Date().toISOString()),
           updatedAt: toDate(u.updatedAt || new Date().toISOString()),
         },
@@ -370,4 +377,6 @@ export async function importDb(payload) {
 
 export async function initDb() {
   await getPrisma();
+  const { preserveLegacyOidcIssuer } = await import("./repos/settingsRepo.js");
+  await preserveLegacyOidcIssuer();
 }

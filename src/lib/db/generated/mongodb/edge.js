@@ -305,7 +305,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/diogofranco/Documents/projetos/9router/src/lib/db/generated/mongodb",
+      "value": "/home/antoniofranco/Documentos/9router/src/lib/db/generated/mongodb",
       "fromEnvVar": null
     },
     "config": {
@@ -314,17 +314,16 @@ const config = {
     "binaryTargets": [
       {
         "fromEnvVar": null,
-        "value": "darwin-arm64",
+        "value": "debian-openssl-3.0.x",
         "native": true
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/diogofranco/Documents/projetos/9router/prisma/mongodb/schema.prisma",
+    "sourceFilePath": "/home/antoniofranco/Documentos/9router/prisma/mongodb/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null,
-    "schemaEnvPath": "../../../../../.env"
+    "rootEnvPath": null
   },
   "relativePath": "../../../../../prisma/mongodb",
   "clientVersion": "6.19.3",
