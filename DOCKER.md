@@ -19,6 +19,8 @@ docker run -d \
 
 App listens on port `20128`. Open: http://localhost:20128
 
+The container runs as the non-root `node` user (`uid 1000`). The bind-mounted data directory must be writable by uid `1000`.
+
 ## Manage container
 
 ```bash

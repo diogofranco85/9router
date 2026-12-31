@@ -11,6 +11,7 @@
 
 ## Fixes
 - **Security**: bump `body-parser`, `deepmerge-ts`, `dompurify`, `effect`, `es-toolkit`, `follow-redirects`, `http-proxy-middleware`, `node-forge`, `proxy-addr`, `source-map-js`, `ws`, `js-yaml` and `brace-expansion` to versions that clear the HIGH/CRITICAL Trivy findings.
+- **Security**: the runtime image now starts as the non-root `node` user, clearing Trivy DS-0002.
 - **Security**: general improvements across the dashboard and gateway. (thanks AiChatBot and @AhooraZen)
 - **OIDC** lets you test a connection without saving changes.
 - **Headroom** shows proxy status and configuration errors in Token Saver. Manage optional packages and view installation logs on the 9Router host.
