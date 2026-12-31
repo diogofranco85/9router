@@ -106,3 +106,4 @@ start-dev-silent.cjs
 debug.log
 .kilo
 .scratch/
+.npmrc
