@@ -48,7 +48,6 @@ RUN --mount=type=cache,target=/root/.npm \
       printf "%s\n" \
         "@frani-ai:registry=https://npm.pkg.github.com" \
         "//npm.pkg.github.com/:_authToken=${token}" \
-        "//npm.pkg.github.com/:always-auth=true" \
         > .npmrc; \
       npm install; \
       rm -f .npmrc \
