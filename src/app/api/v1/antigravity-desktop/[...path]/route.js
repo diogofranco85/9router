@@ -37,7 +37,10 @@ async function routerHeaders(config) {
   if (!config.keyId) return (await getSettings()).requireApiKey ? null : headers;
   const key = await getApiKeyById(config.keyId);
   if (!key?.isActive || isKeyExpired(key)) return null;
-  headers.set("authorization", `Bearer ${key.key}`);
+  const { revealApiKeyById } = await import("@/lib/localDb");
+  const plain = await revealApiKeyById(key.id);
+  if (!plain) return null;
+  headers.set("authorization", `Bearer ${plain}`);
   return headers;
 }
 

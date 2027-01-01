@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Card, Button, Toggle, Input } from "@/shared/components";
-import { ConfirmModal } from "@/shared/components/Modal";
 import LanguageSwitcher from "@/shared/components/LanguageSwitcher";
 import { useTheme } from "@/shared/hooks/useTheme";
 import { cn } from "@/shared/utils/cn";
@@ -17,9 +16,8 @@ export default function ProfilePage() {
     setLocale(getPreferredLocale());
   }, []);
   const [langOpen, setLangOpen] = useState(false);
-  const [shutdownOpen, setShutdownOpen] = useState(false);
-  const [isShuttingDown, setIsShuttingDown] = useState(false);
   const [settings, setSettings] = useState({ fallbackStrategy: "fill-first" });
+  const [workspaceAppearanceStatus, setWorkspaceAppearanceStatus] = useState({ type: "", message: "" });
   const [loading, setLoading] = useState(true);
   const [passwords, setPasswords] = useState({ current: "", new: "", confirm: "" });
   const [passStatus, setPassStatus] = useState({ type: "", message: "" });
@@ -110,6 +108,23 @@ export default function ProfilePage() {
         setLoading(false);
       });
   }, []);
+
+  const updateWorkspaceAppearance = async (updates) => {
+    setWorkspaceAppearanceStatus({ type: "", message: "" });
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to update workspace appearance");
+      setSettings((prev) => ({ ...prev, ...data }));
+      setWorkspaceAppearanceStatus({ type: "success", message: "Tema padrão do workspace atualizado" });
+    } catch (err) {
+      setWorkspaceAppearanceStatus({ type: "error", message: err.message || "Não foi possível salvar o tema do workspace" });
+    }
+  };
 
   const updateOutboundProxy = async (e) => {
     e.preventDefault();
@@ -611,17 +626,6 @@ export default function ProfilePage() {
 
   const observabilityEnabled = settings.enableObservability === true;
 
-  const handleShutdown = async () => {
-    setIsShuttingDown(true);
-    try {
-      await fetch("/api/version/shutdown", { method: "POST" });
-    } catch (e) {
-      // Expected to fail as server shuts down; ignore error
-    }
-    setIsShuttingDown(false);
-    setShutdownOpen(false);
-  };
-
   const handleLogout = async () => {
     try {
       const { logoutAndRedirect } = await import("@/shared/utils/logoutClient");
@@ -661,7 +665,7 @@ export default function ProfilePage() {
                   className={cn(
                     "flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-medium transition-all flex-1 sm:flex-initial",
                     theme === option
-                      ? "bg-[#e56a4a] text-white shadow-sm"
+                      ? "bg-primary text-[#080b04] shadow-sm"
                       : "text-text-muted hover:text-text-main"
                   )}
                 >
@@ -672,6 +676,68 @@ export default function ProfilePage() {
                 </button>
               ))}
             </div>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex flex-col gap-4">
+            <div>
+              <h2 className="text-lg font-semibold">Tema padrão do workspace</h2>
+              <p className="text-sm text-text-muted">Os usuários do workspace usam esta aparência e não podem alterá-la.</p>
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Tema</p>
+              <div className="inline-flex p-1 rounded-full lg-inset w-full sm:w-auto">
+                {["light", "dark", "system"].map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={(settings.workspaceTheme || "system") === option}
+                    onClick={() => updateWorkspaceAppearance({ workspaceTheme: option })}
+                    className={cn(
+                      "flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-medium transition-all flex-1 sm:flex-initial",
+                      (settings.workspaceTheme || "system") === option
+                        ? "bg-primary text-[#080b04] shadow-sm"
+                        : "text-text-muted hover:text-text-main"
+                    )}
+                  >
+                    <span className="material-symbols-outlined text-[18px]">
+                      {option === "light" ? "light_mode" : option === "dark" ? "dark_mode" : "contrast"}
+                    </span>
+                    <span className="capitalize text-xs sm:text-sm">{option}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Layout</p>
+              <div className="inline-flex p-1 rounded-full lg-inset w-full sm:w-auto">
+                {[
+                  ["enterprise", "Enterprise"],
+                  ["glass", "Liquid Glass"],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={(settings.workspaceLayout || "enterprise") === id}
+                    onClick={() => updateWorkspaceAppearance({ workspaceLayout: id })}
+                    className={cn(
+                      "flex items-center justify-center px-3 py-1.5 rounded-full font-medium transition-all flex-1 sm:flex-initial text-xs sm:text-sm",
+                      (settings.workspaceLayout || "enterprise") === id
+                        ? "bg-primary text-[#080b04] shadow-sm"
+                        : "text-text-muted hover:text-text-main"
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {workspaceAppearanceStatus.message && (
+              <p className={`text-sm ${workspaceAppearanceStatus.type === "error" ? "text-red-500" : "text-green-600"}`}>
+                {workspaceAppearanceStatus.message}
+              </p>
+            )}
           </div>
         </Card>
 
@@ -816,7 +882,7 @@ export default function ProfilePage() {
                     className={cn(
                       "flex-1 py-1.5 px-3 rounded-full font-medium text-xs sm:text-sm transition-all text-center",
                       ssoTypeTab === "saml"
-                        ? "bg-[#e56a4a] text-white shadow-sm"
+                        ? "bg-primary text-[#080b04] shadow-sm"
                         : "text-text-muted hover:text-text-main"
                     )}
                   >
@@ -829,7 +895,7 @@ export default function ProfilePage() {
                     className={cn(
                       "flex-1 py-1.5 px-3 rounded-full font-medium text-xs sm:text-sm transition-all text-center",
                       ssoTypeTab === "oidc"
-                        ? "bg-[#e56a4a] text-white shadow-sm"
+                        ? "bg-primary text-[#080b04] shadow-sm"
                         : "text-text-muted hover:text-text-main"
                     )}
                   >
@@ -1463,15 +1529,6 @@ export default function ProfilePage() {
           <Button
             variant="outline"
             fullWidth
-            icon="power_settings_new"
-            onClick={() => setShutdownOpen(true)}
-            className="text-red-500 border-red-200 hover:bg-red-50 hover:border-red-300"
-          >
-            Shutdown
-          </Button>
-          <Button
-            variant="outline"
-            fullWidth
             icon="logout"
             onClick={handleLogout}
           >
@@ -1493,17 +1550,6 @@ export default function ProfilePage() {
           setLangOpen(false);
           setLocale(next);
         }}
-      />
-      <ConfirmModal
-        isOpen={shutdownOpen}
-        onClose={() => setShutdownOpen(false)}
-        onConfirm={handleShutdown}
-        title="Close Proxy"
-        message="Are you sure you want to close the proxy server?"
-        confirmText="Close"
-        cancelText="Cancel"
-        variant="danger"
-        loading={isShuttingDown}
       />
     </div>
   );

@@ -9,6 +9,7 @@ import {
   getOidcRuntimeConfig,
   getPublicOrigin,
   isBifrostIssuer,
+  pickOidcAvatarUrl,
   pickOidcDisplayName,
   pickOidcEmail,
   revokeOidcToken,
@@ -120,6 +121,7 @@ export async function GET(request) {
 
     const email = pickOidcEmail(profile);
     const name = pickOidcDisplayName(profile);
+    const avatarUrl = pickOidcAvatarUrl(profile);
     const settings = await getSettings();
 
     clearOidcCookies(cookieStore);
@@ -159,6 +161,7 @@ export async function GET(request) {
         oidcSub: profile.sub || null,
         oidcEmail: email || localUser.user.email,
         oidcName: name || localUser.user.name,
+        oidcAvatar: avatarUrl,
         oidcTenantId: localUser.user.tenantId || localUser.tenant?.tenantId || null,
         oidcTenantSlug: localUser.user.tenantSlug || localUser.tenant?.tenantSlug || null,
       });
@@ -188,6 +191,7 @@ export async function GET(request) {
         oidcSub: profile.sub || null,
         oidcEmail: email || user.email,
         oidcName: name || user.name,
+        oidcAvatar: avatarUrl,
       });
     } else {
       await setDashboardAuthCookie(cookieStore, request, {
@@ -196,6 +200,7 @@ export async function GET(request) {
         oidcSub: profile.sub || null,
         oidcEmail: email || null,
         oidcName: name,
+        oidcAvatar: avatarUrl,
         permissions: { dashboard: true, chat: true, api: true },
       });
     }

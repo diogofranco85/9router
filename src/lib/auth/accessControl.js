@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { getDashboardAuthSession } from "@/lib/auth/dashboardSession";
 import { getSettings, getUserById, countUsers, updateUser } from "@/lib/localDb";
 import { generateWorkspaceTenant, isGeneratedWorkspaceTenant } from "@/lib/auth/workspaceTenant";
+import { isBifrostAdminRole } from "@/lib/auth/bifrost";
+import { pickOidcAvatarUrl } from "@/lib/auth/oidcProfile";
 
 export const PERMS = {
   dashboard: "dashboard",
@@ -62,9 +64,11 @@ export async function getAccessSession(request = null) {
       isLegacyAdmin: false,
       userId: user.id,
       email: user.email,
-      name: user.name,
+      name: (payload.oidc && payload.oidcName) || user.name,
+      avatarUrl: pickOidcAvatarUrl({ picture: payload.oidcAvatar }),
       mustChangePassword: user.mustChangePassword === true,
       permissions: permissionsFromUser(user),
+      isAdmin: isBifrostAdminRole(user.bifrostRoles),
       oidc: !!payload.oidc,
       tenantId: user.tenantId || payload.oidcTenantId || null,
       tenantSlug: user.tenantSlug || payload.oidcTenantSlug || null,
@@ -76,9 +80,11 @@ export async function getAccessSession(request = null) {
   return {
     authenticated: true,
     isLegacyAdmin: true,
+    isAdmin: true,
     userId: null,
     email: payload.oidcEmail || payload.samlEmail || null,
     name: payload.oidcName || payload.samlName || null,
+    avatarUrl: pickOidcAvatarUrl({ picture: payload.oidcAvatar }),
     mustChangePassword: false,
     permissions: fullPermissions(),
     oidc: !!payload.oidc,
@@ -96,7 +102,7 @@ export function hasPerm(session, perm) {
 }
 
 export function canManageUsers(session) {
-  return hasPerm(session, PERMS.dashboard);
+  return session?.isLegacyAdmin === true || session?.isAdmin === true;
 }
 
 export async function isEnvPasswordBlocked() {

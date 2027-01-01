@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { Button, Modal } from "@/shared/components";
@@ -26,19 +27,16 @@ function normalizeToArray(parsed) {
 export default function BulkImportCodexModal({ isOpen, onClose, onSuccess }) {
   const [jsonText, setJsonText] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [parseError, setParseError] = useState("");
   const [result, setResult] = useState(null);
 
   const handleClose = () => {
     if (submitting) return;
     setJsonText("");
-    setParseError("");
     setResult(null);
     onClose();
   };
 
   const handleSubmit = async () => {
-    setParseError("");
     setResult(null);
 
     const trimmed = jsonText.trim();
@@ -48,13 +46,13 @@ export default function BulkImportCodexModal({ isOpen, onClose, onSuccess }) {
     try {
       parsed = JSON.parse(trimmed);
     } catch (err) {
-      setParseError(`${translate("Invalid JSON")}: ${err.message}`);
+      toast.error(`${translate("Invalid JSON")}: ${err.message}`);
       return;
     }
 
     const accounts = normalizeToArray(parsed);
     if (!accounts || accounts.length === 0) {
-      setParseError(translate("No accounts found in input"));
+      toast.error(translate("No accounts found in input"));
       return;
     }
 
@@ -67,7 +65,7 @@ export default function BulkImportCodexModal({ isOpen, onClose, onSuccess }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setParseError(data?.error || `Request failed: ${res.status}`);
+        toast.error(data?.error || `Request failed: ${res.status}`);
         return;
       }
       setResult(data);
@@ -75,7 +73,7 @@ export default function BulkImportCodexModal({ isOpen, onClose, onSuccess }) {
         onSuccess();
       }
     } catch (err) {
-      setParseError(err.message || translate("Request failed"));
+      toast.error(err.message || translate("Request failed"));
     } finally {
       setSubmitting(false);
     }
@@ -100,9 +98,6 @@ export default function BulkImportCodexModal({ isOpen, onClose, onSuccess }) {
           disabled={submitting}
         />
 
-        {parseError && (
-          <p className="text-xs text-red-500 break-words">{parseError}</p>
-        )}
 
         {result && (
           <div className="flex flex-col gap-2">

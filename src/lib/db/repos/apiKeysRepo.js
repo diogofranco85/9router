@@ -5,6 +5,14 @@ import { limitFromColumns, limitToColumns } from "../helpers/limits.js";
 import { keyAccessFromColumns, keyAccessToColumns } from "@/shared/utils/keyAccess.js";
 import { KEY_ACCESS_UNRESTRICTED } from "@/shared/constants/keyAccess.js";
 import { isKeyExpired, limitPeriodBounds } from "@/shared/utils/keyLimits.js";
+import {
+  decryptApiKey,
+  encryptApiKey,
+  hashApiKey,
+  maskApiKey,
+} from "@/lib/auth/apiKeyCrypto.js";
+
+const HASH_RE = /^[0-9a-f]{64}$/;
 
 function accessAllowToJson(access) {
   const cols = keyAccessToColumns(access || KEY_ACCESS_UNRESTRICTED);
@@ -22,6 +30,12 @@ function accessAllowToJson(access) {
   };
 }
 
+export function storedApiKeyValue(plain) {
+  const value = String(plain || "").trim();
+  if (!value) return null;
+  return HASH_RE.test(value) ? value : hashApiKey(value);
+}
+
 function rowToKey(row) {
   if (!row) return null;
   const allowRaw = row.accessAllow;
@@ -31,9 +45,13 @@ function rowToKey(row) {
       : allowRaw == null
         ? null
         : JSON.stringify(allowRaw);
+  const hashed = HASH_RE.test(String(row.key || ""));
   return {
     id: row.id,
     key: row.key,
+    keyHash: hashed ? row.key : hashApiKey(row.key),
+    keyPrefix: row.keyPrefix || maskApiKey(hashed ? "" : row.key),
+    masked: row.keyPrefix || maskApiKey(hashed ? "" : row.key),
     name: row.name,
     note: row.note || null,
     machineId: row.machineId,
@@ -44,6 +62,29 @@ function rowToKey(row) {
     limit: limitFromColumns(row),
     expiresAt: toIso(row.expiresAt),
   };
+}
+
+function revealStoredKey(row) {
+  if (row?.keyEncrypted) {
+    try {
+      return decryptApiKey(row.keyEncrypted);
+    } catch {
+      return null;
+    }
+  }
+  return HASH_RE.test(String(row?.key || "")) ? null : row?.key || null;
+}
+
+async function findApiKeyRow(plain) {
+  if (!plain) return null;
+  const prisma = await getPrisma();
+  const hashed = storedApiKeyValue(plain);
+  const byHash = hashed ? await prisma.apiKey.findUnique({ where: { key: hashed } }) : null;
+  if (byHash) return byHash;
+  if (hashed !== plain) {
+    return prisma.apiKey.findUnique({ where: { key: plain } });
+  }
+  return null;
 }
 
 export async function getApiKeys({ userId } = {}) {
@@ -60,7 +101,7 @@ export async function getApiKeys({ userId } = {}) {
     where,
     orderBy: { createdAt: "asc" },
   });
-  return rows.map(rowToKey);
+  return rows.map((row) => rowToKey(row));
 }
 
 export async function getApiKeysByUserId(userId) {
@@ -73,9 +114,13 @@ export async function getApiKeyById(id) {
 }
 
 export async function getApiKeyByKey(key) {
-  if (!key) return null;
+  return rowToKey(await findApiKeyRow(key));
+}
+
+export async function revealApiKeyById(id) {
   const prisma = await getPrisma();
-  return rowToKey(await prisma.apiKey.findUnique({ where: { key } }));
+  const row = await prisma.apiKey.findUnique({ where: { id } });
+  return revealStoredKey(row);
 }
 
 /**
@@ -91,11 +136,14 @@ export async function createApiKey(name, machineId, options = {}) {
   const accessCols = accessAllowToJson(access);
   const limitCols = limitToColumns(options.limit || null);
   const createdAt = new Date();
+  const hashed = hashApiKey(result.key);
   const apiKey = {
     id: uuidv4(),
     name,
     note: options.note || null,
     key: result.key,
+    keyHash: hashed,
+    keyPrefix: maskApiKey(result.key),
     machineId,
     userId: options.userId || null,
     isActive: true,
@@ -111,7 +159,9 @@ export async function createApiKey(name, machineId, options = {}) {
   await prisma.apiKey.create({
     data: {
       id: apiKey.id,
-      key: apiKey.key,
+      key: hashed,
+      keyEncrypted: encryptApiKey(result.key),
+      keyPrefix: apiKey.keyPrefix,
       name: apiKey.name,
       note: apiKey.note,
       machineId: apiKey.machineId,
@@ -138,7 +188,6 @@ export async function updateApiKey(id, data) {
     await tx.apiKey.update({
       where: { id },
       data: {
-        key: merged.key,
         name: merged.name,
         note: merged.note || null,
         machineId: merged.machineId,
@@ -171,7 +220,7 @@ export async function deleteApiKey(id) {
  */
 export async function validateApiKey(key) {
   const prisma = await getPrisma();
-  const row = await prisma.apiKey.findUnique({ where: { key } });
+  const row = await findApiKeyRow(key);
   if (!row || row.isActive !== true) return false;
   if (isKeyExpired({ expiresAt: row.expiresAt })) return false;
 
@@ -188,10 +237,11 @@ export async function validateApiKey(key) {
 /** Spend of `key` in its limit's current reset period: { cost, tokens }. */
 export async function getApiKeyPeriodUsage(key, reset, now = new Date()) {
   const prisma = await getPrisma();
+  const stored = storedApiKeyValue(key);
   const { start } = limitPeriodBounds(reset, now);
   const { _sum } = await prisma.usageHistory.aggregate({
     where: {
-      apiKey: key,
+      apiKey: { in: [stored, key].filter(Boolean) },
       ...(start ? { timestamp: { gte: start } } : {}),
     },
     _sum: { cost: true, promptTokens: true, completionTokens: true },
@@ -210,7 +260,7 @@ export async function getUserPeriodUsage(userId, reset, now = new Date()) {
     where: { userId },
     select: { key: true },
   });
-  const keyValues = keys.map((k) => k.key).filter(Boolean);
+  const keyValues = [...new Set(keys.flatMap((k) => [k.key, storedApiKeyValue(k.key)].filter(Boolean)))];
   if (keyValues.length === 0) return { cost: 0, tokens: 0 };
 
   const { start } = limitPeriodBounds(reset, now);

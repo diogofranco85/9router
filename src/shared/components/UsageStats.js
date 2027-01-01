@@ -398,6 +398,7 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
     let queued = null;
     let lastPendingKey = null;
     let lastRecentKey = null;
+    let lastActiveKey = null;
     let lastErrorProvider = null;
 
     const applyLive = () => {
@@ -408,6 +409,7 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
 
       const pendingKey = JSON.stringify(data.pending ?? {});
       const recentKey = JSON.stringify(data.recentRequests ?? []);
+      const activeKey = JSON.stringify(data.activeRequests ?? []);
       const errorProvider = data.errorProvider ?? "";
       const patch = {};
       if (pendingKey !== lastPendingKey) {
@@ -417,6 +419,10 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
       if (recentKey !== lastRecentKey) {
         lastRecentKey = recentKey;
         patch.recentRequests = data.recentRequests;
+      }
+      if (activeKey !== lastActiveKey) {
+        lastActiveKey = activeKey;
+        patch.activeRequests = data.activeRequests;
       }
       if (errorProvider !== lastErrorProvider) {
         lastErrorProvider = errorProvider;
@@ -613,14 +619,34 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
     }
   }, [stats, liveStats?.pending, tableView, sortBy, sortOrder]);
 
+  const liveAgents = [...new Set(
+    (liveStats?.activeRequests ?? periodStats?.activeRequests ?? [])
+      .map((item) => item.agent)
+      .filter((name) => name && name !== "Unknown"),
+  )];
+
   const livePanel = (
-    <div className="grid min-w-0 grid-cols-1 items-stretch gap-2 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-      <MemoProviderTopology
-        providers={providers}
-        activeProviders={activeProviders}
-        errorProvider={liveStats?.errorProvider ?? periodStats?.errorProvider ?? ""}
-      />
-      <RecentRequests requests={liveStats?.recentRequests ?? periodStats?.recentRequests ?? []} />
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="rounded-xl border border-border-subtle bg-surface px-3 py-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">Active agents</p>
+        {liveAgents.length === 0 ? (
+          <p className="mt-1 text-sm text-text-muted">No agent is using this workspace right now.</p>
+        ) : (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {liveAgents.map((agent) => (
+              <Badge key={agent} variant="primary" size="sm">{agent}</Badge>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="grid min-w-0 grid-cols-1 items-stretch gap-2 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+        <MemoProviderTopology
+          providers={providers}
+          activeProviders={activeProviders}
+          errorProvider={liveStats?.errorProvider ?? periodStats?.errorProvider ?? ""}
+        />
+        <RecentRequests requests={liveStats?.recentRequests ?? periodStats?.recentRequests ?? []} />
+      </div>
     </div>
   );
 
@@ -654,7 +680,7 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
                 key={p.value}
                 onClick={() => setPeriod(p.value)}
                 disabled={fetching}
-                className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${period === p.value ? "bg-[#e56a4a] text-white shadow-sm" : "text-text-muted hover:bg-surface-2 hover:text-text-main"}`}
+                className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${period === p.value ? "bg-primary text-white shadow-sm" : "text-text-muted hover:bg-surface-2 hover:text-text-main"}`}
               >
                 {p.label}
               </button>

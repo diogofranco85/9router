@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { Button } from "@/shared/components";
@@ -12,11 +13,9 @@ import { translate } from "@/i18n/runtime";
 // the same subscription without their single-use refresh tokens fighting.
 export default function MinimaxLeaseButton({ providerId, onConnected, size = "sm" }) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
 
   const handleConnect = async () => {
     setBusy(true);
-    setError("");
     try {
       const res = await fetch(`/api/oauth/${providerId}/lease-connect`, {
         method: "POST",
@@ -25,12 +24,12 @@ export default function MinimaxLeaseButton({ providerId, onConnected, size = "sm
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || "Could not reach the MiniMax Code desktop app");
+        toast.error(data.error || "Could not reach the MiniMax Code desktop app");
         return;
       }
       if (typeof onConnected === "function") onConnected();
     } catch (err) {
-      setError(err?.message || "Could not reach the MiniMax Code desktop app");
+      toast.error(err?.message || "Could not reach the MiniMax Code desktop app");
     } finally {
       setBusy(false);
     }
@@ -48,7 +47,6 @@ export default function MinimaxLeaseButton({ providerId, onConnected, size = "sm
       >
         {busy ? translate("Connecting...") : translate("Use Desktop App")}
       </Button>
-      {error && <p className="w-full text-xs text-red-500 break-words">{error}</p>}
     </>
   );
 }

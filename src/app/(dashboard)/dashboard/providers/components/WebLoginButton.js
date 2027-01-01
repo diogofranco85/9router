@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/notificationStore";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
@@ -106,7 +107,7 @@ export default function WebLoginButton({ providerId, onConnected, size = "sm" })
         if (data.status === "success") {
           stopPolling();
           setPhase("success");
-          setMessage(data.email ? `${translate("Signed in as")} ${data.email}` : "Connection saved");
+          toast.success(translate("Connection saved"));
           if (typeof onConnected === "function") onConnected();
           // Let the "signed in" line register, then close itself — the user has
           // no action left to take in this dialog.
@@ -117,7 +118,7 @@ export default function WebLoginButton({ providerId, onConnected, size = "sm" })
         } else if (data.status === "error" || data.status === "timeout" || data.status === "cancelled") {
           stopPolling();
           setPhase("error");
-          setMessage(data.error || translate("Login failed"));
+          toast.error(data.error || translate("Login failed"));
         } else {
           setPhase((prev) => (prev === "opening" ? "waiting" : prev));
         }
@@ -139,7 +140,7 @@ export default function WebLoginButton({ providerId, onConnected, size = "sm" })
       const data = await res.json();
       if (!res.ok) {
         setPhase("error");
-        setMessage(data.error || translate("Failed to start login"));
+        toast.error(data.error || translate("Failed to start login"));
         return;
       }
       setPhase("waiting");
@@ -147,7 +148,7 @@ export default function WebLoginButton({ providerId, onConnected, size = "sm" })
       poll();
     } catch (error) {
       setPhase("error");
-      setMessage(error?.message || translate("Failed to start login"));
+      toast.error(error?.message || translate("Failed to start login"));
     }
   }, [providerId, profile, poll]);
 
@@ -237,7 +238,7 @@ export default function WebLoginButton({ providerId, onConnected, size = "sm" })
               {phase === "success" ? (
                 <div className="flex items-center gap-2 text-sm font-medium text-green-600 dark:text-green-400">
                   <span className="material-symbols-outlined text-[18px]">check_circle</span>
-                  ✓ {message || translate("Connection saved")}
+                  {translate("Connection saved")}
                 </div>
               ) : phase === "error" ? (
                 <div className="flex flex-col gap-1">
@@ -245,7 +246,6 @@ export default function WebLoginButton({ providerId, onConnected, size = "sm" })
                     <span className="material-symbols-outlined text-[18px]">error</span>
                     {translate("Login failed")}
                   </div>
-                  {message && <p className="pl-6 text-xs text-red-500 break-words">{message}</p>}
                 </div>
               ) : (
                 <ol className="flex flex-col gap-2">
@@ -279,7 +279,7 @@ export default function WebLoginButton({ providerId, onConnected, size = "sm" })
               <Button onClick={handleCancel} variant="ghost" fullWidth>{translate("Cancel")}</Button>
             ) : (
               <>
-                <Button onClick={handleStart} fullWidth disabled={phase === "error" && !message}>
+                <Button onClick={handleStart} fullWidth>
                   {translate("Open Browser & Login")}
                 </Button>
                 <Button onClick={handleClose} variant="ghost" fullWidth disabled={busy}>

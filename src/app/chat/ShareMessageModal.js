@@ -1,159 +1,145 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { toast } from "@/store/notificationStore";
+import { useState } from "react";
 import PropTypes from "prop-types";
-import { Button, Input, Modal } from "@/shared/components";
+import { Button, Modal } from "@/shared/components";
+
+const EXPIRY_OPTIONS = [
+  { id: "1h", label: "1 hora" },
+  { id: "4h", label: "4 horas" },
+  { id: "2d", label: "2 dias" },
+  { id: "7d", label: "7 dias" },
+  { id: "15d", label: "15 dias" },
+  { id: "30d", label: "30 dias" },
+];
 
 export default function ShareMessageModal({
   isOpen,
   onClose,
-  message,
   sessionId,
   onShared,
 }) {
-  const [peers, setPeers] = useState([]);
-  const [canShare, setCanShare] = useState(false);
-  const [hint, setHint] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [visibility, setVisibility] = useState("public");
+  const [ttl, setTtl] = useState("1h");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [toUserId, setToUserId] = useState("");
-  const [note, setNote] = useState("");
-  const [success, setSuccess] = useState("");
-
-  useEffect(() => {
-    if (!isOpen) return;
-    let cancelled = false;
-    setError("");
-    setSuccess("");
-    setToUserId("");
-    setNote("");
-    setLoading(true);
-
-    fetch("/api/chat/peers", { cache: "no-store" })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "Failed to load users");
-        if (cancelled) return;
-        setPeers(data.peers || []);
-        setCanShare(data.canShare !== false);
-        setHint(data.hint || "");
-        if ((data.peers || []).length === 1) setToUserId(data.peers[0].id);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => { cancelled = true; };
-  }, [isOpen]);
-
-  const preview = typeof message?.content === "string"
-    ? message.content.slice(0, 160)
-    : "";
+  const [shareUrl, setShareUrl] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
 
   const handleShare = async (e) => {
     e.preventDefault();
-    if (!toUserId || !message?.id || !sessionId) return;
+    if (!sessionId) return;
     setSaving(true);
-    setError("");
-    setSuccess("");
     try {
-      const res = await fetch("/api/chat/share", {
+      const res = await fetch("/api/chat/share-link", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          toUserId,
           sourceSessionId: sessionId,
-          messageId: message.id,
-          note: note.trim() || null,
-          contextLimit: 20,
+          visibility,
+          ttl: visibility === "expiring" ? ttl : undefined,
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Failed to share");
-      setSuccess("Shared. The recipient will see a new chat with this message and prior context.");
+      if (!res.ok) throw new Error(data.error || "Falha ao gerar o link");
+      const url = `${window.location.origin}${data.path}`;
+      setShareUrl(url);
+      setExpiresAt(data.expiresAt || "");
       onShared?.(data);
-      setTimeout(() => onClose?.(), 900);
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSaving(false);
     }
   };
 
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success("Link copiado");
+    } catch {
+      toast.error("Não foi possível copiar o link");
+    }
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Share with user" size="md">
+    <Modal isOpen={isOpen} onClose={onClose} title="Compartilhar chat" size="md">
       <form onSubmit={handleShare} className="flex flex-col gap-3 p-1">
         <p className="text-xs text-text-muted">
-          Sends this message plus up to 20 previous messages as a new chat the recipient can continue.
+          Gera um link com as mensagens deste chat até agora. Quem abrir o link vê só a conversa.
         </p>
 
-        {preview && (
-          <div className="rounded-lg border border-border bg-bg/60 p-3 text-xs text-text-muted line-clamp-3 whitespace-pre-wrap">
-            {preview}
-            {message.content?.length > 160 ? "…" : ""}
+        {!shareUrl ? (
+          <>
+            <label className="flex items-start gap-2 text-sm text-text-main">
+              <input
+                type="radio"
+                name="share-visibility"
+                className="mt-1"
+                checked={visibility === "public"}
+                onChange={() => setVisibility("public")}
+              />
+              <span>
+                <span className="font-medium">Público</span>
+                <span className="block text-xs text-text-muted">O link não expira.</span>
+              </span>
+            </label>
+            <label className="flex items-start gap-2 text-sm text-text-main">
+              <input
+                type="radio"
+                name="share-visibility"
+                className="mt-1"
+                checked={visibility === "expiring"}
+                onChange={() => setVisibility("expiring")}
+              />
+              <span>
+                <span className="font-medium">Link com expiração</span>
+                <span className="block text-xs text-text-muted">O link deixa de funcionar depois do prazo.</span>
+              </span>
+            </label>
+            {visibility === "expiring" && (
+              <select
+                className="rounded-none border border-border bg-surface px-3 py-2 text-sm"
+                value={ttl}
+                onChange={(e) => setTtl(e.target.value)}
+              >
+                {EXPIRY_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>{option.label}</option>
+                ))}
+              </select>
+            )}
+          </>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium">Link para enviar</label>
+            <input
+              readOnly
+              value={shareUrl}
+              className="w-full rounded-none border border-border bg-surface px-3 py-2 text-sm"
+            />
+            {expiresAt ? (
+              <p className="text-xs text-text-muted">
+                Expira em {new Date(expiresAt).toLocaleString("pt-BR")}
+              </p>
+            ) : (
+              <p className="text-xs text-text-muted">Este link é público e não expira.</p>
+            )}
           </div>
         )}
 
-        {loading ? (
-          <p className="text-sm text-text-muted">Loading users…</p>
-        ) : !canShare ? (
-          <p className="text-sm text-amber-600 dark:text-amber-400">
-            {hint || "Chat sharing requires a registered Access Control user."}
-          </p>
-        ) : peers.length === 0 ? (
-          <p className="text-sm text-text-muted">
-            No other users with chat access. They appear here after signing in with Bifrost.
-          </p>
-        ) : (
-          <>
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium">Recipient</label>
-              <select
-                className="rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-                value={toUserId}
-                onChange={(e) => setToUserId(e.target.value)}
-                required
-              >
-                <option value="">Select user…</option>
-                {peers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name ? `${p.name} (${p.email})` : p.email}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium">Note (optional)</label>
-              <Input
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Why you are sharing this…"
-                maxLength={500}
-              />
-            </div>
-          </>
-        )}
-
-        {error && <p className="text-xs text-red-500">{error}</p>}
-        {success && <p className="text-xs text-green-600 dark:text-green-400">{success}</p>}
-
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={onClose}>
-            Cancel
+            Fechar
           </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={saving}
-            disabled={!canShare || !toUserId || peers.length === 0}
-            icon="ios_share"
-          >
-            Share
-          </Button>
+          {!shareUrl ? (
+            <Button type="submit" variant="primary" loading={saving} icon="ios_share">
+              Gerar link
+            </Button>
+          ) : (
+            <Button type="button" variant="primary" icon="content_copy" onClick={copyLink}>
+              Copiar link
+            </Button>
+          )}
         </div>
       </form>
     </Modal>
@@ -163,7 +149,6 @@ export default function ShareMessageModal({
 ShareMessageModal.propTypes = {
   isOpen: PropTypes.bool,
   onClose: PropTypes.func,
-  message: PropTypes.object,
   sessionId: PropTypes.string,
   onShared: PropTypes.func,
 };

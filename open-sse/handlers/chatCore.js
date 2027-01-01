@@ -360,7 +360,7 @@ export async function handleChatCore({ body, modelInfo, credentials, accountChan
   if (targetFormat === FORMATS.CLAUDE) addDefaultThinking(translatedBody, provider, reasoning.policy);
 
   const executor = getExecutor(provider);
-  const pending = trackPendingRequest(model, provider, connectionId, true);
+  const pending = trackPendingRequest(model, provider, connectionId, true, false, userAgent);
   const trackDone = () => pending?.finish();
   appendRequestLog({ model, provider, connectionId, status: "PENDING" }).catch(() => { });
 

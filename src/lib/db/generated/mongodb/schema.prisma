@@ -88,6 +88,7 @@ model User {
   tenantId           String?
   tenantSlug         String?
   bifrostUserId      String?
+  bifrostRoles       Json?
   // Per-user usage limit (USD or tokens per reset) + expiry; null = none.
   limitType          String?
   limitValue         Float?
@@ -137,6 +138,8 @@ model Project {
 model ApiKey {
   id               String    @id @map("_id")
   key              String    @unique
+  keyEncrypted     String?
+  keyPrefix        String?
   name             String?
   note             String?
   machineId        String?
@@ -266,4 +269,27 @@ model ChatShare {
   @@index([fromUserId])
   @@index([targetSessionId])
   @@map("chatShares")
+}
+
+model ChatUserPreference {
+  userId          String   @id @map("_id")
+  enabledModelIds Json
+  updatedAt       DateTime
+
+  @@map("chatUserPreferences")
+}
+
+model ChatShareLink {
+  id              String    @id @map("_id")
+  tokenHash       String    @unique
+  ownerUserId     String
+  sourceSessionId String
+  visibility      String
+  expiresAt       DateTime?
+  snapshot        Json
+  createdAt       DateTime
+
+  @@index([ownerUserId])
+  @@index([sourceSessionId])
+  @@map("chatShareLinks")
 }

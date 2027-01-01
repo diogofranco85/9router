@@ -1,5 +1,5 @@
 import { createUser, getUserByEmail, getUsers, updateUser } from "@/lib/localDb";
-import { permissionsForBifrostUser } from "./bifrost.js";
+import { isBifrostAdminRole, permissionsForBifrostUser, pickBifrostRoles } from "./bifrost.js";
 import { isBifrostUserBlocked } from "./bifrostWebhook.js";
 import { generateWorkspaceTenant, isGeneratedWorkspaceTenant } from "./workspaceTenant.js";
 
@@ -28,6 +28,7 @@ export async function ensureBifrostLocalUser({ email, name, profile } = {}) {
   }
 
   const permissions = permissionsForBifrostUser({ profile });
+  const bifrostRoles = pickBifrostRoles(profile);
   let user = await getUserByEmail(normalized);
   if (user?.isBlocked) {
     const error = new Error("User is blocked");
@@ -49,6 +50,7 @@ export async function ensureBifrostLocalUser({ email, name, profile } = {}) {
         tenantId: workspace.tenantId,
         tenantSlug: workspace.tenantSlug,
         bifrostUserId,
+        bifrostRoles,
       });
       user = created.user;
       createdNow = true;
@@ -64,6 +66,7 @@ export async function ensureBifrostLocalUser({ email, name, profile } = {}) {
       permDashboard: permissions.dashboard,
       permChat: permissions.chat,
       permApi: permissions.api,
+      bifrostRoles,
     };
     if (!isGeneratedWorkspaceTenant(user)) {
       patch.tenantId = workspace.tenantId;
@@ -85,6 +88,9 @@ export async function ensureBifrostLocalUser({ email, name, profile } = {}) {
   return {
     user,
     tenant: { tenantId: user.tenantId, tenantSlug: user.tenantSlug },
-    permissions,
+    permissions: {
+      ...permissions,
+      admin: isBifrostAdminRole(bifrostRoles),
+    },
   };
 }

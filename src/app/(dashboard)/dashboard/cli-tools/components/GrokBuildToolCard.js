@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Card, Button, ModelSelectModal, ManualConfigModal } from "@/shared/components";
 import { useModelCaps } from "@/shared/hooks/useModelCaps";
@@ -86,7 +87,6 @@ export default function GrokBuildToolCard({
   const [checking, setChecking] = useState(false);
   const [applying, setApplying] = useState(false);
   const [restoring, setRestoring] = useState(false);
-  const [message, setMessage] = useState(null);
   const { picker, keyToUse, manualKey, resetKey } = useCliApiKey(apiKeys, grokStatus?.settings?.model?.api_key, cloudEnabled);
   const [selectedModel, setSelectedModel] = useState(initialModel);
   const [subagentModels, setSubagentModels] = useState(initialSubagents);
@@ -162,7 +162,6 @@ export default function GrokBuildToolCard({
 
   const handleApply = async () => {
     setApplying(true);
-    setMessage(null);
     try {
       const mappedSubagents = {};
       for (const type of SUBAGENT_TYPES) {
@@ -185,13 +184,13 @@ export default function GrokBuildToolCard({
       if (res.ok) {
         // Remember the endpoint so it stays selectable next time
         rememberEndpoint(getEffectiveBaseUrl(), { tunnelPublicUrl, tailscaleUrl });
-        setMessage({ type: "success", text: "Main and subagent models applied successfully!" });
+        toast.success("Main and subagent models applied successfully!");
         checkStatus();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to apply settings" });
+        toast.error(data.error || "Failed to apply settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setApplying(false);
     }
@@ -199,21 +198,20 @@ export default function GrokBuildToolCard({
 
   const handleReset = async () => {
     setRestoring(true);
-    setMessage(null);
     try {
       const res = await fetch(ENDPOINT, { method: "DELETE" });
       const data = await res.json();
       if (res.ok) {
         resetKey();
-        setMessage({ type: "success", text: "Settings reset successfully!" });
+        toast.success("Settings reset successfully!");
         setSelectedModel("");
         setSubagentModels({});
         checkStatus();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to reset settings" });
+        toast.error(data.error || "Failed to reset settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setRestoring(false);
     }
@@ -353,7 +351,6 @@ export default function GrokBuildToolCard({
                 ))}
               </div>
 
-              {message && <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}><span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span><span>{message.text}</span></div>}
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <Button variant="primary" size="md" onClick={handleApply} disabled={!selectedModel} loading={applying} className="w-full sm:w-auto"><span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply</Button>

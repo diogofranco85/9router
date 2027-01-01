@@ -8,15 +8,18 @@ import ProviderIcon from "@/shared/components/ProviderIcon";
 import HeaderMenu from "@/shared/components/HeaderMenu";
 import HeaderLanguage from "@/shared/components/HeaderLanguage";
 import ThemeToggle from "@/shared/components/ThemeToggle";
-import DonateModal from "@/shared/components/DonateModal";
 import { useHeaderSearchStore } from "@/store/headerSearchStore";
 import { useHeaderFilterStore } from "@/store/headerFilterStore";
 import { MEDIA_PROVIDER_KINDS, AI_PROVIDERS, OAUTH_PROVIDERS, APIKEY_PROVIDERS } from "@/shared/constants/providers";
 import { getProviderIconSrc } from "@/shared/utils/providerIcon";
 import { translate } from "@/i18n/runtime";
+import { rewriteDashboardHref } from "@/shared/utils/appPaths";
+import { useAppShell } from "@/shared/hooks/useAppShell";
 
-const getPageInfo = (pathname) => {
+const getPageInfo = (pathname, consoleName) => {
   if (!pathname) return { title: "", description: "", breadcrumbs: [] };
+
+  const hrefFor = (href) => rewriteDashboardHref(pathname, href, consoleName);
 
   // Media provider detail: /dashboard/media-providers/[kind]/[id]
   const mediaDetailMatch = pathname.match(/\/media-providers\/([^/]+)\/([^/]+)$/);
@@ -29,8 +32,8 @@ const getPageInfo = (pathname) => {
       title: provider?.name || providerId,
       description: "",
       breadcrumbs: [
-        { label: "Media Providers", href: `/dashboard/media-providers/${kindId}` },
-        { label: kindConfig?.label || kindId, href: `/dashboard/media-providers/${kindId}` },
+        { label: "Media Providers", href: hrefFor(`/dashboard/media-providers/${kindId}`) },
+        { label: kindConfig?.label || kindId, href: hrefFor(`/dashboard/media-providers/${kindId}`) },
         { label: provider?.name || providerId, image: getProviderIconSrc(providerId) },
       ],
     };
@@ -60,7 +63,7 @@ const getPageInfo = (pathname) => {
         title: providerInfo.name,
         description: "",
         breadcrumbs: [
-          { label: "Providers", href: "/dashboard/providers" },
+          { label: "Providers", href: hrefFor("/dashboard/providers") },
           {
             label: providerInfo.name,
             image: getProviderIconSrc(providerInfo.id),
@@ -141,6 +144,13 @@ const getPageInfo = (pathname) => {
       icon: "extension",
       breadcrumbs: [],
     };
+  if (pathname.startsWith("/workspace/keys/"))
+    return {
+      title: "Atividade",
+      breadcrumbs: [{ label: "API Keys", href: "/workspace/keys" }, { label: "Atividade" }],
+    };
+  if (pathname === "/workspace/keys")
+    return { title: "API Keys", icon: "vpn_key", breadcrumbs: [] };
   if (pathname.includes("/endpoint"))
     return {
       title: "Endpoint",
@@ -158,7 +168,7 @@ const getPageInfo = (pathname) => {
   if (pathname.includes("/account"))
     return {
       title: "Accounts",
-      description: "Bifrost identity, tenant, and API keys",
+      description: "Frani Accounts, tenant, and API keys",
       icon: "person",
       breadcrumbs: [],
     };
@@ -197,18 +207,33 @@ const getPageInfo = (pathname) => {
       icon: "api",
       breadcrumbs: [],
     };
+  if (pathname === "/workspace")
+    return {
+      title: "Usage & Analytics",
+      description: "Monitor your API usage, token consumption, and request logs",
+      icon: "bar_chart",
+      breadcrumbs: [],
+    };
+  if (pathname === "/chat" || pathname.startsWith("/chat/"))
+    return {
+      title: "Chat",
+      description: "Talk to your connected models",
+      icon: "chat",
+      breadcrumbs: [],
+    };
   return { title: "", description: "", breadcrumbs: [] };
 };
 
 export default function Header({ onMenuClick, showMenuButton = true }) {
   const pathname = usePathname();
+  const { isWorkspace, isChatOnly, consoleName } = useAppShell();
+  const saasHeader = isWorkspace || isChatOnly;
   const [displayName, setDisplayName] = useState("");
-  const [loginMethod, setLoginMethod] = useState("");
-  const [donateOpen, setDonateOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState("");
 
   // Memoize page info to prevent unnecessary recalculations
-  const pageInfo = useMemo(() => getPageInfo(pathname), [pathname]);
-  const { title, description, icon, breadcrumbs } = pageInfo;
+  const pageInfo = useMemo(() => getPageInfo(pathname, consoleName), [pathname, consoleName]);
+  const { title, description, icon, breadcrumbs = [] } = pageInfo;
 
   useEffect(() => {
     let cancelled = false;
@@ -220,12 +245,12 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
         const data = await res.json();
         if (!cancelled) {
           setDisplayName(data?.displayName || data?.samlName || data?.samlEmail || data?.oidcName || data?.oidcEmail || "");
-          setLoginMethod(data?.loginMethod || "");
+          setAvatarUrl(data?.avatarUrl || "");
         }
       } catch {
         if (!cancelled) {
           setDisplayName("");
-          setLoginMethod("");
+          setAvatarUrl("");
         }
       }
     }
@@ -235,15 +260,6 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
       cancelled = true;
     };
   }, []);
-
-  const handleLogout = async () => {
-    try {
-      const { logoutAndRedirect } = await import("@/shared/utils/logoutClient");
-      await logoutAndRedirect();
-    } catch (err) {
-      console.error("Failed to logout:", err);
-    }
-  };
 
   return (
     <header className="shrink-0 flex items-center justify-between gap-3 px-4 lg:px-6 py-2 z-20">
@@ -280,7 +296,7 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
                 {crumb.href ? (
                   <Link
                     href={crumb.href}
-                    className="text-text-muted hover:text-primary transition-colors truncate"
+                    className="text-sm text-text-muted hover:text-primary transition-colors truncate"
                   >
                     {crumb.label}
                   </Link>
@@ -290,12 +306,12 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
                       <ProviderIcon
                         src={crumb.image}
                         alt={crumb.label}
-                        size={28}
-                        className="object-contain rounded max-w-[24px] max-h-[24px] sm:max-w-[28px] sm:max-h-[28px] shrink-0"
+                        size={20}
+                        className="object-contain rounded shrink-0"
                         fallbackText={crumb.label.slice(0, 2).toUpperCase()}
                       />
                     )}
-                    <h1 className="text-base lg:text-2xl font-semibold text-text-main tracking-tight truncate">
+                    <h1 className="breadcrumb-title text-sm sm:text-base font-semibold text-text-main tracking-tight truncate" title={translate(crumb.label)}>
                       {translate(crumb.label)}
                     </h1>
                   </div>
@@ -326,36 +342,21 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
 
       {/* Right actions */}
       <div className="flex items-center gap-1.5 shrink-0">
-        {displayName && (loginMethod === "OIDC" || loginMethod === "SAML") && (
-          <div
-            className="hidden sm:flex h-9 items-center max-w-[220px] px-3 rounded-full lg-inset text-xs text-text-muted truncate"
-            title={displayName}
-          >
-            <span aria-hidden="true" className="material-symbols-outlined mr-1.5 text-primary" style={{ fontSize: "14px" }}>person</span>
-            <span className="truncate">{displayName}</span>
-            <span className="ml-2 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
-              {loginMethod}
-            </span>
-          </div>
-        )}
         <HeaderFilter />
         <HeaderSearch />
-        <button
-          type="button"
-          onClick={() => setDonateOpen(true)}
-          className="hidden sm:flex h-9 items-center gap-1.5 px-3.5 rounded-full lg-inset text-sm font-medium text-text-muted transition-colors hover:text-text-main"
-          aria-label="Donate"
-        >
-          <span aria-hidden="true" className="material-symbols-outlined text-brand-500" style={{ fontSize: "18px" }}>volunteer_activism</span>
-          <span className="hidden sm:inline">Donate</span>
-        </button>
-        <div className="flex h-9 items-center gap-0.5 rounded-full lg-inset p-0.5">
-          <ThemeToggle />
-          <HeaderLanguage />
-          <HeaderMenu onLogout={handleLogout} />
-        </div>
+        {saasHeader ? (
+          <div className="flex h-9 items-center gap-2">
+            <HeaderLanguage labeled />
+            <HeaderMenu displayName={displayName} avatarUrl={avatarUrl} />
+          </div>
+        ) : (
+          <div className="flex h-9 items-center gap-0.5 rounded-full lg-inset p-0.5">
+            <ThemeToggle />
+            <HeaderLanguage />
+            <HeaderMenu displayName={displayName} avatarUrl={avatarUrl} />
+          </div>
+        )}
       </div>
-      <DonateModal isOpen={donateOpen} onClose={() => setDonateOpen(false)} />
     </header>
   );
 }

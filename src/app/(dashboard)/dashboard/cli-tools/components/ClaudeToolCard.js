@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useRef } from "react";
 import { Card, Button, ModelSelectModal, ManualConfigModal, Tooltip } from "@/shared/components";
 import Image from "next/image";
@@ -49,7 +50,6 @@ export default function ClaudeToolCard({
   const [checkingClaude, setCheckingClaude] = useState(false);
   const [applying, setApplying] = useState(false);
   const [restoring, setRestoring] = useState(false);
-  const [message, setMessage] = useState(null);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [currentEditingAlias, setCurrentEditingAlias] = useState(null);
@@ -204,7 +204,6 @@ export default function ClaudeToolCard({
 
   const handleApplySettings = async () => {
     setApplying(true);
-    setMessage(null);
     try {
       const env = buildEnv(keyToUse);
       const res = await fetch("/api/cli-tools/claude-settings", {
@@ -216,13 +215,13 @@ export default function ClaudeToolCard({
       if (res.ok) {
         rememberEndpoint(getEffectiveBaseUrl(), { tunnelPublicUrl, tailscaleUrl });
         const restart = compactModel !== (claudeStatus?.compactModel || "");
-        setMessage({ type: "success", text: restart ? "Settings applied. Restart Claude Code for the Compact Model change." : "Settings applied successfully!" });
+        toast.success(restart ? "Settings applied. Restart Claude Code for the Compact Model change." : "Settings applied successfully!");
         await checkClaudeStatus();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to apply settings" });
+        toast.error(data.error || "Failed to apply settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setApplying(false);
     }
@@ -230,13 +229,12 @@ export default function ClaudeToolCard({
 
   const handleResetSettings = async () => {
     setRestoring(true);
-    setMessage(null);
     try {
       const res = await fetch("/api/cli-tools/claude-settings", { method: "DELETE" });
       const data = await res.json();
       if (res.ok) {
         resetKey();
-        setMessage({ type: "success", text: "Settings reset successfully!" });
+        toast.success("Settings reset successfully!");
         tool.defaultModels.forEach((model) => onModelMappingChange(model.alias, model.defaultValue || ""));
         onModelMappingChange(COMPACT_MODEL.alias, "");
         await checkClaudeStatus();
@@ -244,10 +242,10 @@ export default function ClaudeToolCard({
         setAutoCompactWindow("");
         setOneMContext(false);
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to reset settings" });
+        toast.error(data.error || "Failed to reset settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setRestoring(false);
     }
@@ -468,12 +466,6 @@ export default function ClaudeToolCard({
                 </div>
               </div>
 
-              {message && (
-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
-                  <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
-                  <span>{message.text}</span>
-                </div>
-              )}
 
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="primary" size="md" onClick={handleApplySettings} disabled={!hasActiveProviders || invalidCompactModel || restoring} loading={applying}>

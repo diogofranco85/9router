@@ -1,0 +1,1 @@
+export const IA_GATEWAY_VERSION = "1.0.0";

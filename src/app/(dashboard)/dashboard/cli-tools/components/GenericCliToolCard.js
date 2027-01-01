@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import { Card, Button, ModelSelectModal, ManualConfigModal } from "@/shared/components";
 import Image from "next/image";
@@ -52,7 +53,6 @@ export default function GenericCliToolCard({
   const [checking, setChecking] = useState(false);
   const [applying, setApplying] = useState(false);
   const [restoring, setRestoring] = useState(false);
-  const [message, setMessage] = useState(null);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
   const managed = tool.managedSettings || tool.id === "deepseek-harness";
   const cursorCli = tool.id === "cursor-cli";
@@ -149,7 +149,7 @@ export default function GenericCliToolCard({
     fetch("/api/models/alias", { cache: "no-store", signal: controller.signal })
       .then(res => res.ok ? res.json() : Promise.reject(new Error("Could not load model aliases.")))
       .then(data => setAliases(data.aliases || {}))
-      .catch(error => { if (!controller.signal.aborted) setMessage({ type: "error", text: error.message }); });
+      .catch(error => { if (!controller.signal.aborted) toast.error(error.message); });
     return () => controller.abort();
   }, [managed, modalOpen]);
 
@@ -213,7 +213,6 @@ export default function GenericCliToolCard({
 
   const handleApply = async () => {
     setApplying(true);
-    setMessage(null);
     try {
       const payload = {
         baseUrl: getEffectiveBaseUrl(),
@@ -244,13 +243,13 @@ export default function GenericCliToolCard({
       const data = await res.json();
       if (res.ok) {
         if (!cursorCli) rememberEndpoint(getEffectiveBaseUrl(), managed ? { tunnelPublicUrl, tailscaleUrl } : undefined);
-        setMessage({ type: "success", text: data.message || "Settings applied successfully!" });
+        toast.success(data.message || "Settings applied successfully!");
         await checkStatus();
       } else {
-        setMessage({ type: "error", text: data.error?.message || "Failed to apply settings." });
+        toast.error(data.error?.message || "Failed to apply settings.");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setApplying(false);
     }
@@ -258,7 +257,6 @@ export default function GenericCliToolCard({
 
   const handleRestore = async () => {
     setRestoring(true);
-    setMessage(null);
     try {
       const res = await fetch(endpointUrl, {
         method: "DELETE",
@@ -267,13 +265,13 @@ export default function GenericCliToolCard({
       const data = await res.json();
       if (res.ok) {
         resetKey();
-        setMessage({ type: "success", text: data.message || "Settings removed successfully." });
+        toast.success(data.message || "Settings removed successfully.");
         await checkStatus();
       } else {
-        setMessage({ type: "error", text: data.error?.message || "Failed to reset settings." });
+        toast.error(data.error?.message || "Failed to reset settings.");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setRestoring(false);
     }
@@ -371,11 +369,10 @@ export default function GenericCliToolCard({
 
   const handleAddAllActiveModels = async () => {
     setAddingAll(true);
-    setMessage(null);
     try {
       const { values: allModels, caps } = await loadActiveModelValues();
       if (allModels.length === 0) {
-        setMessage({ type: "error", text: "No active models found to add." });
+        toast.error("No active models found to add.");
         return;
       }
       setSelectedModels((prev) => Array.from(new Set([...prev, ...allModels])));
@@ -385,7 +382,7 @@ export default function GenericCliToolCard({
         return next;
       });
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setAddingAll(false);
     }
@@ -891,18 +888,6 @@ export default function GenericCliToolCard({
                 </div>
               )}
               {/* Messages */}
-              {message && (
-                <div
-                  role={message.type === "error" ? "alert" : "status"}
-                  className={`p-3 rounded-lg text-sm ${
-                    message.type === "success"
-                      ? "bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20"
-                      : "bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20"
-                  }`}
-                >
-                  {message.text}
-                </div>
-              )}
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">

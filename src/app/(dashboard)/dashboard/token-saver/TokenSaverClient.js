@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Card, Button, Input, Modal, Select, Toggle, ConfirmModal } from "@/shared/components";
@@ -31,7 +32,6 @@ function CustomPromptPresets({ settings, onChange }) {
   const { enabled, presets, active } = normalizePromptSettings(settings);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const selected = presets.find((p) => p.name === active);
@@ -41,12 +41,10 @@ function CustomPromptPresets({ settings, onChange }) {
     if (saving) return;
     setActionsOpen(false);
     setDraft(null);
-    setError("");
   };
 
   const persist = async (patch) => {
     setSaving(true);
-    setError("");
     try {
       const response = await fetch("/api/settings", {
         method: "PATCH",
@@ -61,7 +59,7 @@ function CustomPromptPresets({ settings, onChange }) {
       }));
       if (patch.customPromptConfig) setDraft(null);
     } catch (err) {
-      setError(err.message || "Could not save preset");
+      toast.error(err.message || "Could not save preset");
     } finally {
       setSaving(false);
     }
@@ -69,7 +67,6 @@ function CustomPromptPresets({ settings, onChange }) {
 
   const saveConfig = (name, list) => persist({ customPromptConfig: { active: name, presets: list } });
   const edit = (changes) => {
-    setError("");
     setDraft({ originalName: active, ...editor, ...changes });
   };
   const savePreset = (event) => {
@@ -77,12 +74,12 @@ function CustomPromptPresets({ settings, onChange }) {
     if (!draft || saving) return;
     const { originalName, system, pairs } = draft;
     const name = draft.name.trim();
-    if (!name) return setError("Enter a preset name");
+    if (!name) return toast.error("Enter a preset name");
     if (presets.some(p => p.name !== originalName && p.name.toLowerCase() === name.toLowerCase())) {
-      return setError("Preset names must be unique");
+      return toast.error("Preset names must be unique");
     }
     if (pairs.some(pair => !pair.user.trim() || !pair.assistant.trim())) {
-      return setError("Complete both messages in each pair");
+      return toast.error("Complete both messages in each pair");
     }
     const preset = { name, system, pairs };
     saveConfig(name, originalName
@@ -132,7 +129,6 @@ function CustomPromptPresets({ settings, onChange }) {
             onClick={() => edit({ ...EMPTY_PRESET, originalName: "" })}>New preset</Button>
         </div>
       )}
-      {!draft && error && <p role="alert" className="text-sm text-red-500">{error}</p>}
       {draft && createPortal(confirmDelete ? (
         <ConfirmModal isOpen title="Delete preset" confirmText="Delete" loading={saving}
           message="Delete this preset and all its message pairs? The first remaining preset will become active."
@@ -147,7 +143,6 @@ function CustomPromptPresets({ settings, onChange }) {
           onClose={closeEditor} closeOnOverlay={false}
           footer={
             <div className="flex w-full flex-wrap items-center justify-end gap-2">
-              {error && <p role="alert" className="w-full text-sm text-red-500">{error}</p>}
               {draft.originalName && (
                 <div className="relative mr-auto"
                   onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setActionsOpen(false); }}
@@ -242,7 +237,6 @@ export default function TokenSaverClient() {
   const [showHeadroomInstallModal, setShowHeadroomInstallModal] =
     useState(false);
   const [headroomActionLoading, setHeadroomActionLoading] = useState(false);
-  const [headroomActionError, setHeadroomActionError] = useState("");
   const [headroomExtras, setHeadroomExtras] = useState({
     version: null,
     extras: { code: false, ml: false },
@@ -251,7 +245,6 @@ export default function TokenSaverClient() {
   });
   const [pendingExtras, setPendingExtras] = useState([]);
   const [extrasActionLoading, setExtrasActionLoading] = useState(false);
-  const [extrasActionError, setExtrasActionError] = useState("");
   const [removingExtra, setRemovingExtra] = useState(null);
   const [installLog, setInstallLog] = useState("");
   const [extrasConfirm, setExtrasConfirm] = useState(null);
@@ -277,7 +270,6 @@ export default function TokenSaverClient() {
   const [pxpipeHealth, setPxpipeHealth] = useState(null);
   const [showPxpipeModal, setShowPxpipeModal] = useState(false);
   const [pxpipeActionLoading, setPxpipeActionLoading] = useState(false);
-  const [pxpipeActionError, setPxpipeActionError] = useState("");
   const [locale, setLocale] = useState("en");
 
   const { copied, copy } = useCopyToClipboard();
@@ -389,7 +381,6 @@ export default function TokenSaverClient() {
   }, []);
 
   const saveHeadroom = async (patch, approve = false) => {
-    setHeadroomActionError("");
     setHeadroomSaving(true);
     try {
       const response = await fetch(approve ? "/api/headroom/status" : "/api/settings", {
@@ -402,7 +393,7 @@ export default function TokenSaverClient() {
       if (!approve) setHeadroomEnabled(!!data.headroomEnabled);
       if (approve || "headroomUrl" in patch) await refreshHeadroomStatus();
     } catch (error) {
-      setHeadroomActionError(error.message);
+      toast.error(error.message);
       if (approve) await refreshHeadroomStatus();
     } finally {
       setHeadroomSaving(false);
@@ -419,7 +410,6 @@ export default function TokenSaverClient() {
   };
 
   const handleHeadroomStart = useCallback(async () => {
-    setHeadroomActionError("");
     setHeadroomActionLoading(true);
     try {
       const res = await fetch("/api/headroom/start", { method: "POST" });
@@ -427,7 +417,7 @@ export default function TokenSaverClient() {
       if (!res.ok) throw new Error(data.error || "Failed to start proxy");
       await refreshHeadroomStatus();
     } catch (e) {
-      setHeadroomActionError(e.message);
+      toast.error(e.message);
     } finally {
       setHeadroomActionLoading(false);
     }
@@ -478,7 +468,6 @@ export default function TokenSaverClient() {
   const installExtrasConfirmed = useCallback(async () => {
     if (pendingExtras.length === 0) return;
     setExtrasActionLoading(true);
-    setExtrasActionError("");
     startLogPolling();
     try {
       const res = await fetch("/api/headroom/extras", {
@@ -495,7 +484,7 @@ export default function TokenSaverClient() {
       }));
       setPendingExtras([]);
     } catch (e) {
-      setExtrasActionError(e.message);
+      toast.error(e.message);
     } finally {
       stopLogPolling();
       setExtrasActionLoading(false);
@@ -504,7 +493,6 @@ export default function TokenSaverClient() {
 
   const removeExtraConfirmed = useCallback(async (extra) => {
     setRemovingExtra(extra);
-    setExtrasActionError("");
     startLogPolling();
     try {
       const res = await fetch("/api/headroom/extras", {
@@ -520,7 +508,7 @@ export default function TokenSaverClient() {
         extras: data.extras || s.extras,
       }));
     } catch (e) {
-      setExtrasActionError(e.message);
+      toast.error(e.message);
     } finally {
       stopLogPolling();
       setRemovingExtra(null);
@@ -556,7 +544,6 @@ export default function TokenSaverClient() {
   // Toggle an extra's active state (persist setting), then restart the proxy so
   // the new --code-aware / --disable-kompress flags take effect.
   const toggleExtraActive = useCallback(async (extra, value) => {
-    setExtrasActionError("");
     if (extra === "code") setCodeAware(value);
     if (extra === "ml") setKompress(value);
     const key = extra === "code" ? "headroomCodeAware" : "headroomKompress";
@@ -569,7 +556,7 @@ export default function TokenSaverClient() {
       if (!res.ok) throw new Error(data.error || "Restart failed");
       await refreshHeadroomStatus();
     } catch (e) {
-      setExtrasActionError(e.message);
+      toast.error(e.message);
     } finally {
       setRestartingProxy(false);
     }
@@ -620,7 +607,6 @@ export default function TokenSaverClient() {
 
   const pxpipeAction = useCallback(
     async (endpoint) => {
-      setPxpipeActionError("");
       setPxpipeActionLoading(true);
       try {
         const res = await fetch(`/api/pxpipe/${endpoint}`, { method: "POST" });
@@ -629,7 +615,7 @@ export default function TokenSaverClient() {
         await refreshPxpipeStatus();
         await runPxpipeHealth();
       } catch (e) {
-        setPxpipeActionError(e.message);
+        toast.error(e.message);
       } finally {
         setPxpipeActionLoading(false);
       }
@@ -789,8 +775,8 @@ export default function TokenSaverClient() {
             <p className="text-sm text-text-muted mt-1">
               Compress prompts via /v1/compress before routing to the model
             </p>
-            {(headroomWarning || headroomActionError) && (
-              <p role="status" className="text-sm text-warning mt-1">{headroomActionError || headroomWarning}</p>
+            {headroomWarning && (
+              <p role="status" className="text-sm text-warning mt-1">{headroomWarning}</p>
             )}
           </div>
           <Toggle
@@ -881,9 +867,6 @@ export default function TokenSaverClient() {
                 </button>
               )}
             </div>
-            {extrasActionError && (
-              <p className="text-xs text-error mt-1">{extrasActionError}</p>
-            )}
             {restartingProxy && (
               <p className="text-xs text-text-muted mt-1">Restarting proxy…</p>
             )}
@@ -1115,7 +1098,6 @@ export default function TokenSaverClient() {
             <Input
               value={headroomUrl}
               onChange={(e) => {
-                setHeadroomActionError("");
                 setHeadroomUrl(e.target.value);
               }}
               disabled={headroomBusy}
@@ -1203,14 +1185,10 @@ export default function TokenSaverClient() {
               </p>
             </div>
           )}
-          {headroomActionError && (
-            <p className="text-sm text-warning">{headroomActionError}</p>
-          )}
           <div className="flex gap-2">
             <Button
               disabled={headroomBusy}
               onClick={() => {
-                setHeadroomActionError("");
                 refreshHeadroomStatus();
               }}
               variant="ghost"
@@ -1319,9 +1297,6 @@ export default function TokenSaverClient() {
               Requests smaller than this bypass PXPIPE and are sent as-is.
             </p>
           </div>
-          {pxpipeActionError && (
-            <p className="text-sm text-warning">{pxpipeActionError}</p>
-          )}
           <div className="flex gap-2">
             <Button
               onClick={() => refreshPxpipeStatus().then(runPxpipeHealth)}

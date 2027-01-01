@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useCallback } from "react";
 import { Card, Button, Badge, Input, Modal } from "@/shared/components";
 
@@ -16,8 +17,6 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
   const [sudoPassword, setSudoPassword] = useState("");
   const [selectedApiKey, setSelectedApiKey] = useState(() => apiKeys?.[0]?.key || "");
   const [pendingAction, setPendingAction] = useState(null);
-  const [modalError, setModalError] = useState(null);
-  const [actionError, setActionError] = useState(null);
   const [mitmRouterBaseUrl, setMitmRouterBaseUrl] = useState(DEFAULT_MITM_ROUTER_BASE);
   const [port443Conflict, setPort443Conflict] = useState(null);
 
@@ -50,7 +49,6 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
   }, [fetchStatus]);
 
   const handleAction = (action) => {
-    setActionError(null);
     // Wait for status to load before deciding whether to show sudo modal
     if (!status) return;
     if (canRunWithoutPassword) {
@@ -58,13 +56,11 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
     } else {
       setPendingAction(action);
       setShowPasswordModal(true);
-      setModalError(null);
     }
   };
 
   const doAction = async (action, password, forceKillPort443 = false) => {
     setLoading(true);
-    setActionError(null);
     try {
       let res;
       if (action === "trust-cert") {
@@ -101,7 +97,7 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
           setPort443Conflict({ owner: data.portOwner, password });
           return;
         }
-        setActionError(data.error || `Failed to ${action} MITM server`);
+        toast.error(data.error || `Failed to ${action} MITM server`);
         return;
       }
       setShowPasswordModal(false);
@@ -109,7 +105,7 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
       setPort443Conflict(null);
       await fetchStatus();
     } catch (e) {
-      setActionError(e.message || "Network error");
+      toast.error(e.message || "Network error");
     } finally {
       setLoading(false);
       setPendingAction(null);
@@ -123,7 +119,7 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
 
   const handleConfirmPassword = () => {
     if (!sudoPassword.trim()) {
-      setModalError("Sudo password is required");
+      toast.error("Sudo password is required");
       return;
     }
     doAction(pendingAction, sudoPassword);
@@ -247,12 +243,6 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
           </div>
 
           {/* Action error */}
-          {actionError && (
-            <div className="flex items-start gap-2 px-2 py-1.5 rounded text-xs bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
-              <span className="material-symbols-outlined text-[14px] mt-0.5 shrink-0">error</span>
-              <span>{actionError}</span>
-            </div>
-          )}
 
           {/* Windows admin warning */}
           {serverIsWindows && !isAdmin && (
@@ -266,12 +256,12 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
 
       <Modal
         isOpen={showPasswordModal}
-        onClose={() => { setShowPasswordModal(false); setSudoPassword(""); setModalError(null); }}
+        onClose={() => { setShowPasswordModal(false); setSudoPassword("");  }}
         title="Sudo Password Required"
         size="sm"
         footer={
           <>
-            <Button variant="ghost" size="sm" onClick={() => { setShowPasswordModal(false); setSudoPassword(""); setModalError(null); }} disabled={loading}>
+            <Button variant="ghost" size="sm" onClick={() => { setShowPasswordModal(false); setSudoPassword("");  }} disabled={loading}>
               Cancel
             </Button>
             <Button variant="primary" size="sm" onClick={handleConfirmPassword} loading={loading}>
@@ -294,12 +284,6 @@ export default function MitmServerCard({ apiKeys, cloudEnabled, onStatusChange }
             onChange={(e) => setSudoPassword(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !loading) handleConfirmPassword(); }}
           />
-          {modalError && (
-            <div role="alert" className="flex items-center gap-2 px-2 py-1.5 rounded text-xs bg-red-500/10 text-red-700 dark:text-red-400">
-              <span aria-hidden="true" className="material-symbols-outlined text-[14px]">error</span>
-              <span>{modalError}</span>
-            </div>
-          )}
         </div>
       </Modal>
 

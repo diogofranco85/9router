@@ -101,6 +101,7 @@ describe("Bifrost webhook events", () => {
       permDashboard: true,
       permChat: true,
       permApi: false,
+      bifrostRoles: ["dashboard", "chat"],
     });
   });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { Button, Input, Modal } from "@/shared/components";
@@ -21,7 +22,6 @@ export default function UsageCredentialModal({
     return initial;
   });
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
   const fields = credential?.fields || [];
 
   const handleSave = async () => {
@@ -31,7 +31,7 @@ export default function UsageCredentialModal({
       const value = (values[field.key] || "").trim();
       if (!value) {
         if (field.required) {
-          setError(`${field.label} is required.`);
+          toast.error(`${field.label} is required.`);
           return;
         }
         continue;
@@ -39,12 +39,11 @@ export default function UsageCredentialModal({
       providerSpecificData[field.key] = value;
     }
     if (Object.keys(providerSpecificData).length === 0) {
-      setError("Enter a value to save.");
+      toast.error("Enter a value to save.");
       return;
     }
 
     setSaving(true);
-    setError(null);
     try {
       const res = await fetch(`/api/providers/${connection.id}`, {
         method: "PUT",
@@ -53,13 +52,13 @@ export default function UsageCredentialModal({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        setError(data?.error || `Save failed (HTTP ${res.status}).`);
+        toast.error(data?.error || `Save failed (HTTP ${res.status}).`);
         return;
       }
       onSaved?.();
       onClose?.();
     } catch {
-      setError("Save failed. Check that the gateway is reachable.");
+      toast.error("Save failed. Check that the gateway is reachable.");
     } finally {
       setSaving(false);
     }
@@ -103,7 +102,6 @@ export default function UsageCredentialModal({
             required={field.required}
           />
         ))}
-        {error && <p className="text-xs text-red-500">{error}</p>}
         {credential?.helpUrl && (
           <a
             href={credential.helpUrl}

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import { Card, Modal } from "@/shared/components";
 import { AI_PROVIDERS, getProviderAlias } from "@/shared/constants/providers";
@@ -99,7 +100,6 @@ export function TtsExampleCard({ providerId }) {
   const [downloadUrl, setDownloadUrl]   = useState("");
   const [jsonResponse, setJsonResponse] = useState(null); // Store JSON response
   const [running, setRunning]           = useState(false);
-  const [error, setError]               = useState("");
   const [latency, setLatency]           = useState(null);
   const { copied: copiedCurl, copy: copyCurl } = useCopyToClipboard();
 
@@ -108,7 +108,6 @@ export function TtsExampleCard({ providerId }) {
   const [languages, setLanguages]           = useState([]);
   const [modalLoading, setModalLoading]     = useState(false);
   const [modalSearch, setModalSearch]       = useState("");
-  const [modalError, setModalError]         = useState("");
   const [byLang, setByLang]                 = useState({});
   // Language hint (e.g. Gemini/MiMo): guides the spoken language without affecting voice selection
   const [languageHint, setLanguageHint]     = useState("");
@@ -198,7 +197,6 @@ export function TtsExampleCard({ providerId }) {
   const openModal = async () => {
     setModalOpen(true);
     setModalSearch("");
-    setModalError("");
     if (languages.length) return; // already loaded
     setModalLoading(true);
     try {
@@ -219,12 +217,12 @@ export function TtsExampleCard({ providerId }) {
           : `/api/media-providers/tts/voices?provider=${providerId === "local-device" ? "local-device" : "edge-tts"}`;
         const r = await fetch(url);
         const d = await r.json();
-        if (d.error) { setModalError(d.error); return; }
+        if (d.error) { toast.error(d.error); return; }
         setLanguages(d.languages || []);
         setByLang(d.byLang || {});
       }
     } catch (e) {
-      setModalError(e.message);
+      toast.error(e.message);
     } finally {
       setModalLoading(false);
     }
@@ -291,7 +289,6 @@ export function TtsExampleCard({ providerId }) {
   const handleRun = async () => {
     if (!input.trim() || !modelFull) return;
     setRunning(true);
-    setError("");
     setAudioUrl("");
     setDownloadUrl("");
     setJsonResponse(null);
@@ -308,7 +305,7 @@ export function TtsExampleCard({ providerId }) {
       setLatency(Date.now() - start);
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        setError(d?.error?.message || d?.error || `HTTP ${res.status}`);
+        toast.error(d?.error?.message || d?.error || `HTTP ${res.status}`);
         return;
       }
       
@@ -334,7 +331,7 @@ export function TtsExampleCard({ providerId }) {
         setDownloadUrl(objUrl);
       }
     } catch (e) {
-      setError(e.message || "Network error");
+      toast.error(e.message || "Network error");
     } finally {
       setRunning(false);
     }
@@ -598,7 +595,7 @@ export function TtsExampleCard({ providerId }) {
                 <button
                   onClick={handleRun}
                   disabled={running || !input.trim() || !modelFull}
-                  className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-[#e56a4a] text-white text-xs font-medium hover:bg-[#c24a2f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-primary text-[#080b04] text-xs font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span className="material-symbols-outlined text-[14px]" style={running ? { animation: "spin 1s linear infinite" } : undefined}>
                     play_arrow
@@ -610,7 +607,6 @@ export function TtsExampleCard({ providerId }) {
             <pre className="bg-sidebar rounded-lg px-3 py-2.5 text-xs font-mono text-text-main overflow-x-auto whitespace-pre-wrap break-all">{curlSnippet}</pre>
           </div>
 
-          {error && <p className="text-xs text-red-500 break-words">{error}</p>}
 
           {/* Audio player */}
           {audioUrl ? (
@@ -670,7 +666,6 @@ export function TtsExampleCard({ providerId }) {
             className="w-full px-3 py-2 text-sm border border-border rounded-[12px] lg-inset focus:outline-none focus:border-primary"
           />
           <div className="max-h-[50vh] overflow-y-auto">
-            {modalError && <p role="alert" className="text-xs text-red-700 dark:text-red-400 px-2 py-1">{modalError}</p>}
             {modalLoading ? (
               <p className="text-xs text-text-muted px-2 py-3">Loading...</p>
             ) : (

@@ -1,10 +1,11 @@
+import { IA_GATEWAY_VERSION } from "@/version";
 import pkg from "../../../package.json" with { type: "json" };
 
 // App configuration
 export const APP_CONFIG = {
-  name: "9Router Proxy",
+  name: "Frani AI Gateway",
   description: "AI Infrastructure Management",
-  version: pkg.version,
+  version: IA_GATEWAY_VERSION,
 };
 
 // GitHub configuration

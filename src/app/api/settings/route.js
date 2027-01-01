@@ -5,6 +5,7 @@ import { getDashboardAuthSession, isPasswordSession, setDashboardAuthCookie } fr
 import { isLocalDashboardRequest, requireDashboardApiAccess } from "@/dashboardGuard";
 import { OidcConfigError, prepareOidcUpdate } from "@/lib/auth/oidc";
 import { applyOutboundProxyEnv } from "@/lib/network/outboundProxy";
+import { WORKSPACE_LAYOUTS, WORKSPACE_THEMES } from "@/shared/utils/workspaceTheme.js";
 import { resetComboRotation } from "open-sse/services/combo.js";
 import bcrypt from "bcryptjs";
 
@@ -107,6 +108,12 @@ export async function PATCH(request) {
     if ((body.customPromptEnabled !== undefined && typeof body.customPromptEnabled !== "boolean") ||
         (body.customPrompt !== undefined && typeof body.customPrompt !== "string")) {
       return NextResponse.json({ error: "Invalid custom prompt settings" }, { status: 400 });
+    }
+    if (body.workspaceTheme !== undefined && !WORKSPACE_THEMES.includes(body.workspaceTheme)) {
+      return NextResponse.json({ error: "Invalid workspace theme" }, { status: 400, headers: SETTINGS_RESPONSE_HEADERS });
+    }
+    if (body.workspaceLayout !== undefined && !WORKSPACE_LAYOUTS.includes(body.workspaceLayout)) {
+      return NextResponse.json({ error: "Invalid workspace layout" }, { status: 400, headers: SETTINGS_RESPONSE_HEADERS });
     }
 
     // Strip protected secrets before any internal handling sets them

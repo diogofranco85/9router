@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { Modal, Button, Input } from "@/shared/components";
@@ -13,7 +14,6 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
   const [machineId, setMachineId] = useState("");
   const [refreshToken, setRefreshToken] = useState("");
   const [dpopJwk, setDpopJwk] = useState(null);
-  const [error, setError] = useState(null);
   const [importing, setImporting] = useState(false);
   const [autoDetecting, setAutoDetecting] = useState(false);
   const [autoDetected, setAutoDetected] = useState(false);
@@ -21,7 +21,6 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
 
   const runAutoDetect = async () => {
     setAutoDetecting(true);
-    setError(null);
     setAutoDetected(false);
     setWindowsManual(false);
 
@@ -38,10 +37,10 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
       } else if (data.windowsManual) {
         setWindowsManual(true);
       } else {
-        setError(data.error || "Could not auto-detect tokens");
+        toast.error(data.error || "Could not auto-detect tokens");
       }
     } catch (err) {
-      setError("Failed to auto-detect tokens");
+      toast.error("Failed to auto-detect tokens");
     } finally {
       setAutoDetecting(false);
     }
@@ -55,17 +54,16 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
 
   const handleImportToken = async () => {
     if (!accessToken.trim()) {
-      setError("Please enter an access token");
+      toast.error("Please enter an access token");
       return;
     }
 
     if (!machineId.trim()) {
-      setError("Please enter a machine ID");
+      toast.error("Please enter a machine ID");
       return;
     }
 
     setImporting(true);
-    setError(null);
 
     try {
       const res = await fetch("/api/oauth/cursor/import", {
@@ -88,7 +86,7 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
       onSuccess?.();
       onClose();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setImporting(false);
     }
@@ -146,7 +144,7 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
             )}
 
             {/* Info message if not auto-detected */}
-            {!autoDetected && !windowsManual && !error && (
+            {!autoDetected && !windowsManual && (
               <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
                 <div className="flex gap-2">
                   <span className="material-symbols-outlined text-blue-600 dark:text-blue-400">info</span>
@@ -185,11 +183,6 @@ export default function CursorAuthModal({ isOpen, onSuccess, onClose }) {
             </div>
 
             {/* Error Display */}
-            {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
-                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-              </div>
-            )}
 
             {/* Action Buttons */}
             <div className="flex gap-2">

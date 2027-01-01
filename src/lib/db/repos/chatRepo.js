@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { getPrisma } from "../client.js";
 import { asJson, toDate, toIso } from "../helpers/dates.js";
+import { mergePersistedChatMessages } from "../../chatSessionMessages.js";
 
 const CONTEXT_LIMIT_DEFAULT = 20;
 const CONTEXT_LIMIT_MAX = 50;
@@ -117,7 +118,9 @@ export async function updateChatSession(id, data = {}) {
     ...current,
     ...data,
     id: current.id,
-    messages: data.messages !== undefined ? normalizeMessages(data.messages) : current.messages,
+    messages: data.messages !== undefined
+      ? normalizeMessages(mergePersistedChatMessages(current.messages, data.messages))
+      : current.messages,
     ownerUserId: data.ownerUserId !== undefined ? data.ownerUserId : current.ownerUserId,
     sharedFromUserId: data.sharedFromUserId !== undefined ? data.sharedFromUserId : current.sharedFromUserId,
     sharedFromEmail: data.sharedFromEmail !== undefined ? data.sharedFromEmail : current.sharedFromEmail,
@@ -141,6 +144,11 @@ export async function upsertChatSession(data = {}) {
 
 export async function deleteChatSession(id) {
   const prisma = await getPrisma();
+  try {
+    await prisma.chatShareLink.deleteMany({ where: { sourceSessionId: id } });
+  } catch {
+    // Share snapshots are removed with the session when the collection exists.
+  }
   try {
     await prisma.chatSession.delete({ where: { id } });
     return true;

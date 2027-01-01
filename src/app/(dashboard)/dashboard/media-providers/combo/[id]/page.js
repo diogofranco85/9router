@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useParams, notFound, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -57,7 +58,6 @@ export default function ComboDetailPage() {
   const [logs, setLogs] = useState([]);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
-  const [testError, setTestError] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [connections, setConnections] = useState([]);
   const [modelAliases, setModelAliases] = useState({});
@@ -107,7 +107,7 @@ export default function ComboDetailPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
     });
-    if (!res.ok) { const err = await res.json(); alert(err.error || "Failed to save"); return false; }
+    if (!res.ok) { const err = await res.json(); toast.error(err.error || "Failed to save"); return false; }
     return true;
   };
 
@@ -172,7 +172,6 @@ export default function ComboDetailPage() {
   const handleTest = async () => {
     setTesting(true);
     setTestResult(null);
-    setTestError("");
     if (testResult?.audioUrl) { try { URL.revokeObjectURL(testResult.audioUrl); } catch {} }
     if (testResult?.imageUrl?.startsWith("blob:")) { try { URL.revokeObjectURL(testResult.imageUrl); } catch {} }
     const start = Date.now();
@@ -185,7 +184,7 @@ export default function ComboDetailPage() {
       const latencyMs = Date.now() - start;
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        setTestError(d?.error?.message || d?.error || `HTTP ${res.status}`);
+        toast.error(d?.error?.message || d?.error || `HTTP ${res.status}`);
         setTestResult({ json: JSON.stringify(d, null, 2), latencyMs });
         return;
       }
@@ -210,7 +209,7 @@ export default function ComboDetailPage() {
         : (first?.url || "");
       setTestResult({ json: JSON.stringify(maskB64(data), null, 2), imageUrl, latencyMs });
     } catch (e) {
-      setTestError(e.message || "Network error");
+      toast.error(e.message || "Network error");
     }
     setTesting(false);
   };
@@ -341,9 +340,6 @@ export default function ComboDetailPage() {
           <pre className="text-xs font-mono bg-black/[0.03] dark:bg-white/[0.03] p-3 rounded-lg overflow-x-auto whitespace-pre-wrap break-all">
             {curlExample}
           </pre>
-          {testError && (
-            <p className="mt-3 text-xs text-red-500 break-words">{testError}</p>
-          )}
           {testResult && (
             <div className="mt-3 flex flex-col gap-3">
               {testResult.latencyMs != null && (

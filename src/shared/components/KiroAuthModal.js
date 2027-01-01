@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { Modal, Button, Input } from "@/shared/components";
@@ -16,7 +17,6 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
   const [cliProxyJson, setCliProxyJson] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [apiKeyRegion, setApiKeyRegion] = useState("us-east-1");
-  const [error, setError] = useState(null);
   const [importing, setImporting] = useState(false);
   const [autoDetecting, setAutoDetecting] = useState(false);
   const [autoDetected, setAutoDetected] = useState(false);
@@ -28,7 +28,6 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
 
     const autoDetect = async () => {
       setAutoDetecting(true);
-      setError(null);
       setAutoDetected(false);
       setIdcCredentials(null);
 
@@ -50,10 +49,10 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
             });
           }
         } else {
-          setError(data.error || "Could not auto-detect token");
+          toast.error(data.error || "Could not auto-detect token");
         }
       } catch (err) {
-        setError("Failed to auto-detect token");
+        toast.error("Failed to auto-detect token");
       } finally {
         setAutoDetecting(false);
       }
@@ -64,22 +63,19 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
 
   const handleMethodSelect = (method) => {
     setSelectedMethod(method);
-    setError(null);
   };
 
   const handleBack = () => {
     setSelectedMethod(null);
-    setError(null);
   };
 
   const handleImportToken = async () => {
     if (!refreshToken.trim()) {
-      setError("Please enter a refresh token");
+      toast.error("Please enter a refresh token");
       return;
     }
 
     setImporting(true);
-    setError(null);
 
     try {
       const res = await fetch("/api/oauth/kiro/import", {
@@ -100,7 +96,7 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
       // Success - notify parent to refresh connections
       onMethodSelect("import");
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setImporting(false);
     }
@@ -108,12 +104,11 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
 
   const handleImportCliProxyJson = async () => {
     if (!cliProxyJson.trim()) {
-      setError("Please paste CLIProxyAPI auth JSON");
+      toast.error("Please paste CLIProxyAPI auth JSON");
       return;
     }
 
     setImporting(true);
-    setError(null);
 
     try {
       const res = await fetch("/api/oauth/kiro/import-cli-proxy", {
@@ -130,7 +125,7 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
 
       onMethodSelect("import-cli-proxy");
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setImporting(false);
     }
@@ -138,7 +133,7 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
 
   const handleIdcContinue = () => {
     if (!idcStartUrl.trim()) {
-      setError("Please enter your IDC start URL");
+      toast.error("Please enter your IDC start URL");
       return;
     }
     onMethodSelect("idc", { startUrl: idcStartUrl.trim(), region: idcRegion });
@@ -146,12 +141,11 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
 
   const handleApiKeyImport = async () => {
     if (!apiKey.trim()) {
-      setError("Please enter an API key");
+      toast.error("Please enter an API key");
       return;
     }
 
     setImporting(true);
-    setError(null);
 
     try {
       const res = await fetch("/api/oauth/kiro/api-key", {
@@ -172,7 +166,7 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
       // Success - notify parent to refresh connections
       onMethodSelect("api-key");
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setImporting(false);
     }
@@ -339,9 +333,6 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
               </p>
             </div>
 
-            {error && (
-              <p className="text-sm text-red-600">{error}</p>
-            )}
 
             <div className="flex gap-2">
               <Button onClick={handleIdcContinue} fullWidth>
@@ -394,11 +385,6 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
               </p>
             </div>
 
-            {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
-                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-              </div>
-            )}
 
             <div className="flex gap-2">
               <Button onClick={handleApiKeyImport} fullWidth disabled={importing || !apiKey.trim()}>
@@ -501,7 +487,7 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
                 )}
 
                 {/* Info message if not auto-detected */}
-                {!autoDetected && !error && (
+                {!autoDetected && (
                   <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
                     <div className="flex gap-2">
                       <span className="material-symbols-outlined text-blue-600 dark:text-blue-400">info</span>
@@ -524,11 +510,6 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
                   />
                 </div>
 
-                {error && (
-                  <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
-                    <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-                  </div>
-                )}
 
                 <div className="flex gap-2">
                   <Button onClick={handleImportToken} fullWidth disabled={importing || !refreshToken.trim()}>
@@ -567,11 +548,6 @@ export default function KiroAuthModal({ isOpen, onMethodSelect, onClose }) {
               />
             </div>
 
-            {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
-                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-              </div>
-            )}
 
             <div className="flex gap-2">
               <Button onClick={handleImportCliProxyJson} fullWidth disabled={importing || !cliProxyJson.trim()}>

@@ -4,6 +4,7 @@ import {
   updateChatSession,
   upsertChatSession,
   deleteChatSession,
+  deleteChatShareLinksForSession,
 } from "@/lib/localDb";
 import { getAccessSession, PERMS, hasPerm } from "@/lib/auth/accessControl";
 
@@ -93,6 +94,7 @@ export async function DELETE(_request, { params }) {
     if (!existing || !canAccessSession(access, existing)) {
       return NextResponse.json({ error: "Chat session not found" }, { status: 404 });
     }
+    await deleteChatShareLinksForSession(id);
     const success = await deleteChatSession(id);
     if (!success) {
       return NextResponse.json({ error: "Chat session not found" }, { status: 404 });

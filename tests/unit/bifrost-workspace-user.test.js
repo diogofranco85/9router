@@ -55,6 +55,7 @@ describe("Bifrost workspace user", () => {
     expect(created.permDashboard).toBe(true);
     expect(created.permChat).toBe(true);
     expect(created.permApi).toBe(true);
+    expect(created.bifrostRoles).toEqual(["user"]);
     expect(created.tenantId).not.toBe("ten-shared");
     expect(created.tenantSlug).not.toBe("acme");
     expect(isGeneratedWorkspaceTenant(created)).toBe(true);

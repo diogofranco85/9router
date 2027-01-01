@@ -49,6 +49,7 @@ describe("Bifrost permissions", () => {
   it("sends a signed-in user without dashboard or chat to Accounts", () => {
     expect(destinationForBifrostPermissions({ dashboard: false, chat: false, api: false })).toBe("/account");
     expect(destinationForBifrostPermissions({ dashboard: false, chat: true, api: false })).toBe("/chat");
-    expect(destinationForBifrostPermissions({ dashboard: true, chat: false, api: false })).toBe("/dashboard");
+    expect(destinationForBifrostPermissions({ dashboard: true, chat: false, api: false })).toBe("/workspace");
+    expect(destinationForBifrostPermissions({ admin: true, dashboard: true, chat: false, api: false })).toBe("/dashboard");
   });
 });

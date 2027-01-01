@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useRef } from "react";
 import { getDefaultPricing, formatCost } from "open-sse/providers/pricing.js";
 import { useDialogBehavior } from "./Modal";
@@ -65,11 +66,11 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
         onClose();
       } else {
         const error = await response.json();
-        alert(`Failed to save pricing: ${error.error}`);
+        toast.error(`Failed to save pricing: ${error.error}`);
       }
     } catch (error) {
       console.error("Failed to save pricing:", error);
-      alert("Failed to save pricing");
+      toast.error("Failed to save pricing");
     } finally {
       setSaving(false);
     }
@@ -86,7 +87,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
       }
     } catch (error) {
       console.error("Failed to reset pricing:", error);
-      alert("Failed to reset pricing");
+      toast.error("Failed to reset pricing");
     }
   };
 
@@ -212,7 +213,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
             <button
               type="button"
               onClick={handleSave}
-              className="px-4 py-2 text-sm bg-[#e56a4a] text-white rounded hover:bg-[#c24a2f] transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-sm bg-primary text-[#080b04] rounded hover:bg-primary-hover transition-colors disabled:opacity-50"
               disabled={saving}
             >
               {saving ? "Saving..." : "Save Changes"}

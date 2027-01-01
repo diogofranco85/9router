@@ -99,17 +99,26 @@ function clientHasModelField(client, model, field) {
   return Array.isArray(fields) && fields.some((item) => item?.name === field);
 }
 
+/** After prisma generate + HMR, a cached client may lack newly added fields. */
+export function prismaClientNeedsRefresh(client) {
+  if (!client) return true;
+  return (
+    typeof client.user?.findMany !== "function" ||
+    typeof client.project?.findMany !== "function" ||
+    typeof client.chatShare?.findMany !== "function" ||
+    typeof client.chatShareLink?.findMany !== "function" ||
+    typeof client.chatUserPreference?.findUnique !== "function" ||
+    !clientHasUserField(client, "bifrostUserId") ||
+    !clientHasUserField(client, "bifrostRoles") ||
+    !clientHasModelField(client, "ProviderConnection", "tenantId") ||
+    !clientHasModelField(client, "ApiKey", "keyEncrypted")
+  );
+}
+
 /** @returns {Promise<import('./generated/postgres').PrismaClient>} */
 export async function getPrisma() {
   // After prisma generate + HMR, a cached client may lack newly added models (e.g. user, project).
-  if (
-    state.client &&
-    (typeof state.client.user?.findMany !== "function" ||
-      typeof state.client.project?.findMany !== "function" ||
-      typeof state.client.chatShare?.findMany !== "function" ||
-      !clientHasUserField(state.client, "bifrostUserId") ||
-      !clientHasModelField(state.client, "ProviderConnection", "tenantId"))
-  ) {
+  if (state.client && prismaClientNeedsRefresh(state.client)) {
     const stale = state.client;
     state.client = null;
     state.initPromise = null;

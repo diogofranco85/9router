@@ -53,7 +53,7 @@ export {
 export {
   getApiKeys, getApiKeysByUserId, getApiKeyById, getApiKeyByKey,
   createApiKey, updateApiKey, deleteApiKey, validateApiKey,
-  getApiKeyPeriodUsage, getUserPeriodUsage,
+  getApiKeyPeriodUsage, getUserPeriodUsage, revealApiKeyById, storedApiKeyValue,
 } from "./repos/apiKeysRepo.js";
 
 // Combos
@@ -74,6 +74,14 @@ export {
 export {
   getChatSharesForUser, getChatShareById, markChatShareRead, shareChatMessage,
 } from "./repos/chatShareRepo.js";
+
+export {
+  createChatShareLink, getPublicChatShare, deleteChatShareLinksForSession,
+} from "./repos/chatShareLinkRepo.js";
+
+export {
+  getChatUserPreference, saveChatUserPreference,
+} from "./repos/chatUserPreferenceRepo.js";
 
 // Aliases (model + custom + mitm)
 export {

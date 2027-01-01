@@ -16,7 +16,7 @@
  * The placeholder "sk_9router" is NEVER written; it was never a real key.
  */
 
-import { getApiKeys, getApiKeyByKey } from "@/lib/db/index.js";
+import { getApiKeys, getApiKeyByKey, revealApiKeyById } from "@/lib/db/index.js";
 
 // Match dashboard keys by ID, never by a potentially ambiguous masked suffix.
 export async function describeCliKey(key) {
@@ -42,7 +42,8 @@ export async function resolveCliApiKey(callerKey) {
   try {
     const keys = await getApiKeys();
     const active = keys.find((k) => k.isActive);
-    return active?.key || "";
+    if (!active?.id) return "";
+    return (await revealApiKeyById(active.id)) || "";
   } catch {
     return "";
   }

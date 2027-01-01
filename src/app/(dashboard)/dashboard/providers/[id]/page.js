@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -59,7 +60,6 @@ export default function ProviderDetailPage() {
   const [showXiaomiMimoModal, setShowXiaomiMimoModal] = useState(false);
   const [showIFlowCookieModal, setShowIFlowCookieModal] = useState(false);
   const [showAddApiKeyModal, setShowAddApiKeyModal] = useState(false);
-  const [addConnectionError, setAddConnectionError] = useState("");
   const [showBulkImportCodex, setShowBulkImportCodex] = useState(false);
   const [showBulkImportGrokCli, setShowBulkImportGrokCli] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -124,12 +124,10 @@ export default function ProviderDetailPage() {
       openOAuthConnection();
       return;
     }
-    setAddConnectionError("");
     setShowAddApiKeyModal(true);
   };
 
   const triggerApiKeyConnection = () => {
-    setAddConnectionError("");
     setShowAddApiKeyModal(true);
   };
 
@@ -555,7 +553,7 @@ export default function ProviderDetailPage() {
         await fetchAliases();
       } else {
         const data = await res.json();
-        alert(data.error || "Failed to set alias");
+        toast.error(data.error || "Failed to set alias");
       }
     } catch (error) {
       console.log("Error setting alias:", error);
@@ -589,7 +587,7 @@ export default function ProviderDetailPage() {
         if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("customModelChanged"));
       } else {
         const data = await res.json();
-        alert(data.error || "Failed to add custom model");
+        toast.error(data.error || "Failed to add custom model");
       }
     } catch (error) {
       console.log("Error adding custom model:", error);
@@ -614,7 +612,7 @@ export default function ProviderDetailPage() {
     if (importingQoderModels) return;
     const activeConnection = connections.find((conn) => conn.isActive !== false);
     if (!activeConnection) {
-      alert(translate("Please add an active Qoder connection first"));
+      toast.error(translate("Please add an active Qoder connection first"));
       return;
     }
 
@@ -623,12 +621,12 @@ export default function ProviderDetailPage() {
       const res = await fetch(`/api/providers/${activeConnection.id}/models`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || translate("Failed to fetch models"));
+        toast.error(data.error || translate("Failed to fetch models"));
         return;
       }
       const models = data.models || [];
       if (models.length === 0) {
-        alert(translate("No models returned"));
+        toast.info(translate("No models returned"));
         return;
       }
 
@@ -648,7 +646,7 @@ export default function ProviderDetailPage() {
         }
         await fetchCustomModels();
         window.dispatchEvent(new CustomEvent("customModelChanged"));
-        alert(translate("Successfully updated") + ` ${models.length} ` + translate("models"));
+        toast.success(translate("Successfully updated") + ` ${models.length} ` + translate("models"));
         return;
       }
 
@@ -672,13 +670,13 @@ export default function ProviderDetailPage() {
       }
       
       if (importedCount === 0) {
-        alert(translate("All models already exist, no new models added"));
+        toast.info(translate("All models already exist, no new models added"));
       } else {
-        alert(translate("Successfully added") + ` ${importedCount} ` + translate("models"));
+        toast.success(translate("Successfully added") + ` ${importedCount} ` + translate("models"));
       }
     } catch (error) {
       console.log("Error importing Qoder models:", error);
-      alert(translate("Error fetching models") + ": " + error.message);
+      toast.error(translate("Error fetching models") + ": " + error.message);
     } finally {
       setImportingQoderModels(false);
     }
@@ -689,7 +687,7 @@ export default function ProviderDetailPage() {
     if (importingClineModels) return;
     const activeConnection = connections.find((conn) => conn.isActive !== false);
     if (!activeConnection) {
-      alert(translate("Please add an active Cline connection first"));
+      toast.error(translate("Please add an active Cline connection first"));
       return;
     }
     setImportingClineModels(true);
@@ -697,12 +695,12 @@ export default function ProviderDetailPage() {
       const res = await fetch(`/api/providers/${activeConnection.id}/models`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || translate("Failed to fetch models"));
+        toast.error(data.error || translate("Failed to fetch models"));
         return;
       }
       const models = data.models || [];
       if (models.length === 0) {
-        alert(translate("No models returned"));
+        toast.info(translate("No models returned"));
         return;
       }
       let importedCount = 0;
@@ -719,13 +717,13 @@ export default function ProviderDetailPage() {
         importedCount += 1;
       }
       if (importedCount === 0) {
-        alert(translate("All models already exist, no new models added"));
+        toast.info(translate("All models already exist, no new models added"));
       } else {
-        alert(translate("Successfully added") + ` ${importedCount} ` + translate("models"));
+        toast.success(translate("Successfully added") + ` ${importedCount} ` + translate("models"));
       }
     } catch (error) {
       console.log("Error importing Cline models:", error);
-      alert(translate("Error fetching models") + ": " + error.message);
+      toast.error(translate("Error fetching models") + ": " + error.message);
     } finally {
       setImportingClineModels(false);
     }
@@ -862,7 +860,7 @@ export default function ProviderDetailPage() {
         }
         setConnections(prev => prev.filter(c => !idsToDelete.includes(c.id)));
         setSelectedConnectionIds([]);
-        if (failed > 0) alert(`Deleted ${idsToDelete.length - failed} connection(s), ${failed} failed.`);
+        if (failed > 0) toast.warning(`Deleted ${idsToDelete.length - failed} connection(s), ${failed} failed.`);
       }
     });
   };
@@ -890,7 +888,6 @@ export default function ProviderDetailPage() {
   };
 
   const handleSaveApiKey = async (formData) => {
-    setAddConnectionError("");
     try {
       const res = await fetch("/api/providers", {
         method: "POST",
@@ -908,13 +905,14 @@ export default function ProviderDetailPage() {
       if (res.ok) {
         await fetchConnections();
         setShowAddApiKeyModal(false);
+        toast.success("Connection saved");
         return;
       }
 
-      setAddConnectionError(data?.error || "Failed to save connection");
+      toast.error(data?.error || "Failed to save connection");
     } catch (error) {
       console.log("Error saving connection:", error);
-      setAddConnectionError("Failed to save connection");
+      toast.error("Failed to save connection");
     }
   };
 
@@ -1043,7 +1041,7 @@ export default function ProviderDetailPage() {
           failed += 1;
         }
       }
-      if (failed > 0) alert(`Updated with ${failed} failed request(s).`);
+      if (failed > 0) toast.warning(`Updated with ${failed} failed request(s).`);
       await fetchConnections();
       setShowBulkProxyModal(false);
     } finally {
@@ -1059,7 +1057,7 @@ export default function ProviderDetailPage() {
   const handleApplyOneToOne = () => {
     const activePools = proxyPools.filter((p) => p.isActive === true);
     if (activePools.length === 0) {
-      alert("No active proxy pools available.");
+      toast.info("No active proxy pools available.");
       return;
     }
     const targets = connections.map((c, i) => ({
@@ -1432,9 +1430,9 @@ export default function ProviderDetailPage() {
           <span className="material-symbols-outlined text-lg">arrow_back</span>
           Back to Providers
         </Link>
-        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-3">
           <div
-            className="flex size-12 shrink-0 items-center justify-center rounded-lg"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg"
             style={{ backgroundColor: `${providerInfo.color}15` }}
           >
             {headerImgError || !getHeaderIconPath() ? (
@@ -1445,10 +1443,10 @@ export default function ProviderDetailPage() {
               <Image
                 src={getHeaderIconPath()}
                 alt={providerInfo.name}
-                width={48}
-                height={48}
-                className="max-h-12 max-w-12 rounded-lg object-contain"
-                sizes="48px"
+                width={36}
+                height={36}
+                className="size-9 rounded-lg object-contain"
+                sizes="36px"
                 onError={() => {
                   markProviderIconMissing(providerInfo.id);
                   setHeaderImgError(true);
@@ -1459,8 +1457,8 @@ export default function ProviderDetailPage() {
             )}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">{providerInfo.name}</h1>
+            <div className="flex items-center gap-x-3 gap-y-1 flex-wrap">
+              <h1 className="truncate text-lg font-semibold tracking-tight sm:text-xl" title={providerInfo.name}>{providerInfo.name}</h1>
               {(providerInfo.notice?.apiKeyUrl || providerInfo.notice?.signupUrl || providerInfo.website) && (
                 <a
                   href={providerInfo.notice?.apiKeyUrl || providerInfo.notice?.signupUrl || providerInfo.website}
@@ -1473,7 +1471,7 @@ export default function ProviderDetailPage() {
                 </a>
               )}
             </div>
-            <p className="text-text-muted">
+            <p className="text-sm text-text-muted">
               {connections.length} connection{connections.length === 1 ? "" : "s"}
             </p>
           </div>
@@ -1519,7 +1517,6 @@ export default function ProviderDetailPage() {
                 size="sm"
                 icon="add"
                 onClick={() => {
-                  setAddConnectionError("");
                   setShowAddApiKeyModal(true);
                 }}
                 className="w-full sm:w-auto"
@@ -1971,12 +1968,10 @@ export default function ProviderDetailPage() {
         authHint={providerInfo?.authHint}
         website={providerInfo?.website}
         proxyPools={proxyPools}
-        error={addConnectionError}
         existingNames={connections.map((c) => c.name).filter(Boolean)}
         onSave={handleSaveApiKey}
         onBulkDone={fetchConnections}
         onClose={() => {
-          setAddConnectionError("");
           setShowAddApiKeyModal(false);
         }}
       />

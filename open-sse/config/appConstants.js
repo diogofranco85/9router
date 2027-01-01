@@ -2,6 +2,7 @@ import { platform, arch, hostname } from "os";
 import { PROVIDERS, PROVIDER_OAUTH } from "./providers.js";
 import { ANTIGRAVITY_IDE_USER_AGENT } from "../providers/shared.js";
 import { createRequire } from "module";
+import { IA_GATEWAY_VERSION } from "@/version.js";
 
 // Nous Portal requires attribution for some API-key models. Use a neutral
 // router identity rather than exposing a credential or claiming another client.
@@ -254,8 +255,7 @@ let _appVersion;
 function getAppPackageVersion() {
   if (_appVersion) return _appVersion;
   try {
-    const require = createRequire(import.meta.url);
-    _appVersion = require("../../package.json").version || "0.0.0";
+    _appVersion = IA_GATEWAY_VERSION || "0.0.0";
   } catch {
     _appVersion = process.env.npm_package_version || "0.0.0";
   }

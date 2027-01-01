@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { applyQoderModelNames } from "@/shared/utils/providerCustomModels";
 
 import { useState, useCallback, useEffect } from "react";
@@ -116,7 +117,6 @@ export default function ModelsCard({ providerId, kindFilter, providerAliasOverri
   const [customModels, setCustomModels] = useState([]);
   const [modelTestResults, setModelTestResults] = useState({});
   const [testingModelId, setTestingModelId] = useState(null);
-  const [testError, setTestError] = useState("");
   const [showAddCustomModel, setShowAddCustomModel] = useState(false);
 
   const providerAlias = providerAliasOverride || getProviderAlias(providerId);
@@ -192,10 +192,10 @@ export default function ModelsCard({ providerId, kindFilter, providerAliasOverri
       });
       const data = await res.json();
       setModelTestResults((prev) => ({ ...prev, [modelId]: data.ok ? "ok" : "error" }));
-      setTestError(data.ok ? "" : (data.error || "Model not reachable"));
+      toast.error(data.ok ? "" : (data.error || "Model not reachable"));
     } catch {
       setModelTestResults((prev) => ({ ...prev, [modelId]: "error" }));
-      setTestError("Network error");
+      toast.error("Network error");
     } finally { setTestingModelId(null); }
   };
 
@@ -223,7 +223,6 @@ export default function ModelsCard({ providerId, kindFilter, providerAliasOverri
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">Models{kindFilter ? ` — ${kindFilter.toUpperCase()}` : ""}</h2>
         </div>
-        {testError && <p className="text-xs text-red-500 mb-3 break-words">{testError}</p>}
 
         <div className="flex flex-wrap gap-3">
           {displayModels.map((model) => {

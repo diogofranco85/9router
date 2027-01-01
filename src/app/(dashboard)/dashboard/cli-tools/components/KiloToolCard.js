@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import { Card, Button, ModelSelectModal, ManualConfigModal } from "@/shared/components";
 import Image from "next/image";
@@ -13,7 +14,6 @@ export default function KiloToolCard({ tool, isExpanded, onToggle, baseUrl, apiK
   const [checking, setChecking] = useState(false);
   const [applying, setApplying] = useState(false);
   const [restoring, setRestoring] = useState(false);
-  const [message, setMessage] = useState(null);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
   const { picker, keyToUse, manualKey, resetKey } = useCliApiKey(apiKeys, status?.configuredKey, cloudEnabled);
   const [selectedModel, setSelectedModel] = useState("");
@@ -76,7 +76,6 @@ export default function KiloToolCard({ tool, isExpanded, onToggle, baseUrl, apiK
 
   const handleApply = async () => {
     setApplying(true);
-    setMessage(null);
     try {
       const res = await fetch("/api/cli-tools/kilo-settings", {
         method: "POST",
@@ -87,13 +86,13 @@ export default function KiloToolCard({ tool, isExpanded, onToggle, baseUrl, apiK
       if (res.ok) {
         // Remember the endpoint so it stays selectable next time
         rememberEndpoint(getEffectiveBaseUrl(), { tunnelPublicUrl, tailscaleUrl });
-        setMessage({ type: "success", text: "Settings applied successfully!" });
+        toast.success("Settings applied successfully!");
         checkStatus();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to apply settings" });
+        toast.error(data.error || "Failed to apply settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setApplying(false);
     }
@@ -101,20 +100,19 @@ export default function KiloToolCard({ tool, isExpanded, onToggle, baseUrl, apiK
 
   const handleReset = async () => {
     setRestoring(true);
-    setMessage(null);
     try {
       const res = await fetch("/api/cli-tools/kilo-settings", { method: "DELETE" });
       const data = await res.json();
       if (res.ok) {
         resetKey();
-        setMessage({ type: "success", text: "Settings reset successfully!" });
+        toast.success("Settings reset successfully!");
         setSelectedModel("");
         checkStatus();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to reset settings" });
+        toast.error(data.error || "Failed to reset settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setRestoring(false);
     }
@@ -227,12 +225,6 @@ export default function KiloToolCard({ tool, isExpanded, onToggle, baseUrl, apiK
                 </div>
               </div>
 
-              {message && (
-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
-                  <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
-                  <span>{message.text}</span>
-                </div>
-              )}
 
               <div className="grid grid-cols-1 gap-2 sm:flex sm:items-center">
                 <Button variant="primary" size="md" onClick={handleApply} disabled={(!picker.storedLabel && !keyToUse) || !selectedModel} loading={applying}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import { Card } from "@/shared/components";
 import { getProviderAlias } from "@/shared/constants/providers";
@@ -35,7 +36,6 @@ export function SttExampleCard({ providerId }) {
   const [result, setResult] = useState(null);
   const [latency, setLatency] = useState(null);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState("");
   const { copied: copiedCurl, copy: copyCurl } = useCopyToClipboard();
   const { copied: copiedRes, copy: copyRes } = useCopyToClipboard();
 
@@ -78,7 +78,6 @@ export function SttExampleCard({ providerId }) {
   const handleRun = async () => {
     if (!audioFile || !modelFull) return;
     setRunning(true);
-    setError("");
     setResult(null);
     const start = Date.now();
     try {
@@ -109,12 +108,12 @@ export function SttExampleCard({ providerId }) {
       const ct = res.headers.get("content-type") || "";
       const data = ct.includes("application/json") ? await res.json() : await res.text();
       if (!res.ok) {
-        setError(data?.error?.message || data?.error || data || `HTTP ${res.status}`);
+        toast.error(data?.error?.message || data?.error || data || `HTTP ${res.status}`);
         return;
       }
       setResult(data);
     } catch (e) {
-      setError(e.message || "Network error");
+      toast.error(e.message || "Network error");
     } finally {
       setRunning(false);
     }
@@ -323,7 +322,7 @@ export function SttExampleCard({ providerId }) {
               <button
                 onClick={handleRun}
                 disabled={running || !audioFile || !modelFull}
-                className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-[#e56a4a] text-white text-xs font-medium hover:bg-[#c24a2f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-primary text-[#080b04] text-xs font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span className="material-symbols-outlined text-[14px]" style={running ? { animation: "spin 1s linear infinite" } : undefined}>
                   play_arrow
@@ -335,7 +334,6 @@ export function SttExampleCard({ providerId }) {
           <pre className="bg-sidebar rounded-lg px-3 py-2.5 text-xs font-mono text-text-main overflow-x-auto whitespace-pre-wrap break-all">{curlSnippet}</pre>
         </div>
 
-        {error && <p className="text-xs text-red-500 break-words">{error}</p>}
 
         {/* Response */}
         <div>

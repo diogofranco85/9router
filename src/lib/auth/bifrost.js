@@ -88,6 +88,13 @@ export function pickBifrostTenant(profile = {}) {
   return { tenantId, tenantSlug };
 }
 
+export function isBifrostAdminRole(roles = []) {
+  return hasAnyRole(
+    (Array.isArray(roles) ? roles : []).map((role) => String(role || "").trim()).filter(Boolean),
+    BIFROST_ADMIN_ROLES,
+  );
+}
+
 export function pickBifrostRoles(profile = {}) {
   const fromSdk = rolesFromClaims(profile);
   if (fromSdk.length) return fromSdk.map((role) => role.trim()).filter(Boolean);
@@ -138,7 +145,8 @@ export function permissionsForBifrostUser({ profile = null, roles = [], permissi
 }
 
 export function destinationForBifrostPermissions(permissions = {}) {
-  if (permissions.dashboard === true) return "/dashboard";
+  if (permissions.admin === true) return "/dashboard";
+  if (permissions.dashboard === true) return "/workspace";
   if (permissions.chat === true) return "/chat";
   return "/account";
 }
@@ -165,6 +173,7 @@ export function withBifrostScopes(scopes, issuerUrl) {
   if (!isBifrostIssuer(issuerUrl)) return normalized;
   const parts = new Set((normalized || BIFROST_DEFAULT_SCOPES).split(/\s+/).filter(Boolean));
   parts.add("openid");
+  parts.add("profile");
   parts.add("offline_access");
   return [...parts].join(" ");
 }

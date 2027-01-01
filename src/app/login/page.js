@@ -1,6 +1,8 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Card, Button, Input } from "@/shared/components";
 import BrandLogo from "@/shared/components/BrandLogo";
 import LanguageSwitcher from "@/shared/components/LanguageSwitcher";
@@ -21,7 +23,6 @@ const LOGIN_ERRORS = {
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [resetHint, setResetHint] = useState("");
   const [retryAfter, setRetryAfter] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -60,7 +61,7 @@ export default function LoginPage() {
         clearTimeout(timeoutId);
 
         const code = new URLSearchParams(window.location.search).get("error");
-        if (code) setError(LOGIN_ERRORS[code] || "Não foi possível entrar. Tente de novo.");
+        if (code) toast.error(LOGIN_ERRORS[code] || "Não foi possível entrar. Tente de novo.");
 
         if (res.ok) {
           const data = await res.json();
@@ -69,13 +70,15 @@ export default function LoginPage() {
               window.location.assign("/account/change-password");
               return;
             }
-            const dest = data.permissions?.dashboard === true
+            const dest = data.isAdmin === true
               ? "/dashboard"
-              : data.permissions?.chat === true
-                ? "/chat"
-                : data.bifrostOnly === true
-                  ? "/account"
-                  : "/dashboard";
+              : data.permissions?.dashboard === true
+                ? "/workspace"
+                : data.permissions?.chat === true
+                  ? "/chat"
+                  : data.bifrostOnly === true
+                    ? "/account"
+                    : "/dashboard";
             window.location.assign(dest);
             return;
           }
@@ -96,7 +99,7 @@ export default function LoginPage() {
       } catch {
         clearTimeout(timeoutId);
         const code = new URLSearchParams(window.location.search).get("error");
-        if (code) setError(LOGIN_ERRORS[code] || "Não foi possível entrar. Tente de novo.");
+        if (code) toast.error(LOGIN_ERRORS[code] || "Não foi possível entrar. Tente de novo.");
         setHasPassword(true);
       }
     }
@@ -108,8 +111,12 @@ export default function LoginPage() {
       window.location.assign("/account/change-password");
       return;
     }
-    if (data.permissions?.dashboard === true) {
+    if (data.isAdmin === true) {
       window.location.assign("/dashboard");
+      return;
+    }
+    if (data.permissions?.dashboard === true) {
+      window.location.assign("/workspace");
       return;
     }
     if (data.permissions?.chat === true) {
@@ -122,7 +129,6 @@ export default function LoginPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
     setResetHint("");
 
     try {
@@ -154,12 +160,12 @@ export default function LoginPage() {
         }
         redirectAfterLogin(data);
       } else {
-        setError(data.error || "Invalid credentials");
+        toast.error(data.error || "Invalid credentials");
         if (data.resetHint) setResetHint(data.resetHint);
         if (data.retryAfter) setRetryAfter(Number(data.retryAfter));
       }
     } catch {
-      setError("An error occurred. Please try again.");
+      toast.error("An error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -169,7 +175,6 @@ export default function LoginPage() {
     e.preventDefault();
     if (!mfa?.mfaToken) return;
     setLoading(true);
-    setError("");
     try {
       const res = await fetch("/api/auth/mfa/verify", {
         method: "POST",
@@ -178,13 +183,13 @@ export default function LoginPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || "Invalid code");
+        toast.error(data.error || "Invalid code");
         if (data.retryAfter) setRetryAfter(Number(data.retryAfter));
         return;
       }
       redirectAfterLogin(data);
     } catch {
-      setError("An error occurred. Please try again.");
+      toast.error("An error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -192,14 +197,13 @@ export default function LoginPage() {
 
   const handlePasskeyLogin = async () => {
     setLoading(true);
-    setError("");
     try {
       const data = await authenticatePasskeyLogin({
         email: email.trim() || undefined,
       });
       redirectAfterLogin(data);
     } catch (err) {
-      setError(err.message || "Passkey login failed");
+      toast.error(err.message || "Passkey login failed");
     } finally {
       setLoading(false);
     }
@@ -208,7 +212,6 @@ export default function LoginPage() {
   const handleSetNewPassword = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
     try {
       const res = await fetch("/api/settings", {
         method: "PATCH",
@@ -219,10 +222,10 @@ export default function LoginPage() {
         window.location.assign("/dashboard");
       } else {
         const data = await res.json();
-        setError(data.error || "Failed to set password");
+        toast.error(data.error || "Failed to set password");
       }
     } catch {
-      setError("An error occurred. Please try again.");
+      toast.error("An error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -261,19 +264,26 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="login-page min-h-dvh flex items-center justify-center bg-bg p-4 relative">
+    <main className="login-page min-h-dvh flex flex-col items-center bg-bg relative bg-gray-100">
       <div className="landing-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
-      <div className="login-panel relative z-10 w-full max-w-md">
+      <header className="relative flex w-full items-center justify-between gap-3 border-b border-border-subtle bg-surface px-4 py-3 sm:px-10">
+        <Link href="/" aria-label="Frani IA" className="min-w-0">
+          <BrandLogo height={30} priority className="max-w-full" imgClassName="max-w-full" />
+        </Link>
+        <LanguageSwitcher className="shrink-0 text-sm" />
+      </header>
+      <div className="login-panel relative z-10 my-auto w-[calc(100%-2rem)] max-w-md">
         <div className="login-heading text-center mb-8">
-          <div className="mb-3 flex justify-center">
-            <BrandLogo height={48} priority className="max-w-[220px]" imgClassName="max-w-full" />
-          </div>
-          <h1 className="hidden text-xl font-semibold text-text-main">
+          <svg aria-hidden="true" className="mx-auto mb-5 size-12 rounded-xl bg-primary/10 p-3 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <rect x="4" y="10" width="16" height="12" rx="3" />
+            <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2" />
+          </svg>
+          <h1 className="mb-2 text-2xl font-bold tracking-tight text-text-main">
             {mustChange ? "Set a new password" : mfa ? "Two-factor authentication" : bifrostOnly ? "Acesse sua conta" : "Sign in"}
           </h1>
           {!mustChange && !mfa && <p className="text-text-muted">
             {bifrostOnly
-              ? "Entre com a sua conta da Frani ou crie uma conta nova."
+              ? "Use sua conta Frani para entrar ou criar uma nova."
               : showEmailField
               ? "Sign in with your email and password or a passkey"
               : authMode === "oidc" && oidcConfigured
@@ -300,7 +310,6 @@ export default function LoginPage() {
                   required
                   autoFocus
                 />
-                {error && <p className="text-xs text-red-500">{error}</p>}
               </div>
               <Button type="submit" variant="primary" className="w-full" loading={loading} disabled={!newPassword}>
                 Set password
@@ -323,7 +332,6 @@ export default function LoginPage() {
                   required
                   autoFocus
                 />
-                {error && <p className="text-xs text-red-500">{error}</p>}
                 <Button type="submit" variant="primary" className="w-full" loading={loading} disabled={totpCode.length < 6}>
                   Verify
                 </Button>
@@ -335,7 +343,6 @@ export default function LoginPage() {
                 onClick={() => {
                   setMfa(null);
                   setTotpCode("");
-                  setError("");
                 }}
               >
                 Back
@@ -352,12 +359,13 @@ export default function LoginPage() {
             {oidcAvailable && (
               <Button type="button" variant="primary" className="w-full" onClick={handleOidcLogin}>
                 {oidcLoginLabel}
+                <span aria-hidden="true">→</span>
               </Button>
             )}
 
             {ssoAvailable && passwordAvailable && <div className="h-px bg-border/60" />}
 
-            {passwordAvailable ? (
+            {passwordAvailable && (
               <form onSubmit={handleLogin} className="flex flex-col gap-4">
                 {showEmailField && (
                   <div className="flex flex-col gap-2">
@@ -385,7 +393,6 @@ export default function LoginPage() {
                     required
                     autoFocus={!showEmailField && !oidcAvailable}
                   />
-                  {error && <p className="text-xs text-red-500">{error}</p>}
                   {retryAfter > 0 && (
                     <p className="text-xs text-amber-600 dark:text-amber-400">
                       Locked. Retry in <span className="font-mono">{retryAfter}s</span>.
@@ -441,14 +448,12 @@ export default function LoginPage() {
                   </p>
                 )}
               </form>
-            ) : (
-              error && <p className="text-xs text-red-500">{error}</p>
             )}
           </div>
           )}
         </Card>
-        <LanguageSwitcher className="mt-4 flex justify-center" />
       </div>
+      <div className="h-12 shrink-0" aria-hidden="true" />
     </main>
   );
 }

@@ -1,5 +1,5 @@
 /* Keep dialogs portaled to body in the same palette as their page. */
-html[data-layout="enterprise"] body:has(.dashboard-sidebar, .login-page, .account-page) {
+html[data-layout="enterprise"]:not(.dark) body:has(.dashboard-sidebar, .login-page, .account-page) {
   --color-bg: #f4f6fa;
   --color-sidebar: #f3f4f6;
   --color-bg-alt: #edf1f6;
@@ -12,19 +12,22 @@ html[data-layout="enterprise"] body:has(.dashboard-sidebar, .login-page, .accoun
   --color-text: var(--color-text-main);
   --color-text-muted: #52617a;
   --color-text-subtle: #627089;
-  --color-brand-50: #faf5ff;
-  --color-brand-100: #f3e8ff;
-  --color-brand-200: #e9d5ff;
-  --color-brand-300: #d8b4fe;
-  --color-brand-400: #c084fc;
-  --color-brand-500: #a855f7;
-  --color-brand-600: #9333ea;
-  --color-brand-700: #7e22ce;
-  --color-brand-800: #6b21a8;
-  --color-brand-900: #581c87;
+  --color-brand-50: #f8ffe3;
+  --color-brand-100: #efffb2;
+  --color-brand-200: #e4ff87;
+  --color-brand-300: #daff58;
+  --color-brand-400: #d5ff36;
+  --color-brand-500: #c6ff00;
+  --color-brand-600: #aedf00;
+  --color-brand-700: #85af00;
+  --color-brand-800: #547000;
+  --color-brand-900: #354600;
   --color-primary: var(--color-brand-500);
   --color-primary-hover: var(--color-brand-400);
-  --primary-ink: var(--color-brand-700);
+  --primary-ink: var(--color-brand-800);
+}
+
+html[data-layout="enterprise"] body:has(.dashboard-sidebar, .login-page, .account-page) {
   --lg-border: var(--color-border);
   --lg-border-strong: var(--color-border);
   --lg-inset-bg: var(--color-bg);
@@ -44,20 +47,22 @@ html[data-layout="enterprise"] body:has(.dashboard-sidebar, .login-page, .accoun
 
   .lg-app-shell::before, .lg-app-shell::after { content: none; }
   .login-page {
-    background: radial-gradient(ellipse at 50% 0%, var(--lg-glow), transparent 60%), var(--color-bg);
-    .landing-grid { display: none; }
+    background: var(--color-bg);
+    .landing-grid {
+      background: radial-gradient(circle, var(--color-text-subtle) 1px, transparent 1px) 0 0 / 24px 24px;
+      opacity: .16;
+    }
+    header { margin-bottom: 2rem; }
     .login-panel {
-      max-width: 26rem;
-      padding: clamp(1.25rem, 5vw, 2.25rem);
+      max-width: 27rem;
+      padding: clamp(1.5rem, 5vw, 2.5rem);
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       box-shadow: 0 12px 40px -16px #18233b33;
       overflow-wrap: anywhere;
     }
-    .login-heading { margin-bottom: 1.5rem; }
-    .login-heading img { max-height: 36px; }
-    .login-heading h1 { display: block; margin: 1.5rem 0 .375rem; }
-    .login-heading p { font-size: .875rem; line-height: 1.55; }
+    .login-heading { margin-bottom: 1.75rem; }
+    .login-heading p { font-size: .9375rem; line-height: 1.6; text-wrap: balance; }
     .login-panel > .lg-surface { padding: 0; border: 0; box-shadow: none; }
     input, .lg-btn { min-height: 2.75rem; }
     .lg-btn { height: auto; white-space: normal; padding-block: .625rem; }
@@ -143,7 +148,7 @@ html[data-layout="enterprise"] body:has(.dashboard-sidebar, .login-page, .accoun
     padding-inline: clamp(1rem, 2vw, 2rem);
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
-    h1 { font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.4; }
+    h1:not(.breadcrumb-title) { font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.4; }
     p { font-size: .8125rem; }
     .lg-inset { border-radius: 7px; }
     button:hover { background-color: var(--color-surface-2); }
@@ -191,24 +196,12 @@ html[data-layout="enterprise"] body:has(.dashboard-sidebar, .login-page, .accoun
 }
 
 html.dark[data-layout="enterprise"] body:has(.dashboard-sidebar, .login-page, .account-page) {
-  --color-sidebar: #142238;
+  --primary-ink: var(--color-primary);
+  --lg-glow: #c6ff0017;
+  .lg-app-shell > main > header, .account-page header, .login-page header { background: var(--color-bg); }
   .dashboard-nav {
-    --color-text-muted: #bbc9dc;
-    --color-text-main: #fff;
-    --color-surface-2: #ffffff10;
-    border-right: 0;
-    .dashboard-brand { border-color: #ffffff1f; }
-    nav .text-primary { color: white; background: #392958; }
+    --color-text-muted: inherit;
+    border-color: var(--color-border-subtle);
+    nav .text-primary { background: #141c08; box-shadow: none; }
   }
-  --color-bg: #0e1624;
-  --color-bg-alt: #111d30;
-  --color-surface: #192538;
-  --color-surface-2: #c7dfff12;
-  --color-surface-3: #c7dfff20;
-  --color-border: #35455c;
-  --color-border-subtle: #2c3b51;
-  --color-text-main: #edf3fc;
-  --color-text-muted: #b1c0d5;
-  --color-text-subtle: #99abc3;
-  --primary-ink: var(--color-brand-300);
 }

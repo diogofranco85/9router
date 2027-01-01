@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import { Modal, Button } from "@/shared/components";
@@ -29,13 +30,11 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
   const [phase, setPhase] = useState("detecting"); // detecting | found | not-found | importing
   const [detectResult, setDetectResult] = useState(null);
   const [existingConnection, setExistingConnection] = useState(null);
-  const [error, setError] = useState(null);
 
   // Server-side session login
   const [showClusterModal, setShowClusterModal] = useState(false);
   const [sessBusy, setSessBusy] = useState(false);
   const [sessPolling, setSessPolling] = useState(false);
-  const [sessError, setSessError] = useState(null);
   const [sessPageUrl, setSessPageUrl] = useState(null);
   const [sessRegion, setSessRegion] = useState("cn");
   const sessTimerRef = useRef(null);
@@ -55,11 +54,9 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
     if (!isOpen) return;
 
     setPhase("detecting");
-    setError(null);
     setDetectResult(null);
     setExistingConnection(null);
     setShowClusterModal(false);
-    setSessError(null);
 
     const runDetect = async () => {
       try {
@@ -102,7 +99,6 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
   const handleImportLocal = async () => {
     if (!detectResult?.apiKey) return;
     setPhase("importing");
-    setError(null);
 
     try {
       const res = await fetch("/api/oauth/xiaomi-mimo/api-key", {
@@ -123,14 +119,13 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
       onClose();
     } catch (err) {
       setPhase("found");
-      setError(err.message);
+      toast.error(err.message);
     }
   };
 
   // Server-side login (account.xiaomi.com) for the chosen cluster
   const startSessionLogin = async (region) => {
     setSessBusy(true);
-    setSessError(null);
     setShowClusterModal(false);
     setSessRegion(region);
     try {
@@ -148,7 +143,7 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
       sessTimerRef.current = setInterval(async () => {
         if (Date.now() - startedAt > 14 * 60 * 1000) {
           stopSessionPoll();
-          setSessError("Login timed out. Please retry.");
+          toast.error("Login timed out. Please retry.");
           return;
         }
         try {
@@ -157,7 +152,7 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
           if (sd.status === "pending") return;
           stopSessionPoll();
           if (sd.status !== "done") {
-            setSessError(sd.error || "Login session expired — please retry.");
+            toast.error(sd.error || "Login session expired — please retry.");
             return;
           }
           const save = await fetch("/api/oauth/xiaomi-mimo/api-key", {
@@ -178,11 +173,11 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
           onClose();
         } catch (err) {
           stopSessionPoll();
-          setSessError(err.message);
+          toast.error(err.message);
         }
       }, 2500);
     } catch (err) {
-      setSessError(err.message);
+      toast.error(err.message);
     } finally {
       setSessBusy(false);
     }
@@ -220,7 +215,6 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
           {sessBusy ? "Starting..." : "Choose cluster & sign in"}
         </Button>
       )}
-      {sessError && <p className="text-[11px] text-red-500">{translate(sessError)}</p>}
     </div>
   );
 
@@ -289,11 +283,6 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
               </div>
             )}
 
-            {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 p-2.5 rounded-lg border border-red-200 dark:border-red-800">
-                <p className="text-xs text-red-600 dark:text-red-400">{translate(error)}</p>
-              </div>
-            )}
 
             <div className="flex gap-2">
               <Button onClick={handleImportLocal} variant={existingConnection ? "outline" : "default"} fullWidth>

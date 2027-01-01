@@ -1,203 +1,127 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import PropTypes from "prop-types";
-import { useRouter } from "next/navigation";
-import useThemeStore from "@/store/themeStore";
-import ChangelogModal from "./ChangelogModal";
-import { ConfirmModal } from "./Modal";
+import { useTheme } from "@/shared/hooks/useTheme";
+import { translate } from "@/i18n/runtime";
+import { workspaceHeaderMenu } from "@/shared/utils/workspaceHeaderMenu";
+import { logoutAndRedirect } from "@/shared/utils/logoutClient";
+import UserAvatar from "@/shared/components/UserAvatar";
+import { useAppShell } from "@/shared/hooks/useAppShell";
 
-const layouts = [
-  { id: "enterprise", label: "Enterprise", icon: "business_center" },
-  { id: "glass", label: "Liquid Glass", icon: "layers" },
-];
-
-function MenuItem({ icon, label, onClick, checked, danger }) {
-  return (
-    <button
-      type="button"
-      role={checked === undefined ? "menuitem" : "menuitemradio"}
-      aria-checked={checked}
-      onClick={onClick}
-      className={`flex items-center gap-3 w-full px-3.5 py-1.5 text-[13px] rounded-[10px] transition-colors ${
-        danger
-          ? "text-red-700 dark:text-red-400 hover:bg-red-500/10"
-          : "text-text-main hover:bg-white/50 dark:hover:bg-white/8"
-      }`}
-    >
-      <span aria-hidden="true" className={`material-symbols-outlined text-[18px] ${danger ? "" : "text-text-muted"}`}>
-        {icon}
-      </span>
-      <span className="flex-1 text-left">{label}</span>
-      {checked && <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">check</span>}
-    </button>
-  );
-}
-
-MenuItem.propTypes = {
-  icon: PropTypes.string.isRequired,
-  label: PropTypes.string.isRequired,
-  onClick: PropTypes.func.isRequired,
-  checked: PropTypes.bool,
-  danger: PropTypes.bool,
+const THEME_LABELS = {
+  light: "Light",
+  dark: "Dark",
+  system: "System",
 };
 
-export default function HeaderMenu({ onLogout }) {
-  const layout = useThemeStore((state) => state.layout);
-  const setLayout = useThemeStore((state) => state.setLayout);
-  const [isOpen, setIsOpen] = useState(false);
-  const [changelogOpen, setChangelogOpen] = useState(false);
-  const [shutdownOpen, setShutdownOpen] = useState(false);
-  const [isShuttingDown, setIsShuttingDown] = useState(false);
+export default function HeaderMenu({ displayName = "", avatarUrl = "" }) {
+  const { isWorkspace, isChatOnly } = useAppShell();
+  const settingsHref = isWorkspace ? "/workspace/account" : isChatOnly ? "/account" : "/dashboard/profile";
+  const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
-  const router = useRouter();
-  const menuPanelRef = useRef(null);
-  const triggerRef = useRef(null);
-
-  const handleShutdown = async () => {
-    setIsShuttingDown(true);
-    try {
-      await fetch("/api/version/shutdown", { method: "POST" });
-    } catch {
-      // Expected to fail as server shuts down
-    }
-    setIsShuttingDown(false);
-    setShutdownOpen(false);
-  };
+  const { theme, setTheme } = useTheme();
+  const items = workspaceHeaderMenu(isChatOnly ? "/account" : "/workspace/account");
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
+    if (!open) return undefined;
+
+    const onPointerDown = (event) => {
+      if (!menuRef.current?.contains(event.target)) setOpen(false);
     };
-    if (!isOpen) return;
-    document.addEventListener("mousedown", handleClickOutside);
-    const frame = requestAnimationFrame(() => {
-      menuPanelRef.current?.querySelector('[role="menuitem"]')?.focus();
-    });
-    const handleEscape = (event) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      setIsOpen(false);
-      triggerRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
     };
-    document.addEventListener("keydown", handleEscape);
+
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen]);
+  }, [open]);
 
-  const close = () => setIsOpen(false);
-
-  const handleMenuKeyDown = (event) => {
-    const items = Array.from(menuPanelRef.current?.querySelectorAll('[role^="menuitem"]') || []);
-    const index = items.indexOf(document.activeElement);
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      items[(index + 1) % items.length]?.focus();
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      items[(index - 1 + items.length) % items.length]?.focus();
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      items[0]?.focus();
-    } else if (event.key === "End") {
-      event.preventDefault();
-      items[items.length - 1]?.focus();
-    } else if (event.key === "Tab") {
-      setIsOpen(false);
-    }
-  };
+  if (!isWorkspace && !isChatOnly) {
+    return (
+      <Link
+        href={settingsHref}
+        className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary hover:bg-primary/15 transition-all"
+        title="Configurações"
+        aria-label="Abrir configurações"
+      >
+        <UserAvatar name={displayName} src={avatarUrl} size={32} />
+      </Link>
+    );
+  }
 
   return (
-    <>
-      <div className="relative" ref={menuRef}>
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={() => setIsOpen((v) => !v)}
-          className="flex size-8 items-center justify-center rounded-full text-text-muted hover:text-text-main hover:bg-white/45 dark:hover:bg-white/8 transition-all"
-          title="Menu"
-          aria-label={isOpen ? "Close menu" : "Open menu"}
-          aria-haspopup="menu"
-          aria-expanded={isOpen}
-          aria-controls="app-menu"
+    <div className="relative" ref={menuRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary hover:bg-primary/15 transition-all"
+        title="Conta"
+        aria-label="Abrir menu da conta"
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
+        <UserAvatar name={displayName} src={avatarUrl} size={32} />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 z-50 mt-2 w-56 rounded-xl border border-border bg-surface p-2 shadow-lg"
         >
-          <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: "18px" }}>grid_view</span>
-        </button>
-
-        {isOpen && (
-          <div
-            ref={menuPanelRef}
-            id="app-menu"
-            className="absolute right-0 top-full mt-2 w-60 max-h-[calc(100dvh-6rem)] lg-menu rounded-[16px] z-50 lg-materialize origin-top-right overflow-y-auto p-1.5"
-            role="menu"
-            aria-label="App menu"
-            onKeyDown={handleMenuKeyDown}
+          <Link
+            href={items[0].href}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main hover:bg-surface-2"
           >
-            <MenuItem
-              icon="person"
-              label="Account"
-              onClick={() => { close(); router.push("/account"); }}
-            />
-            <MenuItem
-              icon="history"
-              label="Change Log"
-              onClick={() => { close(); setChangelogOpen(true); }}
-            />
-            <div role="separator" className="my-1 h-px bg-border-subtle" />
-            <div role="group" aria-label="Layout">
-              <p className="px-3.5 py-1 text-xs font-semibold text-text-muted">Layout</p>
-              {layouts.map(({ id, label, icon }) => (
-                <MenuItem
-                  key={id}
-                  icon={icon}
-                  label={label}
-                  checked={layout === id}
-                  onClick={() => {
-                    setLayout(id);
-                    close();
-                    triggerRef.current?.focus();
-                  }}
-                />
-              ))}
-            </div>
-            <div role="separator" className="my-1 h-px bg-border-subtle" />
-            <MenuItem
-              icon="power_settings_new"
-              label="Shutdown"
-              danger
-              onClick={() => { close(); setShutdownOpen(true); }}
-            />
-            <MenuItem
-              icon="logout"
-              label="Logout"
-              danger
-              onClick={() => { close(); onLogout(); }}
-            />
-          </div>
-        )}
-      </div>
+            <span className="material-symbols-outlined text-[18px] text-text-muted">person</span>
+            {translate(items[0].label)}
+          </Link>
 
-      <ChangelogModal isOpen={changelogOpen} onClose={() => setChangelogOpen(false)} />
-      <ConfirmModal
-        isOpen={shutdownOpen}
-        onClose={() => setShutdownOpen(false)}
-        onConfirm={handleShutdown}
-        title="Close Proxy"
-        message="Are you sure you want to close the proxy server?"
-        confirmText="Close"
-        cancelText="Cancel"
-        variant="danger"
-        loading={isShuttingDown}
-      />
-    </>
+          <div className="my-2 border-t border-border" />
+          <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted">
+            {translate(items[1].label)}
+          </p>
+          <div className="grid grid-cols-3 gap-1 px-1 pb-1">
+            {items[1].options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="menuitemradio"
+                aria-checked={theme === option}
+                onClick={() => setTheme(option)}
+                className={`rounded-lg px-2 py-1.5 text-xs font-medium transition-colors ${
+                  theme === option ? "bg-primary text-white" : "text-text-muted hover:bg-surface-2 hover:text-text-main"
+                }`}
+              >
+                {translate(THEME_LABELS[option])}
+              </button>
+            ))}
+          </div>
+
+          <div className="my-2 border-t border-border" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => logoutAndRedirect()}
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main hover:bg-surface-2"
+          >
+            <span className="material-symbols-outlined text-[18px] text-text-muted">logout</span>
+            {translate(items[2].label)}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
 HeaderMenu.propTypes = {
-  onLogout: PropTypes.func.isRequired,
+  displayName: PropTypes.string,
+  avatarUrl: PropTypes.string,
 };

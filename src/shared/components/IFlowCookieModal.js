@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { Modal, Button, Input } from "@/shared/components";
@@ -11,17 +12,15 @@ import { Modal, Button, Input } from "@/shared/components";
 export default function IFlowCookieModal({ isOpen, onSuccess, onClose }) {
   const [cookie, setCookie] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
 
   const handleSubmit = async () => {
     if (!cookie.trim()) {
-      setError("Please paste your cookie");
+      toast.error("Please paste your cookie");
       return;
     }
 
     setLoading(true);
-    setError(null);
 
     try {
       const res = await fetch("/api/oauth/iflow/cookie", {
@@ -42,7 +41,7 @@ export default function IFlowCookieModal({ isOpen, onSuccess, onClose }) {
         handleClose();
       }, 1500);
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -50,7 +49,6 @@ export default function IFlowCookieModal({ isOpen, onSuccess, onClose }) {
 
   const handleClose = () => {
     setCookie("");
-    setError(null);
     setSuccess(false);
     onClose?.();
   };
@@ -104,11 +102,6 @@ export default function IFlowCookieModal({ isOpen, onSuccess, onClose }) {
               />
             </div>
 
-            {error && (
-              <div className="p-3 bg-error/10 border border-error/20 rounded-lg">
-                <p className="text-sm text-error">{error}</p>
-              </div>
-            )}
 
             <div className="flex gap-3 pt-2">
               <Button variant="secondary" onClick={handleClose} disabled={loading} fullWidth>

@@ -11,18 +11,26 @@ export const useNotificationStore = create((set, get) => ({
   notifications: [],
 
   addNotification: (notification) => {
+    const message = typeof notification.message === "string"
+      ? notification.message
+      : notification.message?.message;
+    if (typeof message !== "string" || !message.trim()) return;
     const id = ++idCounter;
     const entry = {
       id,
       type: notification.type || "info",
-      message: notification.message,
+      message,
       title: notification.title || null,
       duration: notification.duration ?? 5000,
       dismissible: notification.dismissible ?? true,
       createdAt: Date.now(),
     };
 
-    set((s) => ({ notifications: [...s.notifications, entry] }));
+    set((s) => ({
+      notifications: [...s.notifications.filter(n =>
+        n.type !== entry.type || n.message !== message || n.title !== entry.title
+      ), entry].slice(-3),
+    }));
 
     // Auto-dismiss
     if (entry.duration > 0) {
@@ -43,3 +51,6 @@ export const useNotificationStore = create((set, get) => ({
   warning: (message, title) => get().addNotification({ type: "warning", message, title }),
   info: (message, title) => get().addNotification({ type: "info", message, title }),
 }));
+
+const { success, error, warning, info } = useNotificationStore.getState();
+export const toast = { success, error, warning, info };

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useCallback, useEffect, useState } from "react";
 import { Card, Button, Input, Modal } from "@/shared/components";
 import { ConfirmModal } from "@/shared/components/Modal";
@@ -11,7 +12,6 @@ function emptyForm() {
 export default function ProjectsPageClient() {
   const [loading, setLoading] = useState(true);
   const [projects, setProjects] = useState([]);
-  const [error, setError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState(emptyForm());
   const [editProject, setEditProject] = useState(null);
@@ -19,14 +19,13 @@ export default function ProjectsPageClient() {
   const [confirmState, setConfirmState] = useState(null);
 
   const load = useCallback(async () => {
-    setError("");
     try {
       const res = await fetch("/api/projects", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Failed to load projects");
       setProjects(data.projects || []);
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -39,7 +38,6 @@ export default function ProjectsPageClient() {
   const handleCreate = async (e) => {
     e.preventDefault();
     setSaving(true);
-    setError("");
     try {
       const res = await fetch("/api/projects", {
         method: "POST",
@@ -48,11 +46,12 @@ export default function ProjectsPageClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create project");
+      toast.success("Project created");
       setShowCreate(false);
       setForm(emptyForm());
       await load();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSaving(false);
     }
@@ -62,7 +61,6 @@ export default function ProjectsPageClient() {
     e.preventDefault();
     if (!editProject) return;
     setSaving(true);
-    setError("");
     try {
       const res = await fetch(`/api/projects/${editProject.id}`, {
         method: "PUT",
@@ -71,10 +69,11 @@ export default function ProjectsPageClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to update project");
+      toast.success("Project updated");
       setEditProject(null);
       await load();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSaving(false);
     }
@@ -90,9 +89,10 @@ export default function ProjectsPageClient() {
           const res = await fetch(`/api/projects/${project.id}`, { method: "DELETE" });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || "Failed to delete project");
+          toast.success("Project deleted");
           await load();
         } catch (err) {
-          setError(err.message);
+          toast.error(err.message);
         }
       },
     });
@@ -108,9 +108,6 @@ export default function ProjectsPageClient() {
 
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
-      {error && (
-        <p className="text-sm text-red-500">{error}</p>
-      )}
 
       <Card>
         <div className="flex items-center justify-between mb-4 gap-3">

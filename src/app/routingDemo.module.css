@@ -33,7 +33,28 @@
 .flow { position: relative; margin: 1.5rem 1.25rem; }
 .flow svg { position: absolute; width: 43%; height: 100%; fill: none; stroke: var(--line); }
 .flow path { vector-effect: non-scaling-stroke; }
-.flow path:last-child { stroke: var(--accent); stroke-dasharray: 3 12; stroke-width: 2; stroke-linecap: round; }
+.flow .pulse {
+  stroke: var(--accent);
+  stroke-dasharray: .035 1;
+  stroke-linecap: round;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 3px var(--accent));
+  animation: routeCall 250ms linear forwards;
+}
+@keyframes routeCall {
+  from { stroke-dashoffset: .035; }
+  to { stroke-dashoffset: -1; }
+}
+.received { animation: arrival 240ms ease-out; }
+@keyframes arrival {
+  0%, 35% { color: var(--violet); text-shadow: 0 0 10px #c6ff0055; }
+}
+.pause { margin-left: auto; padding: .25rem; font-size: .75rem; }
+.pause:hover, .pause:focus-visible { color: var(--violet); text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) {
+  .flow .pulse, .received { animation: none; }
+  .flow .pulse, .pause { display: none; }
+}
 .flow .hub { position: absolute; top: 50%; left: 10%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); color: var(--accent); border: 1px solid var(--line); }
 .flow ol { margin-left: 45%; }
 .flow li { display: flex; gap: .5rem; height: 44px; align-items: center; }

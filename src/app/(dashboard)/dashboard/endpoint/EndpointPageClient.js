@@ -1,7 +1,10 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import PropTypes from "prop-types";
+import { listedKeyMask, revealListedApiKey } from "@/shared/utils/apiKeyDisplay";
 import { Card, Button, Input, Modal, CardSkeleton, Toggle, ConfirmModal } from "@/shared/components";
 import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
 import {
@@ -15,7 +18,8 @@ import {
 import { clientPingUrl, clientPingAny } from "./endpointPing";
 import useSettingsStore from "@/store/settingsStore";
 import EndpointRow from "./components/EndpointRow";
-import StatusAlert from "./components/StatusAlert";
+import WorkspaceKeys from "../../workspace/keys/WorkspaceKeys";
+import ApiExamples from "../../workspace/keys/ApiExamples";
 import Tooltip from "./components/Tooltip";
 import SecurityWarning from "./components/SecurityWarning";
 import KeyLimitFields, {
@@ -26,18 +30,18 @@ import KeyLimitFields, {
 import { KeyLimitBadge, KeyLimitMeter } from "./components/KeyLimitStatus";
 
 export default function APIPageClient({ machineId }) {
+  const pathname = usePathname();
+  const isWorkspace = pathname?.startsWith("/workspace");
   const [keys, setKeys] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newKeyName, setNewKeyName] = useState("");
   const [newKeyLimits, setNewKeyLimits] = useState(() => limitFormFromKey(null));
-  const [createError, setCreateError] = useState("");
   const [createdKey, setCreatedKey] = useState(null);
   const [editKey, setEditKey] = useState(null);
   const [editName, setEditName] = useState("");
   const [editNote, setEditNote] = useState("");
   const [editLimits, setEditLimits] = useState(() => limitFormFromKey(null));
-  const [editError, setEditError] = useState("");
   const [confirmState, setConfirmState] = useState(null);
 
   const [requireApiKey, setRequireApiKey] = useState(false);
@@ -53,7 +57,6 @@ export default function APIPageClient({ machineId }) {
   const [tunnelPublicUrl, setTunnelPublicUrl] = useState("");
   const [tunnelLoading, setTunnelLoading] = useState(false);
   const [tunnelProgress, setTunnelProgress] = useState("");
-  const [tunnelStatus, setTunnelStatus] = useState(null);
   const [showEnableTunnelModal, setShowEnableTunnelModal] = useState(false);
   const [showDisableTunnelModal, setShowDisableTunnelModal] = useState(false);
 
@@ -63,7 +66,6 @@ export default function APIPageClient({ machineId }) {
   const [tsUrl, setTsUrl] = useState("");
   const [tsLoading, setTsLoading] = useState(false);
   const [tsProgress, setTsProgress] = useState("");
-  const [tsStatus, setTsStatus] = useState(null);
   const [tsAuthUrl, setTsAuthUrl] = useState("");
   const [tsAuthLabel, setTsAuthLabel] = useState("");
   const [tsInstalled, setTsInstalled] = useState(null); // null=checking, true/false
@@ -91,6 +93,7 @@ export default function APIPageClient({ machineId }) {
 
   // API key visibility toggle state
   const [visibleKeys, setVisibleKeys] = useState(new Set());
+  const [revealedKeys, setRevealedKeys] = useState({});
 
   // Client-side local/remote detection (UI hint only, not a security gate)
   const [isRemoteHost, setIsRemoteHost] = useState(false);
@@ -263,26 +266,14 @@ export default function APIPageClient({ machineId }) {
     try {
       const fetchKeys = async () => {
         const res = await fetch("/api/keys");
-        if (!res.ok) return [];
+        if (!res.ok) throw new Error("Failed to load API keys");
         const data = await res.json();
         return data.keys || [];
       };
 
-      let existing = await fetchKeys();
-      // Auto-provision a default key for first-time users so the endpoint works out of the box.
-      if (existing.length === 0) {
-        try {
-          const createRes = await fetch("/api/keys", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: "Default Key" }),
-          });
-          if (createRes.ok) existing = await fetchKeys();
-        } catch { /* fall through to empty render */ }
-      }
-      setKeys(existing);
+      setKeys(await fetchKeys());
     } catch (error) {
-      console.log("Error fetching data:", error);
+      toast.error("Failed to load API keys");
     } finally {
       setLoading(false);
     }
@@ -315,7 +306,7 @@ export default function APIPageClient({ machineId }) {
           if (statusRes.ok) {
             const status = await statusRes.json();
             if (!status.tunnel?.enabled) {
-              setTunnelStatus({ type: "error", message: "Tunnel process stopped unexpectedly." });
+              toast.error("Tunnel process stopped unexpectedly.");
               setTunnelLoading(false);
               setTunnelProgress("");
               return false;
@@ -324,7 +315,7 @@ export default function APIPageClient({ machineId }) {
         } catch { /* ignore */ }
       }
     }
-    setTunnelStatus({ type: "error", message: "Tunnel created but not reachable. Please try again." });
+    toast.error("Tunnel created but not reachable. Please try again.");
     setTunnelLoading(false);
     setTunnelProgress("");
     return false;
@@ -333,7 +324,6 @@ export default function APIPageClient({ machineId }) {
   const handleEnableTunnel = async () => {
     setShowEnableTunnelModal(false);
     setTunnelLoading(true);
-    setTunnelStatus(null);
     setTunnelProgress("Creating tunnel...");
 
     // Poll download progress while enable request is pending
@@ -361,13 +351,13 @@ export default function APIPageClient({ machineId }) {
       polling = false;
       const data = await res.json();
       if (!res.ok) {
-        setTunnelStatus({ type: "error", message: data.error || "Failed to enable tunnel" });
+        toast.error(data.error || "Failed to enable tunnel");
         return;
       }
 
       const url = data.tunnelUrl;
       if (!url) {
-        setTunnelStatus({ type: "error", message: "No tunnel URL returned" });
+        toast.error("No tunnel URL returned");
         return;
       }
 
@@ -375,7 +365,7 @@ export default function APIPageClient({ machineId }) {
       setTunnelPublicUrl(data.publicUrl || "");
       await pingTunnelHealth(data.publicUrl, url);
     } catch (error) {
-      setTunnelStatus({ type: "error", message: error.message });
+      toast.error(error.message);
     } finally {
       polling = false;
       setTunnelLoading(false);
@@ -385,7 +375,6 @@ export default function APIPageClient({ machineId }) {
 
   const handleDisableTunnel = async () => {
     setTunnelLoading(true);
-    setTunnelStatus(null);
     try {
       const res = await fetch("/api/tunnel/disable", { method: "POST" });
       const data = await res.json();
@@ -393,12 +382,12 @@ export default function APIPageClient({ machineId }) {
         setTunnelEnabled(false);
         setTunnelUrl("");
         setShowDisableTunnelModal(false);
-        setTunnelStatus({ type: "success", message: "Tunnel disabled" });
+        toast.success("Tunnel disabled");
       } else {
-        setTunnelStatus({ type: "error", message: data.error || "Failed to disable tunnel" });
+        toast.error(data.error || "Failed to disable tunnel");
       }
     } catch (error) {
-      setTunnelStatus({ type: "error", message: error.message });
+      toast.error(error.message);
     } finally {
       setTunnelLoading(false);
     }
@@ -421,7 +410,6 @@ export default function APIPageClient({ machineId }) {
 
   const handleInstallTailscale = async () => {
     setTsInstalling(true);
-    setTsStatus(null);
     setTsInstallLog([]);
     try {
       const res = await fetch("/api/tunnel/tailscale-install", {
@@ -461,12 +449,12 @@ export default function APIPageClient({ machineId }) {
             handleConnectTailscale();
             return;
           } else if (event === "error") {
-            setTsStatus({ type: "error", message: data.error || "Install failed" });
+            toast.error(data.error || "Install failed");
           }
         }
       }
     } catch (e) {
-      setTsStatus({ type: "error", message: e.message });
+      toast.error(e.message);
     } finally {
       setTsInstalling(false);
     }
@@ -503,7 +491,6 @@ export default function APIPageClient({ machineId }) {
     setShowTsModal(false);
     setTsConnecting(true);
     setTsLoading(true);
-    setTsStatus(null);
     setTsProgress("Connecting...");
     clearUserAuth();
     try {
@@ -514,7 +501,7 @@ export default function APIPageClient({ machineId }) {
         setTsUrl(data.tunnelUrl || "");
         const reachable = await pingTsHealth(data.tunnelUrl);
         setTsEnabled(true);
-        setTsStatus(reachable ? null : { type: "warning", message: "Connected but not reachable yet." });
+        if (!reachable) toast.warning("Connected but not reachable yet.");
         return;
       }
 
@@ -536,11 +523,11 @@ export default function APIPageClient({ machineId }) {
                   setTsUrl(data2.tunnelUrl || "");
                   const ok2 = await pingTsHealth(data2.tunnelUrl);
                   setTsEnabled(true);
-                  setTsStatus(ok2 ? null : { type: "warning", message: "Connected but not reachable yet." });
+                  if (!ok2) toast.warning("Connected but not reachable yet.");
                 } else if (data2.funnelNotEnabled && data2.enableUrl) {
                   await pollFunnelEnable(data2.enableUrl);
                 } else {
-                  setTsStatus({ type: "error", message: data2.error || "Failed to start funnel" });
+                  toast.error(data2.error || "Failed to start funnel");
                 }
                 return;
               }
@@ -548,7 +535,7 @@ export default function APIPageClient({ machineId }) {
           } catch { /* retry */ }
         }
         clearUserAuth();
-        setTsStatus({ type: "error", message: "Login timed out. Please try again." });
+        toast.error("Login timed out. Please try again.");
         return;
       }
 
@@ -557,9 +544,9 @@ export default function APIPageClient({ machineId }) {
         return;
       }
 
-      setTsStatus({ type: "error", message: data.error || "Failed to connect" });
+      toast.error(data.error || "Failed to connect");
     } catch (error) {
-      setTsStatus({ type: "error", message: error.message });
+      toast.error(error.message);
     } finally {
       setTsLoading(false);
       setTsConnecting(false);
@@ -581,24 +568,23 @@ export default function APIPageClient({ machineId }) {
           setTsUrl(data.tunnelUrl || "");
           const ok3 = await pingTsHealth(data.tunnelUrl);
           setTsEnabled(true);
-          setTsStatus(ok3 ? null : { type: "warning", message: "Connected but not reachable yet." });
+          if (!ok3) toast.warning("Connected but not reachable yet.");
           return;
         }
         if (data.funnelNotEnabled) continue;
         if (data.error) {
           clearUserAuth();
-          setTsStatus({ type: "error", message: data.error });
+          toast.error(data.error);
           return;
         }
       } catch { /* retry */ }
     }
     clearUserAuth();
-    setTsStatus({ type: "error", message: "Timed out waiting for Funnel to be enabled." });
+    toast.error("Timed out waiting for Funnel to be enabled.");
   };
 
   const handleDisableTailscale = async () => {
     setTsLoading(true);
-    setTsStatus(null);
     try {
       const res = await fetch("/api/tunnel/tailscale-disable", { method: "POST" });
       const data = await res.json();
@@ -606,19 +592,18 @@ export default function APIPageClient({ machineId }) {
         setTsEnabled(false);
         setTsUrl("");
         setShowDisableTsModal(false);
-        setTsStatus({ type: "success", message: "Tailscale disabled" });
+        toast.success("Tailscale disabled");
       } else {
-        setTsStatus({ type: "error", message: data.error || "Failed to disable Tailscale" });
+        toast.error(data.error || "Failed to disable Tailscale");
       }
     } catch (e) {
-      setTsStatus({ type: "error", message: e.message });
+      toast.error(e.message);
     } finally {
       setTsLoading(false);
     }
   };
 
   const handleOpenTsModal = async () => {
-    setTsStatus(null);
     setTsInstallLog([]);
     const data = await checkTailscaleInstalled();
     if (data?.installed && data?.hasCachedPassword) {
@@ -631,19 +616,17 @@ export default function APIPageClient({ machineId }) {
   const resetCreateForm = () => {
     setNewKeyName("");
     setNewKeyLimits(limitFormFromKey(null));
-    setCreateError("");
   };
 
   const handleCreateKey = async () => {
     if (!newKeyName.trim()) return;
     const invalid = limitFormError(newKeyLimits);
     if (invalid) {
-      setCreateError(invalid);
+      toast.error(invalid);
       return;
     }
 
     try {
-      setCreateError("");
       const res = await fetch("/api/keys", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -655,17 +638,18 @@ export default function APIPageClient({ machineId }) {
       const data = await res.json();
 
       if (!res.ok) {
-        setCreateError(data.error || "Failed to create key");
+        toast.error(data.error || "Failed to create key");
         return;
       }
 
       setCreatedKey(data.key);
+      toast.success("API key created successfully");
       await fetchData();
       resetCreateForm();
       setShowAddModal(false);
     } catch (error) {
       console.log("Error creating key:", error);
-      setCreateError(error.message || "Failed to create key");
+      toast.error(error.message || "Failed to create key");
     }
   };
 
@@ -674,18 +658,16 @@ export default function APIPageClient({ machineId }) {
     setEditName(key.name || "");
     setEditNote(key.note || "");
     setEditLimits(limitFormFromKey(key));
-    setEditError("");
   };
 
   const handleSaveEditKey = async () => {
     if (!editKey || !editName.trim()) return;
     const invalid = limitFormError(editLimits);
     if (invalid) {
-      setEditError(invalid);
+      toast.error(invalid);
       return;
     }
     try {
-      setEditError("");
       const res = await fetch(`/api/keys/${editKey.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -697,18 +679,19 @@ export default function APIPageClient({ machineId }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setEditError(data.error || "Failed to update key");
+        toast.error(data.error || "Failed to update key");
         return;
       }
       setEditKey(null);
+      toast.success("API key updated successfully");
       await fetchData();
     } catch (error) {
       console.log("Error updating key:", error);
-      setEditError(error.message || "Failed to update key");
+      toast.error(error.message || "Failed to update key");
     }
   };
 
-  const handleToggleKey = async (id, isActive) => {
+  const handleToggleKey = async (id, isActive, silent = false) => {
     try {
       const res = await fetch(`/api/keys/${id}`, {
         method: "PUT",
@@ -717,24 +700,36 @@ export default function APIPageClient({ machineId }) {
       });
       if (res.ok) {
         setKeys(prev => prev.map(k => k.id === id ? { ...k, isActive } : k));
+        if (!silent) toast.success(isActive ? "API key enabled" : "API key disabled");
+        return true;
       }
-    } catch (error) {
-      console.log("Error toggling key:", error);
+      if (!silent) toast.error((await res.json()).error || "Failed to update key");
+    } catch {
+      if (!silent) toast.error("Failed to update key");
     }
+    return false;
   };
 
-  const maskKey = (fullKey) => {
-    if (!fullKey || fullKey.length <= 10) return fullKey || "";
-    return fullKey.slice(0, 6) + "•".repeat(fullKey.length - 10) + fullKey.slice(-4);
+  const toggleKeyVisibility = async (keyId) => {
+    if (visibleKeys.has(keyId)) {
+      setVisibleKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(keyId);
+        return next;
+      });
+      return;
+    }
+    const plain = revealedKeys[keyId] || await revealListedApiKey(keyId);
+    if (!plain) return toast.error("Failed to reveal API key");
+    setRevealedKeys((prev) => ({ ...prev, [keyId]: plain }));
+    setVisibleKeys((prev) => new Set(prev).add(keyId));
   };
 
-  const toggleKeyVisibility = (keyId) => {
-    setVisibleKeys(prev => {
-      const next = new Set(prev);
-      if (next.has(keyId)) next.delete(keyId);
-      else next.add(keyId);
-      return next;
-    });
+  const copyListedKey = async (keyId) => {
+    const plain = revealedKeys[keyId] || await revealListedApiKey(keyId);
+    if (!plain) return toast.error("Failed to copy API key");
+    setRevealedKeys((prev) => ({ ...prev, [keyId]: plain }));
+    copy(plain, keyId);
   };
 
   const [baseUrl, setBaseUrl] = useState("/v1");
@@ -759,6 +754,23 @@ export default function APIPageClient({ machineId }) {
 
   return (
     <div className="flex flex-col gap-8">
+      {isWorkspace ? (
+        <WorkspaceKeys
+          keys={keys}
+          onCreate={() => { resetCreateForm(); setShowAddModal(true); }}
+          onEdit={handleEditKey}
+          onToggle={handleToggleKey}
+          onConfirm={setConfirmState}
+          onCopy={copyListedKey}
+          onReveal={toggleKeyVisibility}
+          visibleKeys={visibleKeys}
+          revealedKeys={revealedKeys}
+          copied={copied}
+        >
+          <EndpointRow label="Local" url={currentEndpoint} copyId="local_url" copied={copied} onCopy={copy} />
+          <ApiExamples baseUrl={currentEndpoint} />
+        </WorkspaceKeys>
+      ) : (<>
       {/* Endpoint Card */}
       <Card>
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
@@ -776,6 +788,7 @@ export default function APIPageClient({ machineId }) {
             copied={copied}
             onCopy={copy}
           />
+          {!isWorkspace && (<>
           {/* Cloudflare Tunnel */}
           <div className="flex items-center gap-2">
             <span className={`text-xs font-mono px-1.5 py-0.5 rounded shrink-0 min-w-[88px] text-center ${
@@ -826,14 +839,6 @@ export default function APIPageClient({ machineId }) {
                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
                 </button>
               </>
-            ) : tunnelStatus?.type === "error" ? (
-              <>
-                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-red-300 dark:border-red-800 bg-red-500/5 text-sm text-red-600 dark:text-red-400">
-                  <span className="material-symbols-outlined text-sm">error</span>
-                  {tunnelStatus.message}
-                </div>
-                <Button size="sm" icon="cloud_upload" onClick={() => setShowEnableTunnelModal(true)}>Enable</Button>
-              </>
             ) : tunnelChecking ? (
               <>
                 <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-border bg-input text-sm text-text-muted">
@@ -854,11 +859,11 @@ export default function APIPageClient({ machineId }) {
                 icon="cloud_upload"
                 onClick={() => {
                   if (isLoginUnsafe) {
-                    setTunnelStatus({ type: "error", message: `Security required: ${unsafeReason}` });
+                    toast.error(`Security required: ${unsafeReason}`);
                     return;
                   }
                   if (!requireApiKey) {
-                    setTunnelStatus({ type: "error", message: "Security required: Enable \"Require API key\" before activating the tunnel." });
+                    toast.error("Security required: Enable \"Require API key\" before activating the tunnel.");
                     return;
                   }
                   setShowEnableTunnelModal(true);
@@ -927,21 +932,13 @@ export default function APIPageClient({ machineId }) {
                   <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
                 </button>
               </>
-            ) : tsStatus?.type === "error" ? (
-              <>
-                <div className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded border border-red-300 dark:border-red-800 bg-red-500/5 text-sm text-red-600 dark:text-red-400">
-                  <span className="material-symbols-outlined text-sm">error</span>
-                  {tsStatus.message}
-                </div>
-                <Button size="sm" icon="vpn_lock" onClick={handleOpenTsModal}>Enable</Button>
-              </>
             ) : (
               <Button
                 size="sm"
                 icon="vpn_lock"
                 onClick={() => {
                   if (isLoginUnsafe) {
-                    setTsStatus({ type: "error", message: `Security required: ${unsafeReason}` });
+                    toast.error(`Security required: ${unsafeReason}`);
                     return;
                   }
                   handleOpenTsModal();
@@ -952,10 +949,11 @@ export default function APIPageClient({ machineId }) {
               </Button>
             )}
           </div>
+          </>)}
         </div>
 
         {/* Pre-enable security gate banner */}
-        {isLoginUnsafe && !tunnelEnabled && !tsEnabled && (
+        {!isWorkspace && isLoginUnsafe && !tunnelEnabled && !tsEnabled && (
           <div className="mt-4">
             <SecurityWarning
               message={unsafeReason}
@@ -965,7 +963,7 @@ export default function APIPageClient({ machineId }) {
         )}
 
         {/* Security warnings when tunnel or tailscale is active */}
-        {(tunnelEnabled || tsEnabled) && (
+        {!isWorkspace && (tunnelEnabled || tsEnabled) && (
           <div className="mt-4 flex flex-col gap-2">
             {!requireApiKey && (
               <SecurityWarning
@@ -990,7 +988,7 @@ export default function APIPageClient({ machineId }) {
         )}
 
         {/* Tunnel dashboard access option */}
-        {(tunnelEnabled || tsEnabled) && (
+        {!isWorkspace && (tunnelEnabled || tsEnabled) && (
           <div className="mt-4 pt-4 border-t border-border flex items-center gap-3">
             <Toggle
               checked={tunnelDashboardAccess}
@@ -1022,7 +1020,7 @@ export default function APIPageClient({ machineId }) {
           </Button>
         </div>
 
-        <div className="flex items-center justify-between pb-4 mb-4 border-b border-border">
+        {!isWorkspace && <div className="flex items-center justify-between pb-4 mb-4 border-b border-border">
           <div>
             <p className="font-medium">Require API key</p>
             <p className="text-sm text-text-muted">
@@ -1033,9 +1031,9 @@ export default function APIPageClient({ machineId }) {
             checked={requireApiKey}
             onChange={() => handleRequireApiKey(!requireApiKey)}
           />
-        </div>
+        </div>}
 
-        {isRemoteHost && !requireApiKey && (
+        {!isWorkspace && isRemoteHost && !requireApiKey && (
           <div className="mb-4 -mt-2">
             <SecurityWarning message="Endpoint is exposed without an API key." />
           </div>
@@ -1072,7 +1070,7 @@ export default function APIPageClient({ machineId }) {
                   </div>
                   <div className="flex items-center gap-2 mt-1">
                     <code className="text-xs text-text-muted font-mono">
-                      {visibleKeys.has(key.id) ? key.key : maskKey(key.key)}
+                      {visibleKeys.has(key.id) ? (revealedKeys[key.id] || listedKeyMask(key)) : listedKeyMask(key)}
                     </code>
                     <button
                       onClick={() => toggleKeyVisibility(key.id)}
@@ -1084,7 +1082,7 @@ export default function APIPageClient({ machineId }) {
                       </span>
                     </button>
                     <button
-                      onClick={() => copy(key.key, key.id)}
+                      onClick={() => copyListedKey(key.id)}
                       className="p-1 hover:bg-black/5 dark:hover:bg-white/5 rounded text-text-muted hover:text-primary transition-all"
                     >
                       <span className="material-symbols-outlined text-[14px]">
@@ -1140,6 +1138,8 @@ export default function APIPageClient({ machineId }) {
         )}
       </Card>
 
+      </>)}
+
       {/* Add Key Modal */}
       <Modal
         isOpen={showAddModal}
@@ -1161,10 +1161,8 @@ export default function APIPageClient({ machineId }) {
             value={newKeyLimits}
             onChange={(v) => {
               setNewKeyLimits(v);
-              setCreateError("");
             }}
           />
-          {createError && <p className="text-sm text-red-600 dark:text-red-400">{createError}</p>}
           <div className="flex gap-2">
             <Button onClick={handleCreateKey} fullWidth disabled={!newKeyName.trim()}>
               Create
@@ -1207,10 +1205,8 @@ export default function APIPageClient({ machineId }) {
             value={editLimits}
             onChange={(v) => {
               setEditLimits(v);
-              setEditError("");
             }}
           />
-          {editError && <p className="text-sm text-red-600 dark:text-red-400">{editError}</p>}
           <div className="flex gap-2">
             <Button onClick={handleSaveEditKey} fullWidth disabled={!editName.trim()}>
               Save
@@ -1322,7 +1318,7 @@ export default function APIPageClient({ machineId }) {
       <Modal
         isOpen={showTsModal}
         title="Tailscale Funnel"
-        onClose={() => { if (!tsInstalling) { setShowTsModal(false); setTsSudoPassword(""); setTsStatus(null); } }}
+        onClose={() => { if (!tsInstalling) { setShowTsModal(false); setTsSudoPassword(""); } }}
       >
         <div className="flex flex-col gap-4">
           {/* Checking state */}
@@ -1382,7 +1378,6 @@ export default function APIPageClient({ machineId }) {
             </div>
           )}
 
-          {tsStatus && <StatusAlert status={tsStatus} />}
         </div>
       </Modal>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useRef } from "react";
 import { Card, Button, ModelSelectModal, ManualConfigModal } from "@/shared/components";
 import Image from "next/image";
@@ -31,7 +32,6 @@ export default function HermesToolCard({
   const [checking, setChecking] = useState(false);
   const [applying, setApplying] = useState(false);
   const [restoring, setRestoring] = useState(false);
-  const [message, setMessage] = useState(null);
   const { picker, keyToUse, manualKey, resetKey } = useCliApiKey(apiKeys, hermesStatus?.configuredKey, cloudEnabled);
   const [selectedModel, setSelectedModel] = useState("");
   const [roleModels, setRoleModels] = useState({});
@@ -136,7 +136,6 @@ export default function HermesToolCard({
     setActiveProfile(name);
     setHermesStatus(null);
     hasInitializedModel.current = false;
-    setMessage(null);
     setCustomBaseUrl("");
     setAudioEnabled(false);
     setSttModel("");
@@ -161,7 +160,7 @@ export default function HermesToolCard({
       if (res.ok) {
         setHermesStatus(data);
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to load Hermes settings" });
+        toast.error(data.error || "Failed to load Hermes settings");
         if (res.status === 404) {
           // Profile disappeared (e.g. deleted in another tab) — fall back to default.
           fetchProfiles();
@@ -197,7 +196,6 @@ export default function HermesToolCard({
 
   const handleApply = async () => {
     setApplying(true);
-    setMessage(null);
     try {
       const res = await fetch(ENDPOINT, {
         method: "POST",
@@ -220,14 +218,14 @@ export default function HermesToolCard({
       if (res.ok) {
         // Remember the endpoint so it stays selectable next time
         rememberEndpoint(getEffectiveBaseUrl(), { tunnelPublicUrl, tailscaleUrl });
-        setMessage({ type: "success", text: `Settings applied to ${profileLabel(activeProfile)}!` });
+        toast.success(`Settings applied to ${profileLabel(activeProfile)}!`);
         checkStatus();
         fetchProfiles();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to apply settings" });
+        toast.error(data.error || "Failed to apply settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setApplying(false);
     }
@@ -240,7 +238,7 @@ export default function HermesToolCard({
   // be a mistake, hence the known-endpoint guard.
   const handleApplyAll = async () => {
     if (!keyToUse) {
-      setMessage({ type: "error", text: "Select a key to apply to all profiles." });
+      toast.error("Select a key to apply to all profiles.");
       return;
     }
     const endpoint = getEffectiveBaseUrl();
@@ -248,15 +246,11 @@ export default function HermesToolCard({
       matchKnownEndpoint(endpoint, { tunnelPublicUrl, tailscaleUrl })
       || readPresets().some((p) => (p.baseUrl || "").replace(/\/+$/, "") === endpoint.replace(/\/+$/, ""));
     if (!isKnown) {
-      setMessage({
-        type: "error",
-        text: `"${endpoint}" is not a 9router endpoint. Select the local, tunnel, Tailscale or a saved 9router endpoint before applying to all profiles.`,
-      });
+      toast.error(`"${endpoint}" is not a 9router endpoint. Select the local, tunnel, Tailscale or a saved 9router endpoint before applying to all profiles.`);
       return;
     }
 
     setApplyingAll(true);
-    setMessage(null);
     try {
       const res = await fetch(ENDPOINT, {
         method: "POST",
@@ -273,21 +267,19 @@ export default function HermesToolCard({
         rememberEndpoint(endpoint, { tunnelPublicUrl, tailscaleUrl });
         const skipped = (data.results || []).filter((r) => r.status !== "updated");
         if (skipped.length === 0) {
-          setMessage({ type: "success", text: `Endpoint and API key applied to ${data.updated} profile(s).` });
+          toast.success(`Endpoint and API key applied to ${data.updated} profile(s).`);
         } else {
           const detail = skipped.map((r) => `${r.profile} — ${r.reason || r.status}`).join("; ");
-          setMessage({
-            type: data.updated > 0 ? "success" : "error",
-            text: `Updated ${data.updated} profile(s), skipped ${skipped.length}: ${detail}`,
-          });
+          const report = data.updated > 0 ? toast.warning : toast.error;
+          report(`Updated ${data.updated} profile(s), skipped ${skipped.length}: ${detail}`);
         }
         fetchProfiles();
         checkStatus();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to apply settings" });
+        toast.error(data.error || "Failed to apply settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setApplyingAll(false);
     }
@@ -295,7 +287,6 @@ export default function HermesToolCard({
 
   const handleReset = async () => {
     setRestoring(true);
-    setMessage(null);
     try {
       const res = await fetch(ENDPOINT, {
         method: "DELETE",
@@ -305,7 +296,7 @@ export default function HermesToolCard({
       const data = await res.json();
       if (res.ok) {
         resetKey();
-        setMessage({ type: "success", text: `Settings reset for ${profileLabel(activeProfile)}!` });
+        toast.success(`Settings reset for ${profileLabel(activeProfile)}!`);
         setSelectedModel("");
         setRoleModels({});
         setAudioEnabled(false);
@@ -313,10 +304,10 @@ export default function HermesToolCard({
         checkStatus();
         fetchProfiles();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to reset settings" });
+        toast.error(data.error || "Failed to reset settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setRestoring(false);
     }
@@ -572,12 +563,6 @@ export default function HermesToolCard({
                 </details>
               </div>
 
-              {message && (
-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
-                  <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
-                  <span>{message.text}</span>
-                </div>
-              )}
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <Button variant="primary" size="md" onClick={handleApply} disabled={!selectedModel || (audioEnabled && !sttModel.trim())} title={audioEnabled && !sttModel.trim() ? "Select an STT model first" : undefined} loading={applying} className="w-full sm:w-auto">

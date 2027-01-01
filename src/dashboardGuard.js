@@ -5,6 +5,8 @@ import { getConsistentMachineId } from "@/shared/utils/machineId";
 import { getDashboardAuthSession, verifyDashboardAuthToken } from "@/lib/auth/dashboardSession";
 import { isBifrostOnlyAuth } from "@/lib/auth/bifrost";
 import { permissionsFromUser, fullPermissions } from "@/lib/auth/accessControl";
+import { isBifrostAdminRole } from "@/lib/auth/bifrost";
+import { canOpenAdminDashboard, canOpenWorkspace } from "@/lib/auth/adminAccess";
 import { hasTrustedPeerHeaders } from "@/lib/auth/trustedPeer";
 
 const CLI_TOKEN_HEADER = "x-9r-cli-token";
@@ -34,6 +36,7 @@ const PUBLIC_API_PATHS = [
   "/api/auth",
   "/api/version",
   "/api/settings/require-login",
+  "/api/share",
 ];
 
 // Public top-level prefixes (LLM API endpoints with their own API key auth).
@@ -188,7 +191,9 @@ async function resolveSession(request) {
     return {
       authenticated: true,
       isLegacyAdmin: false,
+      isAdmin: isBifrostAdminRole(user.bifrostRoles),
       userId: user.id,
+      tenantId: user.tenantId || null,
       mustChangePassword: user.mustChangePassword === true,
       permissions: permissionsFromUser(user),
     };
@@ -197,7 +202,9 @@ async function resolveSession(request) {
   return {
     authenticated: true,
     isLegacyAdmin: true,
+    isAdmin: true,
     userId: null,
+    tenantId: null,
     mustChangePassword: false,
     permissions: fullPermissions(),
   };
@@ -302,16 +309,37 @@ async function enforceAccessPolicies(request, pathname) {
   if (pathname.startsWith("/chat") || pathname.startsWith("/api/chat")) {
     if (!sessionHasPerm(session, "chat")) {
       if (pathname.startsWith("/api/")) return forbidApi("Missing permission: chat");
-      if (sessionHasPerm(session, "dashboard")) {
+      if (canOpenAdminDashboard(session)) {
         return NextResponse.redirect(new URL("/dashboard", request.url));
+      }
+      if (canOpenWorkspace(session)) {
+        return NextResponse.redirect(new URL("/workspace", request.url));
       }
       return redirectLogin(request);
     }
   }
 
-  // Dashboard UI
+  // Operator dashboard — Bifrost admin only
   if (pathname.startsWith("/dashboard")) {
-    if (!sessionHasPerm(session, "dashboard")) {
+    if (!canOpenAdminDashboard(session)) {
+      if (canOpenWorkspace(session)) {
+        const adminOnlyPages = [
+          "/dashboard/cli-tools",
+          "/dashboard/translator",
+          "/dashboard/proxy-pools",
+          "/dashboard/access-control",
+          "/dashboard/settings",
+          "/dashboard/console-log",
+          "/dashboard/mitm",
+          "/dashboard/pxpipe",
+          "/dashboard/profile",
+          "/dashboard/projects",
+        ];
+        if (adminOnlyPages.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+          return NextResponse.redirect(new URL("/workspace", request.url));
+        }
+        return NextResponse.redirect(new URL(pathname.replace(/^\/dashboard/, "/workspace"), request.url));
+      }
       if (sessionHasPerm(session, "chat")) {
         return NextResponse.redirect(new URL("/chat", request.url));
       }
@@ -319,7 +347,25 @@ async function enforceAccessPolicies(request, pathname) {
     }
   }
 
-  // Account page — any authenticated user (password change / own keys)
+  if (pathname.startsWith("/workspace")) {
+    if (!canOpenWorkspace(session)) {
+      if (sessionHasPerm(session, "chat")) {
+        return NextResponse.redirect(new URL("/chat", request.url));
+      }
+      return redirectLogin(request);
+    }
+  }
+
+  // Account page — workspace users see it inside their console
+  if (pathname === "/account" || pathname === "/account/") {
+    if (canOpenAdminDashboard(session)) {
+      return NextResponse.redirect(new URL("/dashboard/account", request.url));
+    }
+    if (canOpenWorkspace(session)) {
+      return NextResponse.redirect(new URL("/workspace/account", request.url));
+    }
+    return null;
+  }
   if (pathname.startsWith("/account")) {
     return null;
   }
@@ -327,29 +373,44 @@ async function enforceAccessPolicies(request, pathname) {
   // Management APIs require dashboard (users, settings, providers, keys list for admin, etc.)
   // User-scoped keys API is allowed for any authenticated user (own keys).
   if (pathname.startsWith("/api/users") || pathname.startsWith("/api/projects")) {
-    if (!sessionHasPerm(session, "dashboard")) return forbidApi("Missing permission: dashboard");
+    if (!canOpenAdminDashboard(session)) return forbidApi("Missing permission: admin");
+  }
+
+  if (pathname.startsWith("/api/settings")) {
+    const readOnly = request.method === "GET" || request.method === "HEAD";
+    if (readOnly) {
+      if (!canOpenAdminDashboard(session) && !canOpenWorkspace(session)) {
+        return forbidApi("Missing permission: dashboard");
+      }
+    } else if (!canOpenAdminDashboard(session)) {
+      return forbidApi("Missing permission: admin");
+    }
+  }
+
+  const adminOnlyApi = [
+    "/api/proxy-pools",
+    "/api/cloud",
+    "/api/pricing",
+    "/api/cli-tools",
+    "/api/translator",
+    "/api/tunnel",
+  ];
+  if (adminOnlyApi.some((prefix) => pathname.startsWith(prefix))) {
+    if (!canOpenAdminDashboard(session)) return forbidApi("Missing permission: admin");
   }
 
   if (
-    pathname.startsWith("/api/settings") ||
     pathname.startsWith("/api/providers") ||
     pathname.startsWith("/api/provider-nodes") ||
-    pathname.startsWith("/api/proxy-pools") ||
     pathname.startsWith("/api/combos") ||
     pathname.startsWith("/api/models") ||
     pathname.startsWith("/api/usage") ||
     pathname.startsWith("/api/oauth") ||
-    pathname.startsWith("/api/cloud") ||
     pathname.startsWith("/api/media-providers") ||
-    pathname.startsWith("/api/pricing") ||
     pathname.startsWith("/api/tags") ||
-    pathname.startsWith("/api/cli-tools") ||
-    pathname.startsWith("/api/translator") ||
-    pathname.startsWith("/api/tunnel")
+    pathname.startsWith("/api/keys")
   ) {
-    // Allow authenticated users without dashboard only for nothing here —
-    // these are management. Chat-only users should not hit them.
-    if (session.userId && !sessionHasPerm(session, "dashboard")) {
+    if (session.userId && !sessionHasPerm(session, "dashboard") && !canOpenAdminDashboard(session)) {
       return forbidApi("Missing permission: dashboard");
     }
   }
@@ -417,7 +478,7 @@ export async function proxy(request) {
     return NextResponse.next();
   }
 
-  if (pathname.startsWith("/dashboard") || pathname.startsWith("/chat")) {
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/workspace") || pathname.startsWith("/chat")) {
     let requireLogin = true;
     let tunnelDashboardAccess = true;
 

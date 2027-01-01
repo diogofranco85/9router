@@ -1,7 +1,7 @@
 /* Use locally installed or self-hosted IRANSans without bundling font files. */
 html:lang(fa) body {
-  --font-sans: "IRANSans", "IRANSansX", "IRANSansXFaNum", "IRANSansWeb",
-    var(--font-jakarta), Tahoma, "Segoe UI", sans-serif;
+  --font-sans: var(--font-jakarta), "IRANSans", "IRANSansX", "IRANSansXFaNum",
+    "IRANSansWeb", Tahoma, "Segoe UI", sans-serif;
   font-family: var(--font-sans);
   line-height: 1.65;
 }

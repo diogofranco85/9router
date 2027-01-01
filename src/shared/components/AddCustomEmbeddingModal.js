@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/notificationStore";
 
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
@@ -58,9 +59,10 @@ export default function AddCustomEmbeddingModal({ isOpen, onClose, onCreated, on
       if (res.ok) {
         if (isEdit) onSaved?.(data.node);
         else onCreated?.(data.node);
-      }
-    } catch (error) {
-      console.log("Error saving custom embedding node:", error);
+        toast.success("Embedding provider saved");
+      } else toast.error(data.error || "Failed to save embedding provider");
+    } catch {
+      toast.error("Failed to save embedding provider");
     } finally {
       setSubmitting(false);
     }
@@ -81,7 +83,10 @@ export default function AddCustomEmbeddingModal({ isOpen, onClose, onCreated, on
       });
       const data = await res.json();
       setValidationResult(data);
+      if (data.valid) toast.success("Connection verified");
+      else toast.error(data.error || "Invalid connection");
     } catch {
+      toast.error("Network error");
       setValidationResult({ valid: false, error: "Network error" });
     } finally {
       setValidating(false);
@@ -90,7 +95,7 @@ export default function AddCustomEmbeddingModal({ isOpen, onClose, onCreated, on
 
   const renderValidationResult = () => {
     if (!validationResult) return null;
-    const { valid, error, dimensions } = validationResult;
+    const { valid, dimensions } = validationResult;
     if (valid) {
       return (
         <>
@@ -99,12 +104,7 @@ export default function AddCustomEmbeddingModal({ isOpen, onClose, onCreated, on
         </>
       );
     }
-    return (
-      <div className="flex flex-col gap-1">
-        <Badge variant="error">Invalid</Badge>
-        {error && <span className="text-sm text-red-500">{error}</span>}
-      </div>
-    );
+    return <Badge variant="error">Invalid</Badge>;
   };
 
   return (

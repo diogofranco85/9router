@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { getApiKeyById, updateApiKey } from "@/lib/localDb";
+import { getApiKeyById, updateApiKey, revealApiKeyById } from "@/lib/localDb";
 import { requireSession } from "@/lib/auth/accessControl";
+import { publicApiKeyView } from "@/lib/auth/apiKeyCrypto.js";
 import { validateKeyAccessInput } from "@/shared/utils/keyAccess.js";
 import { validateKeyLimitInput } from "@/shared/utils/keyLimits.js";
 import { API_KEY_NAME_MAX_LENGTH, API_KEY_NOTE_MAX_LENGTH } from "@/shared/constants/apiKeys.js";
@@ -13,7 +14,7 @@ async function assertKeyAccess(session, key) {
 }
 
 // GET /api/keys/[id]
-export async function GET(_request, { params }) {
+export async function GET(request, { params }) {
   const gate = await requireSession();
   if (gate.error) return gate.error;
 
@@ -22,7 +23,13 @@ export async function GET(_request, { params }) {
     const key = await getApiKeyById(id);
     const access = await assertKeyAccess(gate.session, key);
     if (access.error) return access.error;
-    return NextResponse.json({ key });
+    const reveal = new URL(request.url).searchParams.get("reveal") === "1";
+    if (reveal) {
+      const plain = await revealApiKeyById(id);
+      if (!plain) return NextResponse.json({ error: "Key cannot be revealed" }, { status: 404 });
+      return NextResponse.json({ key: { ...publicApiKeyView(key), key: plain } });
+    }
+    return NextResponse.json({ key: publicApiKeyView(key) });
   } catch (error) {
     console.log("Error fetching key:", error);
     return NextResponse.json({ error: "Failed to fetch key" }, { status: 500 });
@@ -85,7 +92,7 @@ export async function PUT(request, { params }) {
     Object.assign(updateData, limits.value);
 
     const updated = await updateApiKey(id, updateData);
-    return NextResponse.json({ key: updated });
+    return NextResponse.json({ key: publicApiKeyView(updated) });
   } catch (error) {
     console.log("Error updating key:", error);
     return NextResponse.json({ error: "Failed to update key" }, { status: 500 });

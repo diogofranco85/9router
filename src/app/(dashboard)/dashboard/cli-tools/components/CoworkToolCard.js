@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import { Card, Button, Input, Modal, ManualConfigModal, ComboFormModal, McpMarketplaceModal, ModelSelectModal } from "@/shared/components";
 import Image from "next/image";
@@ -36,7 +37,6 @@ export default function CoworkToolCard({
   const [checking, setChecking] = useState(false);
   const [applying, setApplying] = useState(false);
   const [restoring, setRestoring] = useState(false);
-  const [message, setMessage] = useState(null);
   const { picker, keyToUse, manualKey, resetKey } = useCliApiKey(apiKeys, status?.config?.inferenceGatewayApiKey, cloudEnabled);
   const [selectedModels, setSelectedModels] = useState([]);
   const [showManualConfigModal, setShowManualConfigModal] = useState(false);
@@ -117,11 +117,10 @@ export default function CoworkToolCard({
   const configStatus = getConfigStatus();
 
   const handleApply = async () => {
-    setMessage(null);
     const effectiveUrl = getEffectiveBaseUrl();
 
     if (selectedModels.length === 0) {
-      setMessage({ type: "error", text: "Please select at least one model" });
+      toast.error("Please select at least one model");
       return;
     }
 
@@ -143,13 +142,13 @@ export default function CoworkToolCard({
       if (res.ok) {
         // Remember the endpoint so it stays selectable next time
         rememberEndpoint(getEffectiveBaseUrl(), { tunnelPublicUrl, tailscaleUrl });
-        setMessage({ type: "success", text: "Settings applied. Quit & reopen Claude Desktop to load." });
+        toast.success("Settings applied. Quit & reopen Claude Desktop to load.");
         checkStatus();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to apply settings" });
+        toast.error(data.error || "Failed to apply settings");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setApplying(false);
     }
@@ -164,16 +163,16 @@ export default function CoworkToolCard({
       });
       if (!res.ok) {
         const err = await res.json();
-        setMessage({ type: "error", text: err.error || "Failed to create combo" });
+        toast.error(err.error || "Failed to create combo");
         return;
       }
       if (!selectedModels.includes(name)) {
         setSelectedModels([...selectedModels, name]);
       }
       setComboModalOpen(false);
-      setMessage({ type: "success", text: `Combo "${name}" created and added.` });
+      toast.success(`Combo "${name}" created and added.`);
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     }
   };
 
@@ -190,23 +189,22 @@ export default function CoworkToolCard({
 
   const handleReset = async () => {
     setRestoring(true);
-    setMessage(null);
     try {
       const res = await fetch(ENDPOINT, { method: "DELETE" });
       const data = await res.json();
       if (res.ok) {
         resetKey();
-        setMessage({ type: "success", text: "Settings reset successfully" });
+        toast.success("Settings reset successfully");
         setSelectedModels([]);
         setPlugins(status?.defaultPlugins || []);
         setLocalPlugins([]);
         setCustomPlugins([]);
         checkStatus();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to reset" });
+        toast.error(data.error || "Failed to reset");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setRestoring(false);
     }
@@ -477,12 +475,6 @@ export default function CoworkToolCard({
                 )}
               </div>
 
-              {message && (
-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-700" : "bg-red-500/10 text-red-600"}`}>
-                  <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
-                  <span>{message.text}</span>
-                </div>
-              )}
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <Button variant="primary" size="md" onClick={handleApply} disabled={selectedModels.length === 0} loading={applying} className="w-full sm:w-auto">

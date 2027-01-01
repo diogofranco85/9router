@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getApiKeys, createApiKey } from "@/lib/localDb";
+import { publicApiKeyView } from "@/lib/auth/apiKeyCrypto.js";
 import { getApiKeyPeriodUsage } from "@/lib/db/index.js";
 import { getConsistentMachineId } from "@/shared/utils/machineId";
 import { requireSession } from "@/lib/auth/accessControl";
@@ -24,12 +25,16 @@ export async function GET() {
       keys = [];
     }
 
+    const visible = [];
     for (const k of keys) {
       const usage = k.limit ? await getApiKeyPeriodUsage(k.key, k.limit.reset) : null;
-      k.limitStatus = keyLimitStatus(k, usage);
+      visible.push({
+        ...publicApiKeyView(k),
+        limitStatus: keyLimitStatus(k, usage),
+      });
     }
 
-    return NextResponse.json({ keys });
+    return NextResponse.json({ keys: visible });
   } catch (error) {
     console.log("Error fetching keys:", error);
     return NextResponse.json({ error: "Failed to fetch keys" }, { status: 500 });

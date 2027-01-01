@@ -1,4 +1,4 @@
-import { getApiKeys } from "@/lib/localDb";
+import { getApiKeys, revealApiKeyById } from "@/lib/localDb";
 import { isRestrictedKeyModelAllowed } from "@/sse/services/keyAccess.js";
 import { resolveProviderId } from "@/shared/constants/providers.js";
 import { getModelMeta } from "open-sse/config/providerModels.js";
@@ -48,13 +48,14 @@ async function getInternalHeaders(model) {
     const keys = await getApiKeys();
     // Prefer an unrestricted key so a dashboard model test is not refused just
     // because the first key happens to be restricted.
-    const activeKeys = keys.filter((k) => k.isActive !== false && k.key);
+    const activeKeys = keys.filter((k) => k.isActive !== false && k.id);
     const unrestricted = activeKeys.find((k) => !k.access?.restricted);
-    apiKey = (unrestricted || activeKeys[0])?.key || null;
+    const chosen = unrestricted || activeKeys[0];
+    apiKey = chosen?.id ? await revealApiKeyById(chosen.id) : null;
     if (!unrestricted) {
       for (const key of activeKeys) {
         if (await isRestrictedKeyModelAllowed({ allow: key.access.allow || [] }, model)) {
-          apiKey = key.key;
+          apiKey = await revealApiKeyById(key.id);
           break;
         }
       }

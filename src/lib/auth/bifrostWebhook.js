@@ -122,6 +122,7 @@ export async function applyBifrostWebhookEvent({ payload, deps = defaultDeps() }
       permDashboard: permissions.dashboard,
       permChat: permissions.chat,
       permApi: permissions.api,
+      bifrostRoles: roles,
     });
     return { action: "roles", event, userId: user.id };
   }

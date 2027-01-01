@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/notificationStore";
 
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
@@ -79,12 +80,13 @@ function AddCompatibleModal({ variant, isOpen, onClose, onCreated }) {
       const data = await res.json();
       if (res.ok) {
         onCreated(data.node);
+        toast.success("Provider created");
         setFormData(initialFormData());
         setCheckKey("");
         setValidationResult(null);
-      }
-    } catch (error) {
-      console.log(`Error creating ${config.errorLabel} node:`, error);
+      } else toast.error(data.error || "Failed to create provider");
+    } catch {
+      toast.error("Failed to create provider");
     } finally {
       setSubmitting(false);
     }
@@ -105,7 +107,10 @@ function AddCompatibleModal({ variant, isOpen, onClose, onCreated }) {
       });
       const data = await res.json();
       setValidationResult(data);
+      if (data.valid) toast.success("Connection verified");
+      else toast.error(data.error || "Invalid connection");
     } catch {
+      toast.error("Network error");
       setValidationResult({ valid: false, error: "Network error" });
     } finally {
       setValidating(false);
@@ -114,7 +119,7 @@ function AddCompatibleModal({ variant, isOpen, onClose, onCreated }) {
 
   const renderValidationResult = () => {
     if (!validationResult) return null;
-    const { valid, error, method } = validationResult;
+    const { valid, method } = validationResult;
     if (valid) {
       return (
         <>
@@ -125,12 +130,7 @@ function AddCompatibleModal({ variant, isOpen, onClose, onCreated }) {
         </>
       );
     }
-    return (
-      <div className="flex flex-col gap-1">
-        <Badge variant="error">Invalid</Badge>
-        {error && <span className="text-sm text-red-500">{error}</span>}
-      </div>
-    );
+    return <Badge variant="error">Invalid</Badge>;
   };
 
   return (

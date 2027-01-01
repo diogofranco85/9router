@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useRef } from "react";
 import { Modal, Button } from "@/shared/components";
 import { translate } from "@/i18n/runtime";
@@ -55,7 +56,6 @@ function parseAccountsInput(rawText) {
 export default function BulkImportGrokCliModal({ isOpen, onClose, onSuccess }) {
   const [jsonText, setJsonText] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [parseError, setParseError] = useState("");
   const [result, setResult] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [fileCountInfo, setFileCountInfo] = useState(null);
@@ -64,7 +64,6 @@ export default function BulkImportGrokCliModal({ isOpen, onClose, onSuccess }) {
   const handleClose = () => {
     if (submitting) return;
     setJsonText("");
-    setParseError("");
     setResult(null);
     setFileCountInfo(null);
     setIsDragging(false);
@@ -73,13 +72,12 @@ export default function BulkImportGrokCliModal({ isOpen, onClose, onSuccess }) {
 
   const processFiles = async (files) => {
     if (!files || files.length === 0) return;
-    setParseError("");
     const jsonFiles = Array.from(files).filter(
       (file) => file.name.endsWith(".json") || file.type === "application/json" || file.type === ""
     );
 
     if (jsonFiles.length === 0) {
-      setParseError(translate("Please select valid .json files"));
+      toast.error(translate("Please select valid .json files"));
       return;
     }
 
@@ -96,7 +94,7 @@ export default function BulkImportGrokCliModal({ isOpen, onClose, onSuccess }) {
       }
 
       if (allAccounts.length === 0) {
-        setParseError(translate("No accounts found in selected files"));
+        toast.error(translate("No accounts found in selected files"));
         return;
       }
 
@@ -106,7 +104,7 @@ export default function BulkImportGrokCliModal({ isOpen, onClose, onSuccess }) {
         accountsCount: allAccounts.length,
       });
     } catch (err) {
-      setParseError(`${translate("Error reading files")}: ${err.message}`);
+      toast.error(`${translate("Error reading files")}: ${err.message}`);
     }
   };
 
@@ -134,19 +132,18 @@ export default function BulkImportGrokCliModal({ isOpen, onClose, onSuccess }) {
   };
 
   const handleSubmit = async () => {
-    setParseError("");
     setResult(null);
 
     let accounts;
     try {
       accounts = parseAccountsInput(jsonText);
     } catch (err) {
-      setParseError(`${translate("Invalid JSON")}: ${err.message}`);
+      toast.error(`${translate("Invalid JSON")}: ${err.message}`);
       return;
     }
 
     if (!accounts || accounts.length === 0) {
-      setParseError(translate("No accounts found in input"));
+      toast.error(translate("No accounts found in input"));
       return;
     }
 
@@ -160,7 +157,7 @@ export default function BulkImportGrokCliModal({ isOpen, onClose, onSuccess }) {
       const data = await res.json();
 
       if (!res.ok) {
-        setParseError(data?.error || `Request failed: ${res.status}`);
+        toast.error(data?.error || `Request failed: ${res.status}`);
         return;
       }
 
@@ -169,7 +166,7 @@ export default function BulkImportGrokCliModal({ isOpen, onClose, onSuccess }) {
         onSuccess();
       }
     } catch (err) {
-      setParseError(err.message || translate("Request failed"));
+      toast.error(err.message || translate("Request failed"));
     } finally {
       setSubmitting(false);
     }
@@ -245,9 +242,6 @@ export default function BulkImportGrokCliModal({ isOpen, onClose, onSuccess }) {
           </div>
         )}
 
-        {parseError && (
-          <p className="text-xs text-red-500 break-words">{parseError}</p>
-        )}
 
         {result && result.failed > 0 && (
           <div className="flex flex-col gap-2">

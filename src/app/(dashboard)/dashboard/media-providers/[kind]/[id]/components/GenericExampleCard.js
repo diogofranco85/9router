@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import { Card } from "@/shared/components";
 import { AI_PROVIDERS, MEDIA_PROVIDER_KINDS, getProviderAlias, resolveProviderId } from "@/shared/constants/providers";
@@ -77,7 +78,6 @@ export function GenericExampleCard({ providerId, kind }) {
   const [imageOutputFormat, setImageOutputFormat] = useState("json"); // json | binary
   const [binaryImageUrl, setBinaryImageUrl] = useState("");
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState("");
   const [connections, setConnections] = useState([]);
   const [pinnedConnectionId, setPinnedConnectionId] = useState("");
   const { copied: copiedCurl, copy: copyCurl } = useCopyToClipboard();
@@ -168,7 +168,6 @@ export function GenericExampleCard({ providerId, kind }) {
   const handleRun = async () => {
     if (!input.trim() || !modelFull) return;
     setRunning(true);
-    setError("");
     setResult(null);
     setProgress(null);
     setPartialImage(null);
@@ -187,7 +186,7 @@ export function GenericExampleCard({ providerId, kind }) {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data?.error?.message || data?.error || `HTTP ${res.status}`);
+        toast.error(data?.error?.message || data?.error || `HTTP ${res.status}`);
         return;
       }
       const ctype = res.headers.get("content-type") || "";
@@ -231,7 +230,7 @@ export function GenericExampleCard({ providerId, kind }) {
           }
         }
         const latencyMs = Date.now() - start;
-        if (streamErr) { setError(streamErr); return; }
+        if (streamErr) { toast.error(streamErr); return; }
         if (finalData) setResult({ data: finalData, latencyMs });
       } else {
         const data = await res.json();
@@ -239,7 +238,7 @@ export function GenericExampleCard({ providerId, kind }) {
         setResult({ data, latencyMs });
       }
     } catch (e) {
-      setError(e.message || "Network error");
+      toast.error(e.message || "Network error");
     } finally {
       setRunning(false);
     }
@@ -561,7 +560,7 @@ export function GenericExampleCard({ providerId, kind }) {
             <button
               onClick={handleRun}
               disabled={running || !input.trim() || !modelFull}
-              className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-[#e56a4a] text-white text-xs font-medium hover:bg-[#c24a2f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-primary text-[#080b04] text-xs font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <span className="material-symbols-outlined text-[14px]" style={running ? { animation: "spin 1s linear infinite" } : undefined}>
                   play_arrow
@@ -601,7 +600,6 @@ export function GenericExampleCard({ providerId, kind }) {
         )}
 
         {/* Error */}
-        {error && <p className="text-xs text-red-500 break-words">{error}</p>}
 
         {/* Response */}
         <div>

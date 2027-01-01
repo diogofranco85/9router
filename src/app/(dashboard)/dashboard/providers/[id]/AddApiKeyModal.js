@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { Button, Badge, Input, Modal, Select } from "@/shared/components";
@@ -10,7 +11,7 @@ import { parseAzureDeploymentNames } from "open-sse/providers/azureDeployment.js
 
 const BULK_PLACEHOLDER = `name1|sk-key1\nname2|sk-key2\nsk-key-only-auto-named`;
 
-export default function AddApiKeyModal({ isOpen, provider, providerName, isCompatible, isAnthropic, authType, authHint, website, proxyPools, error, existingNames, onSave, onBulkDone, onClose }) {
+export default function AddApiKeyModal({ isOpen, provider, providerName, isCompatible, isAnthropic, authType, authHint, website, proxyPools, existingNames, onSave, onBulkDone, onClose }) {
   const NONE_PROXY_POOL_VALUE = "__none__";
   const isOllamaLocal = provider === "ollama-local";
   const isCookie = authType === "cookie";
@@ -61,7 +62,6 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
   const [validationResult, setValidationResult] = useState(null);
   const [saving, setSaving] = useState(false);
   const [cliDetecting, setCliDetecting] = useState(false);
-  const [cliDetectError, setCliDetectError] = useState(null);
 
   // Prefill the connection name as "<provider> <n>" using the indexes already
   // taken. existingNames arrives as a new array every render, so depend on a
@@ -77,7 +77,6 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
 
   const handleCommandCodeAutoImport = async () => {
     setCliDetecting(true);
-    setCliDetectError(null);
     try {
       const res = await fetch("/api/oauth/commandcode/auto-import");
       const data = await res.json();
@@ -88,10 +87,10 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
           apiKey: data.apiKey,
         }));
       } else {
-        setCliDetectError(data.error || "Could not find Command Code credentials");
+        toast.error(data.error || "Could not find Command Code credentials");
       }
     } catch {
-      setCliDetectError("Failed to auto-import from Command Code CLI");
+      toast.error("Failed to auto-import from Command Code CLI");
     } finally {
       setCliDetecting(false);
     }
@@ -334,7 +333,6 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
             <div>
               <div className="text-xs font-medium text-text-main">Command Code CLI detected?</div>
               <div className="text-xs text-text-muted">Import API key directly from ~/.commandcode/auth.json</div>
-              {cliDetectError && <div className="text-xs text-red-700 dark:text-red-400 mt-1">{cliDetectError}</div>}
             </div>
             <Button
               size="sm"
@@ -406,9 +404,6 @@ export default function AddApiKeyModal({ isOpen, provider, providerName, isCompa
           <Badge variant={validationResult === "success" ? "success" : "error"}>
             {validationResult === "success" ? "Valid" : "Invalid"}
           </Badge>
-        )}
-        {error && (
-          <p className="text-xs text-red-500 break-words">{error}</p>
         )}
         {isCompatible && (
           <p className="text-xs text-text-muted">
@@ -560,7 +555,6 @@ AddApiKeyModal.propTypes = {
     id: PropTypes.string,
     name: PropTypes.string,
   })),
-  error: PropTypes.string,
   existingNames: PropTypes.arrayOf(PropTypes.string),
   onSave: PropTypes.func.isRequired,
   onBulkDone: PropTypes.func,

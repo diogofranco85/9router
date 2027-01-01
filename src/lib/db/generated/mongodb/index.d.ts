@@ -93,6 +93,16 @@ export type ChatSession = $Result.DefaultSelection<Prisma.$ChatSessionPayload>
  * 
  */
 export type ChatShare = $Result.DefaultSelection<Prisma.$ChatSharePayload>
+/**
+ * Model ChatUserPreference
+ * 
+ */
+export type ChatUserPreference = $Result.DefaultSelection<Prisma.$ChatUserPreferencePayload>
+/**
+ * Model ChatShareLink
+ * 
+ */
+export type ChatShareLink = $Result.DefaultSelection<Prisma.$ChatShareLinkPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -338,6 +348,26 @@ export class PrismaClient<
     * ```
     */
   get chatShare(): Prisma.ChatShareDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.chatUserPreference`: Exposes CRUD operations for the **ChatUserPreference** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ChatUserPreferences
+    * const chatUserPreferences = await prisma.chatUserPreference.findMany()
+    * ```
+    */
+  get chatUserPreference(): Prisma.ChatUserPreferenceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.chatShareLink`: Exposes CRUD operations for the **ChatShareLink** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ChatShareLinks
+    * const chatShareLinks = await prisma.chatShareLink.findMany()
+    * ```
+    */
+  get chatShareLink(): Prisma.ChatShareLinkDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -794,7 +824,9 @@ export namespace Prisma {
     UsageDaily: 'UsageDaily',
     RequestDetail: 'RequestDetail',
     ChatSession: 'ChatSession',
-    ChatShare: 'ChatShare'
+    ChatShare: 'ChatShare',
+    ChatUserPreference: 'ChatUserPreference',
+    ChatShareLink: 'ChatShareLink'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -813,7 +845,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "meta" | "settings" | "providerConnection" | "providerNode" | "proxyPool" | "user" | "userPasskey" | "project" | "apiKey" | "combo" | "kv" | "usageHistory" | "usageDaily" | "requestDetail" | "chatSession" | "chatShare"
+      modelProps: "meta" | "settings" | "providerConnection" | "providerNode" | "proxyPool" | "user" | "userPasskey" | "project" | "apiKey" | "combo" | "kv" | "usageHistory" | "usageDaily" | "requestDetail" | "chatSession" | "chatShare" | "chatUserPreference" | "chatShareLink"
       txIsolationLevel: never
     }
     model: {
@@ -2001,6 +2033,154 @@ export namespace Prisma {
           }
         }
       }
+      ChatUserPreference: {
+        payload: Prisma.$ChatUserPreferencePayload<ExtArgs>
+        fields: Prisma.ChatUserPreferenceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ChatUserPreferenceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatUserPreferencePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ChatUserPreferenceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatUserPreferencePayload>
+          }
+          findFirst: {
+            args: Prisma.ChatUserPreferenceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatUserPreferencePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ChatUserPreferenceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatUserPreferencePayload>
+          }
+          findMany: {
+            args: Prisma.ChatUserPreferenceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatUserPreferencePayload>[]
+          }
+          create: {
+            args: Prisma.ChatUserPreferenceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatUserPreferencePayload>
+          }
+          createMany: {
+            args: Prisma.ChatUserPreferenceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.ChatUserPreferenceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatUserPreferencePayload>
+          }
+          update: {
+            args: Prisma.ChatUserPreferenceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatUserPreferencePayload>
+          }
+          deleteMany: {
+            args: Prisma.ChatUserPreferenceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ChatUserPreferenceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ChatUserPreferenceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatUserPreferencePayload>
+          }
+          aggregate: {
+            args: Prisma.ChatUserPreferenceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateChatUserPreference>
+          }
+          groupBy: {
+            args: Prisma.ChatUserPreferenceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ChatUserPreferenceGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.ChatUserPreferenceFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.ChatUserPreferenceAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.ChatUserPreferenceCountArgs<ExtArgs>
+            result: $Utils.Optional<ChatUserPreferenceCountAggregateOutputType> | number
+          }
+        }
+      }
+      ChatShareLink: {
+        payload: Prisma.$ChatShareLinkPayload<ExtArgs>
+        fields: Prisma.ChatShareLinkFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ChatShareLinkFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatShareLinkPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ChatShareLinkFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatShareLinkPayload>
+          }
+          findFirst: {
+            args: Prisma.ChatShareLinkFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatShareLinkPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ChatShareLinkFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatShareLinkPayload>
+          }
+          findMany: {
+            args: Prisma.ChatShareLinkFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatShareLinkPayload>[]
+          }
+          create: {
+            args: Prisma.ChatShareLinkCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatShareLinkPayload>
+          }
+          createMany: {
+            args: Prisma.ChatShareLinkCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.ChatShareLinkDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatShareLinkPayload>
+          }
+          update: {
+            args: Prisma.ChatShareLinkUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatShareLinkPayload>
+          }
+          deleteMany: {
+            args: Prisma.ChatShareLinkDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ChatShareLinkUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ChatShareLinkUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ChatShareLinkPayload>
+          }
+          aggregate: {
+            args: Prisma.ChatShareLinkAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateChatShareLink>
+          }
+          groupBy: {
+            args: Prisma.ChatShareLinkGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ChatShareLinkGroupByOutputType>[]
+          }
+          findRaw: {
+            args: Prisma.ChatShareLinkFindRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          aggregateRaw: {
+            args: Prisma.ChatShareLinkAggregateRawArgs<ExtArgs>
+            result: JsonObject
+          }
+          count: {
+            args: Prisma.ChatShareLinkCountArgs<ExtArgs>
+            result: $Utils.Optional<ChatShareLinkCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2096,6 +2276,8 @@ export namespace Prisma {
     requestDetail?: RequestDetailOmit
     chatSession?: ChatSessionOmit
     chatShare?: ChatShareOmit
+    chatUserPreference?: ChatUserPreferenceOmit
+    chatShareLink?: ChatShareLinkOmit
   }
 
   /* Types for Logging */
@@ -7049,6 +7231,7 @@ export namespace Prisma {
     tenantId: number
     tenantSlug: number
     bifrostUserId: number
+    bifrostRoles: number
     limitType: number
     limitValue: number
     limitReset: number
@@ -7134,6 +7317,7 @@ export namespace Prisma {
     tenantId?: true
     tenantSlug?: true
     bifrostUserId?: true
+    bifrostRoles?: true
     limitType?: true
     limitValue?: true
     limitReset?: true
@@ -7246,6 +7430,7 @@ export namespace Prisma {
     tenantId: string | null
     tenantSlug: string | null
     bifrostUserId: string | null
+    bifrostRoles: JsonValue | null
     limitType: string | null
     limitValue: number | null
     limitReset: string | null
@@ -7290,6 +7475,7 @@ export namespace Prisma {
     tenantId?: boolean
     tenantSlug?: boolean
     bifrostUserId?: boolean
+    bifrostRoles?: boolean
     limitType?: boolean
     limitValue?: boolean
     limitReset?: boolean
@@ -7317,6 +7503,7 @@ export namespace Prisma {
     tenantId?: boolean
     tenantSlug?: boolean
     bifrostUserId?: boolean
+    bifrostRoles?: boolean
     limitType?: boolean
     limitValue?: boolean
     limitReset?: boolean
@@ -7328,7 +7515,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "mustChangePassword" | "isBlocked" | "permDashboard" | "permChat" | "permApi" | "projectId" | "tenantId" | "tenantSlug" | "bifrostUserId" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "totpSecret" | "totpEnabled" | "totpUpdatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "mustChangePassword" | "isBlocked" | "permDashboard" | "permChat" | "permApi" | "projectId" | "tenantId" | "tenantSlug" | "bifrostUserId" | "bifrostRoles" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "totpSecret" | "totpEnabled" | "totpUpdatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
@@ -7347,6 +7534,7 @@ export namespace Prisma {
       tenantId: string | null
       tenantSlug: string | null
       bifrostUserId: string | null
+      bifrostRoles: Prisma.JsonValue | null
       limitType: string | null
       limitValue: number | null
       limitReset: string | null
@@ -7761,6 +7949,7 @@ export namespace Prisma {
     readonly tenantId: FieldRef<"User", 'String'>
     readonly tenantSlug: FieldRef<"User", 'String'>
     readonly bifrostUserId: FieldRef<"User", 'String'>
+    readonly bifrostRoles: FieldRef<"User", 'Json'>
     readonly limitType: FieldRef<"User", 'String'>
     readonly limitValue: FieldRef<"User", 'Float'>
     readonly limitReset: FieldRef<"User", 'String'>
@@ -10101,6 +10290,8 @@ export namespace Prisma {
   export type ApiKeyMinAggregateOutputType = {
     id: string | null
     key: string | null
+    keyEncrypted: string | null
+    keyPrefix: string | null
     name: string | null
     note: string | null
     machineId: string | null
@@ -10117,6 +10308,8 @@ export namespace Prisma {
   export type ApiKeyMaxAggregateOutputType = {
     id: string | null
     key: string | null
+    keyEncrypted: string | null
+    keyPrefix: string | null
     name: string | null
     note: string | null
     machineId: string | null
@@ -10133,6 +10326,8 @@ export namespace Prisma {
   export type ApiKeyCountAggregateOutputType = {
     id: number
     key: number
+    keyEncrypted: number
+    keyPrefix: number
     name: number
     note: number
     machineId: number
@@ -10160,6 +10355,8 @@ export namespace Prisma {
   export type ApiKeyMinAggregateInputType = {
     id?: true
     key?: true
+    keyEncrypted?: true
+    keyPrefix?: true
     name?: true
     note?: true
     machineId?: true
@@ -10176,6 +10373,8 @@ export namespace Prisma {
   export type ApiKeyMaxAggregateInputType = {
     id?: true
     key?: true
+    keyEncrypted?: true
+    keyPrefix?: true
     name?: true
     note?: true
     machineId?: true
@@ -10192,6 +10391,8 @@ export namespace Prisma {
   export type ApiKeyCountAggregateInputType = {
     id?: true
     key?: true
+    keyEncrypted?: true
+    keyPrefix?: true
     name?: true
     note?: true
     machineId?: true
@@ -10296,6 +10497,8 @@ export namespace Prisma {
   export type ApiKeyGroupByOutputType = {
     id: string
     key: string
+    keyEncrypted: string | null
+    keyPrefix: string | null
     name: string | null
     note: string | null
     machineId: string | null
@@ -10332,6 +10535,8 @@ export namespace Prisma {
   export type ApiKeySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     key?: boolean
+    keyEncrypted?: boolean
+    keyPrefix?: boolean
     name?: boolean
     note?: boolean
     machineId?: boolean
@@ -10351,6 +10556,8 @@ export namespace Prisma {
   export type ApiKeySelectScalar = {
     id?: boolean
     key?: boolean
+    keyEncrypted?: boolean
+    keyPrefix?: boolean
     name?: boolean
     note?: boolean
     machineId?: boolean
@@ -10365,7 +10572,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type ApiKeyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "name" | "note" | "machineId" | "userId" | "isActive" | "accessRestricted" | "accessAllow" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "createdAt", ExtArgs["result"]["apiKey"]>
+  export type ApiKeyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "keyEncrypted" | "keyPrefix" | "name" | "note" | "machineId" | "userId" | "isActive" | "accessRestricted" | "accessAllow" | "limitType" | "limitValue" | "limitReset" | "expiresAt" | "createdAt", ExtArgs["result"]["apiKey"]>
 
   export type $ApiKeyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ApiKey"
@@ -10373,6 +10580,8 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       key: string
+      keyEncrypted: string | null
+      keyPrefix: string | null
       name: string | null
       note: string | null
       machineId: string | null
@@ -10779,6 +10988,8 @@ export namespace Prisma {
   interface ApiKeyFieldRefs {
     readonly id: FieldRef<"ApiKey", 'String'>
     readonly key: FieldRef<"ApiKey", 'String'>
+    readonly keyEncrypted: FieldRef<"ApiKey", 'String'>
+    readonly keyPrefix: FieldRef<"ApiKey", 'String'>
     readonly name: FieldRef<"ApiKey", 'String'>
     readonly note: FieldRef<"ApiKey", 'String'>
     readonly machineId: FieldRef<"ApiKey", 'String'>
@@ -17931,6 +18142,1873 @@ export namespace Prisma {
 
 
   /**
+   * Model ChatUserPreference
+   */
+
+  export type AggregateChatUserPreference = {
+    _count: ChatUserPreferenceCountAggregateOutputType | null
+    _min: ChatUserPreferenceMinAggregateOutputType | null
+    _max: ChatUserPreferenceMaxAggregateOutputType | null
+  }
+
+  export type ChatUserPreferenceMinAggregateOutputType = {
+    userId: string | null
+    updatedAt: Date | null
+  }
+
+  export type ChatUserPreferenceMaxAggregateOutputType = {
+    userId: string | null
+    updatedAt: Date | null
+  }
+
+  export type ChatUserPreferenceCountAggregateOutputType = {
+    userId: number
+    enabledModelIds: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ChatUserPreferenceMinAggregateInputType = {
+    userId?: true
+    updatedAt?: true
+  }
+
+  export type ChatUserPreferenceMaxAggregateInputType = {
+    userId?: true
+    updatedAt?: true
+  }
+
+  export type ChatUserPreferenceCountAggregateInputType = {
+    userId?: true
+    enabledModelIds?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ChatUserPreferenceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChatUserPreference to aggregate.
+     */
+    where?: ChatUserPreferenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatUserPreferences to fetch.
+     */
+    orderBy?: ChatUserPreferenceOrderByWithRelationInput | ChatUserPreferenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ChatUserPreferenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatUserPreferences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatUserPreferences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ChatUserPreferences
+    **/
+    _count?: true | ChatUserPreferenceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ChatUserPreferenceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ChatUserPreferenceMaxAggregateInputType
+  }
+
+  export type GetChatUserPreferenceAggregateType<T extends ChatUserPreferenceAggregateArgs> = {
+        [P in keyof T & keyof AggregateChatUserPreference]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateChatUserPreference[P]>
+      : GetScalarType<T[P], AggregateChatUserPreference[P]>
+  }
+
+
+
+
+  export type ChatUserPreferenceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ChatUserPreferenceWhereInput
+    orderBy?: ChatUserPreferenceOrderByWithAggregationInput | ChatUserPreferenceOrderByWithAggregationInput[]
+    by: ChatUserPreferenceScalarFieldEnum[] | ChatUserPreferenceScalarFieldEnum
+    having?: ChatUserPreferenceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ChatUserPreferenceCountAggregateInputType | true
+    _min?: ChatUserPreferenceMinAggregateInputType
+    _max?: ChatUserPreferenceMaxAggregateInputType
+  }
+
+  export type ChatUserPreferenceGroupByOutputType = {
+    userId: string
+    enabledModelIds: JsonValue
+    updatedAt: Date
+    _count: ChatUserPreferenceCountAggregateOutputType | null
+    _min: ChatUserPreferenceMinAggregateOutputType | null
+    _max: ChatUserPreferenceMaxAggregateOutputType | null
+  }
+
+  type GetChatUserPreferenceGroupByPayload<T extends ChatUserPreferenceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ChatUserPreferenceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ChatUserPreferenceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ChatUserPreferenceGroupByOutputType[P]>
+            : GetScalarType<T[P], ChatUserPreferenceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ChatUserPreferenceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    enabledModelIds?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["chatUserPreference"]>
+
+
+
+  export type ChatUserPreferenceSelectScalar = {
+    userId?: boolean
+    enabledModelIds?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ChatUserPreferenceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "enabledModelIds" | "updatedAt", ExtArgs["result"]["chatUserPreference"]>
+
+  export type $ChatUserPreferencePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ChatUserPreference"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      userId: string
+      enabledModelIds: Prisma.JsonValue
+      updatedAt: Date
+    }, ExtArgs["result"]["chatUserPreference"]>
+    composites: {}
+  }
+
+  type ChatUserPreferenceGetPayload<S extends boolean | null | undefined | ChatUserPreferenceDefaultArgs> = $Result.GetResult<Prisma.$ChatUserPreferencePayload, S>
+
+  type ChatUserPreferenceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ChatUserPreferenceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ChatUserPreferenceCountAggregateInputType | true
+    }
+
+  export interface ChatUserPreferenceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ChatUserPreference'], meta: { name: 'ChatUserPreference' } }
+    /**
+     * Find zero or one ChatUserPreference that matches the filter.
+     * @param {ChatUserPreferenceFindUniqueArgs} args - Arguments to find a ChatUserPreference
+     * @example
+     * // Get one ChatUserPreference
+     * const chatUserPreference = await prisma.chatUserPreference.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ChatUserPreferenceFindUniqueArgs>(args: SelectSubset<T, ChatUserPreferenceFindUniqueArgs<ExtArgs>>): Prisma__ChatUserPreferenceClient<$Result.GetResult<Prisma.$ChatUserPreferencePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ChatUserPreference that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ChatUserPreferenceFindUniqueOrThrowArgs} args - Arguments to find a ChatUserPreference
+     * @example
+     * // Get one ChatUserPreference
+     * const chatUserPreference = await prisma.chatUserPreference.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ChatUserPreferenceFindUniqueOrThrowArgs>(args: SelectSubset<T, ChatUserPreferenceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ChatUserPreferenceClient<$Result.GetResult<Prisma.$ChatUserPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChatUserPreference that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatUserPreferenceFindFirstArgs} args - Arguments to find a ChatUserPreference
+     * @example
+     * // Get one ChatUserPreference
+     * const chatUserPreference = await prisma.chatUserPreference.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ChatUserPreferenceFindFirstArgs>(args?: SelectSubset<T, ChatUserPreferenceFindFirstArgs<ExtArgs>>): Prisma__ChatUserPreferenceClient<$Result.GetResult<Prisma.$ChatUserPreferencePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChatUserPreference that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatUserPreferenceFindFirstOrThrowArgs} args - Arguments to find a ChatUserPreference
+     * @example
+     * // Get one ChatUserPreference
+     * const chatUserPreference = await prisma.chatUserPreference.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ChatUserPreferenceFindFirstOrThrowArgs>(args?: SelectSubset<T, ChatUserPreferenceFindFirstOrThrowArgs<ExtArgs>>): Prisma__ChatUserPreferenceClient<$Result.GetResult<Prisma.$ChatUserPreferencePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ChatUserPreferences that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatUserPreferenceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ChatUserPreferences
+     * const chatUserPreferences = await prisma.chatUserPreference.findMany()
+     * 
+     * // Get first 10 ChatUserPreferences
+     * const chatUserPreferences = await prisma.chatUserPreference.findMany({ take: 10 })
+     * 
+     * // Only select the `userId`
+     * const chatUserPreferenceWithUserIdOnly = await prisma.chatUserPreference.findMany({ select: { userId: true } })
+     * 
+     */
+    findMany<T extends ChatUserPreferenceFindManyArgs>(args?: SelectSubset<T, ChatUserPreferenceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatUserPreferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ChatUserPreference.
+     * @param {ChatUserPreferenceCreateArgs} args - Arguments to create a ChatUserPreference.
+     * @example
+     * // Create one ChatUserPreference
+     * const ChatUserPreference = await prisma.chatUserPreference.create({
+     *   data: {
+     *     // ... data to create a ChatUserPreference
+     *   }
+     * })
+     * 
+     */
+    create<T extends ChatUserPreferenceCreateArgs>(args: SelectSubset<T, ChatUserPreferenceCreateArgs<ExtArgs>>): Prisma__ChatUserPreferenceClient<$Result.GetResult<Prisma.$ChatUserPreferencePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ChatUserPreferences.
+     * @param {ChatUserPreferenceCreateManyArgs} args - Arguments to create many ChatUserPreferences.
+     * @example
+     * // Create many ChatUserPreferences
+     * const chatUserPreference = await prisma.chatUserPreference.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ChatUserPreferenceCreateManyArgs>(args?: SelectSubset<T, ChatUserPreferenceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a ChatUserPreference.
+     * @param {ChatUserPreferenceDeleteArgs} args - Arguments to delete one ChatUserPreference.
+     * @example
+     * // Delete one ChatUserPreference
+     * const ChatUserPreference = await prisma.chatUserPreference.delete({
+     *   where: {
+     *     // ... filter to delete one ChatUserPreference
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ChatUserPreferenceDeleteArgs>(args: SelectSubset<T, ChatUserPreferenceDeleteArgs<ExtArgs>>): Prisma__ChatUserPreferenceClient<$Result.GetResult<Prisma.$ChatUserPreferencePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ChatUserPreference.
+     * @param {ChatUserPreferenceUpdateArgs} args - Arguments to update one ChatUserPreference.
+     * @example
+     * // Update one ChatUserPreference
+     * const chatUserPreference = await prisma.chatUserPreference.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ChatUserPreferenceUpdateArgs>(args: SelectSubset<T, ChatUserPreferenceUpdateArgs<ExtArgs>>): Prisma__ChatUserPreferenceClient<$Result.GetResult<Prisma.$ChatUserPreferencePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ChatUserPreferences.
+     * @param {ChatUserPreferenceDeleteManyArgs} args - Arguments to filter ChatUserPreferences to delete.
+     * @example
+     * // Delete a few ChatUserPreferences
+     * const { count } = await prisma.chatUserPreference.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ChatUserPreferenceDeleteManyArgs>(args?: SelectSubset<T, ChatUserPreferenceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ChatUserPreferences.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatUserPreferenceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ChatUserPreferences
+     * const chatUserPreference = await prisma.chatUserPreference.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ChatUserPreferenceUpdateManyArgs>(args: SelectSubset<T, ChatUserPreferenceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ChatUserPreference.
+     * @param {ChatUserPreferenceUpsertArgs} args - Arguments to update or create a ChatUserPreference.
+     * @example
+     * // Update or create a ChatUserPreference
+     * const chatUserPreference = await prisma.chatUserPreference.upsert({
+     *   create: {
+     *     // ... data to create a ChatUserPreference
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ChatUserPreference we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ChatUserPreferenceUpsertArgs>(args: SelectSubset<T, ChatUserPreferenceUpsertArgs<ExtArgs>>): Prisma__ChatUserPreferenceClient<$Result.GetResult<Prisma.$ChatUserPreferencePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ChatUserPreferences that matches the filter.
+     * @param {ChatUserPreferenceFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const chatUserPreference = await prisma.chatUserPreference.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: ChatUserPreferenceFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a ChatUserPreference.
+     * @param {ChatUserPreferenceAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const chatUserPreference = await prisma.chatUserPreference.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: ChatUserPreferenceAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of ChatUserPreferences.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatUserPreferenceCountArgs} args - Arguments to filter ChatUserPreferences to count.
+     * @example
+     * // Count the number of ChatUserPreferences
+     * const count = await prisma.chatUserPreference.count({
+     *   where: {
+     *     // ... the filter for the ChatUserPreferences we want to count
+     *   }
+     * })
+    **/
+    count<T extends ChatUserPreferenceCountArgs>(
+      args?: Subset<T, ChatUserPreferenceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ChatUserPreferenceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ChatUserPreference.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatUserPreferenceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ChatUserPreferenceAggregateArgs>(args: Subset<T, ChatUserPreferenceAggregateArgs>): Prisma.PrismaPromise<GetChatUserPreferenceAggregateType<T>>
+
+    /**
+     * Group by ChatUserPreference.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatUserPreferenceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ChatUserPreferenceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ChatUserPreferenceGroupByArgs['orderBy'] }
+        : { orderBy?: ChatUserPreferenceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ChatUserPreferenceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetChatUserPreferenceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ChatUserPreference model
+   */
+  readonly fields: ChatUserPreferenceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ChatUserPreference.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ChatUserPreferenceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ChatUserPreference model
+   */
+  interface ChatUserPreferenceFieldRefs {
+    readonly userId: FieldRef<"ChatUserPreference", 'String'>
+    readonly enabledModelIds: FieldRef<"ChatUserPreference", 'Json'>
+    readonly updatedAt: FieldRef<"ChatUserPreference", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ChatUserPreference findUnique
+   */
+  export type ChatUserPreferenceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatUserPreference to fetch.
+     */
+    where: ChatUserPreferenceWhereUniqueInput
+  }
+
+  /**
+   * ChatUserPreference findUniqueOrThrow
+   */
+  export type ChatUserPreferenceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatUserPreference to fetch.
+     */
+    where: ChatUserPreferenceWhereUniqueInput
+  }
+
+  /**
+   * ChatUserPreference findFirst
+   */
+  export type ChatUserPreferenceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatUserPreference to fetch.
+     */
+    where?: ChatUserPreferenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatUserPreferences to fetch.
+     */
+    orderBy?: ChatUserPreferenceOrderByWithRelationInput | ChatUserPreferenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChatUserPreferences.
+     */
+    cursor?: ChatUserPreferenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatUserPreferences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatUserPreferences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChatUserPreferences.
+     */
+    distinct?: ChatUserPreferenceScalarFieldEnum | ChatUserPreferenceScalarFieldEnum[]
+  }
+
+  /**
+   * ChatUserPreference findFirstOrThrow
+   */
+  export type ChatUserPreferenceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatUserPreference to fetch.
+     */
+    where?: ChatUserPreferenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatUserPreferences to fetch.
+     */
+    orderBy?: ChatUserPreferenceOrderByWithRelationInput | ChatUserPreferenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChatUserPreferences.
+     */
+    cursor?: ChatUserPreferenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatUserPreferences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatUserPreferences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChatUserPreferences.
+     */
+    distinct?: ChatUserPreferenceScalarFieldEnum | ChatUserPreferenceScalarFieldEnum[]
+  }
+
+  /**
+   * ChatUserPreference findMany
+   */
+  export type ChatUserPreferenceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatUserPreferences to fetch.
+     */
+    where?: ChatUserPreferenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatUserPreferences to fetch.
+     */
+    orderBy?: ChatUserPreferenceOrderByWithRelationInput | ChatUserPreferenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ChatUserPreferences.
+     */
+    cursor?: ChatUserPreferenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatUserPreferences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatUserPreferences.
+     */
+    skip?: number
+    distinct?: ChatUserPreferenceScalarFieldEnum | ChatUserPreferenceScalarFieldEnum[]
+  }
+
+  /**
+   * ChatUserPreference create
+   */
+  export type ChatUserPreferenceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ChatUserPreference.
+     */
+    data: XOR<ChatUserPreferenceCreateInput, ChatUserPreferenceUncheckedCreateInput>
+  }
+
+  /**
+   * ChatUserPreference createMany
+   */
+  export type ChatUserPreferenceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ChatUserPreferences.
+     */
+    data: ChatUserPreferenceCreateManyInput | ChatUserPreferenceCreateManyInput[]
+  }
+
+  /**
+   * ChatUserPreference update
+   */
+  export type ChatUserPreferenceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ChatUserPreference.
+     */
+    data: XOR<ChatUserPreferenceUpdateInput, ChatUserPreferenceUncheckedUpdateInput>
+    /**
+     * Choose, which ChatUserPreference to update.
+     */
+    where: ChatUserPreferenceWhereUniqueInput
+  }
+
+  /**
+   * ChatUserPreference updateMany
+   */
+  export type ChatUserPreferenceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ChatUserPreferences.
+     */
+    data: XOR<ChatUserPreferenceUpdateManyMutationInput, ChatUserPreferenceUncheckedUpdateManyInput>
+    /**
+     * Filter which ChatUserPreferences to update
+     */
+    where?: ChatUserPreferenceWhereInput
+    /**
+     * Limit how many ChatUserPreferences to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatUserPreference upsert
+   */
+  export type ChatUserPreferenceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ChatUserPreference to update in case it exists.
+     */
+    where: ChatUserPreferenceWhereUniqueInput
+    /**
+     * In case the ChatUserPreference found by the `where` argument doesn't exist, create a new ChatUserPreference with this data.
+     */
+    create: XOR<ChatUserPreferenceCreateInput, ChatUserPreferenceUncheckedCreateInput>
+    /**
+     * In case the ChatUserPreference was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ChatUserPreferenceUpdateInput, ChatUserPreferenceUncheckedUpdateInput>
+  }
+
+  /**
+   * ChatUserPreference delete
+   */
+  export type ChatUserPreferenceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+    /**
+     * Filter which ChatUserPreference to delete.
+     */
+    where: ChatUserPreferenceWhereUniqueInput
+  }
+
+  /**
+   * ChatUserPreference deleteMany
+   */
+  export type ChatUserPreferenceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChatUserPreferences to delete
+     */
+    where?: ChatUserPreferenceWhereInput
+    /**
+     * Limit how many ChatUserPreferences to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatUserPreference findRaw
+   */
+  export type ChatUserPreferenceFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * ChatUserPreference aggregateRaw
+   */
+  export type ChatUserPreferenceAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * ChatUserPreference without action
+   */
+  export type ChatUserPreferenceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatUserPreference
+     */
+    select?: ChatUserPreferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatUserPreference
+     */
+    omit?: ChatUserPreferenceOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ChatShareLink
+   */
+
+  export type AggregateChatShareLink = {
+    _count: ChatShareLinkCountAggregateOutputType | null
+    _min: ChatShareLinkMinAggregateOutputType | null
+    _max: ChatShareLinkMaxAggregateOutputType | null
+  }
+
+  export type ChatShareLinkMinAggregateOutputType = {
+    id: string | null
+    tokenHash: string | null
+    ownerUserId: string | null
+    sourceSessionId: string | null
+    visibility: string | null
+    expiresAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type ChatShareLinkMaxAggregateOutputType = {
+    id: string | null
+    tokenHash: string | null
+    ownerUserId: string | null
+    sourceSessionId: string | null
+    visibility: string | null
+    expiresAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type ChatShareLinkCountAggregateOutputType = {
+    id: number
+    tokenHash: number
+    ownerUserId: number
+    sourceSessionId: number
+    visibility: number
+    expiresAt: number
+    snapshot: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ChatShareLinkMinAggregateInputType = {
+    id?: true
+    tokenHash?: true
+    ownerUserId?: true
+    sourceSessionId?: true
+    visibility?: true
+    expiresAt?: true
+    createdAt?: true
+  }
+
+  export type ChatShareLinkMaxAggregateInputType = {
+    id?: true
+    tokenHash?: true
+    ownerUserId?: true
+    sourceSessionId?: true
+    visibility?: true
+    expiresAt?: true
+    createdAt?: true
+  }
+
+  export type ChatShareLinkCountAggregateInputType = {
+    id?: true
+    tokenHash?: true
+    ownerUserId?: true
+    sourceSessionId?: true
+    visibility?: true
+    expiresAt?: true
+    snapshot?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ChatShareLinkAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChatShareLink to aggregate.
+     */
+    where?: ChatShareLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatShareLinks to fetch.
+     */
+    orderBy?: ChatShareLinkOrderByWithRelationInput | ChatShareLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ChatShareLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatShareLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatShareLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ChatShareLinks
+    **/
+    _count?: true | ChatShareLinkCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ChatShareLinkMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ChatShareLinkMaxAggregateInputType
+  }
+
+  export type GetChatShareLinkAggregateType<T extends ChatShareLinkAggregateArgs> = {
+        [P in keyof T & keyof AggregateChatShareLink]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateChatShareLink[P]>
+      : GetScalarType<T[P], AggregateChatShareLink[P]>
+  }
+
+
+
+
+  export type ChatShareLinkGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ChatShareLinkWhereInput
+    orderBy?: ChatShareLinkOrderByWithAggregationInput | ChatShareLinkOrderByWithAggregationInput[]
+    by: ChatShareLinkScalarFieldEnum[] | ChatShareLinkScalarFieldEnum
+    having?: ChatShareLinkScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ChatShareLinkCountAggregateInputType | true
+    _min?: ChatShareLinkMinAggregateInputType
+    _max?: ChatShareLinkMaxAggregateInputType
+  }
+
+  export type ChatShareLinkGroupByOutputType = {
+    id: string
+    tokenHash: string
+    ownerUserId: string
+    sourceSessionId: string
+    visibility: string
+    expiresAt: Date | null
+    snapshot: JsonValue
+    createdAt: Date
+    _count: ChatShareLinkCountAggregateOutputType | null
+    _min: ChatShareLinkMinAggregateOutputType | null
+    _max: ChatShareLinkMaxAggregateOutputType | null
+  }
+
+  type GetChatShareLinkGroupByPayload<T extends ChatShareLinkGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ChatShareLinkGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ChatShareLinkGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ChatShareLinkGroupByOutputType[P]>
+            : GetScalarType<T[P], ChatShareLinkGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ChatShareLinkSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    tokenHash?: boolean
+    ownerUserId?: boolean
+    sourceSessionId?: boolean
+    visibility?: boolean
+    expiresAt?: boolean
+    snapshot?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["chatShareLink"]>
+
+
+
+  export type ChatShareLinkSelectScalar = {
+    id?: boolean
+    tokenHash?: boolean
+    ownerUserId?: boolean
+    sourceSessionId?: boolean
+    visibility?: boolean
+    expiresAt?: boolean
+    snapshot?: boolean
+    createdAt?: boolean
+  }
+
+  export type ChatShareLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tokenHash" | "ownerUserId" | "sourceSessionId" | "visibility" | "expiresAt" | "snapshot" | "createdAt", ExtArgs["result"]["chatShareLink"]>
+
+  export type $ChatShareLinkPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ChatShareLink"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      tokenHash: string
+      ownerUserId: string
+      sourceSessionId: string
+      visibility: string
+      expiresAt: Date | null
+      snapshot: Prisma.JsonValue
+      createdAt: Date
+    }, ExtArgs["result"]["chatShareLink"]>
+    composites: {}
+  }
+
+  type ChatShareLinkGetPayload<S extends boolean | null | undefined | ChatShareLinkDefaultArgs> = $Result.GetResult<Prisma.$ChatShareLinkPayload, S>
+
+  type ChatShareLinkCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ChatShareLinkFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ChatShareLinkCountAggregateInputType | true
+    }
+
+  export interface ChatShareLinkDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ChatShareLink'], meta: { name: 'ChatShareLink' } }
+    /**
+     * Find zero or one ChatShareLink that matches the filter.
+     * @param {ChatShareLinkFindUniqueArgs} args - Arguments to find a ChatShareLink
+     * @example
+     * // Get one ChatShareLink
+     * const chatShareLink = await prisma.chatShareLink.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ChatShareLinkFindUniqueArgs>(args: SelectSubset<T, ChatShareLinkFindUniqueArgs<ExtArgs>>): Prisma__ChatShareLinkClient<$Result.GetResult<Prisma.$ChatShareLinkPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ChatShareLink that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ChatShareLinkFindUniqueOrThrowArgs} args - Arguments to find a ChatShareLink
+     * @example
+     * // Get one ChatShareLink
+     * const chatShareLink = await prisma.chatShareLink.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ChatShareLinkFindUniqueOrThrowArgs>(args: SelectSubset<T, ChatShareLinkFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ChatShareLinkClient<$Result.GetResult<Prisma.$ChatShareLinkPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChatShareLink that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatShareLinkFindFirstArgs} args - Arguments to find a ChatShareLink
+     * @example
+     * // Get one ChatShareLink
+     * const chatShareLink = await prisma.chatShareLink.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ChatShareLinkFindFirstArgs>(args?: SelectSubset<T, ChatShareLinkFindFirstArgs<ExtArgs>>): Prisma__ChatShareLinkClient<$Result.GetResult<Prisma.$ChatShareLinkPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ChatShareLink that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatShareLinkFindFirstOrThrowArgs} args - Arguments to find a ChatShareLink
+     * @example
+     * // Get one ChatShareLink
+     * const chatShareLink = await prisma.chatShareLink.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ChatShareLinkFindFirstOrThrowArgs>(args?: SelectSubset<T, ChatShareLinkFindFirstOrThrowArgs<ExtArgs>>): Prisma__ChatShareLinkClient<$Result.GetResult<Prisma.$ChatShareLinkPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ChatShareLinks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatShareLinkFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ChatShareLinks
+     * const chatShareLinks = await prisma.chatShareLink.findMany()
+     * 
+     * // Get first 10 ChatShareLinks
+     * const chatShareLinks = await prisma.chatShareLink.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const chatShareLinkWithIdOnly = await prisma.chatShareLink.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ChatShareLinkFindManyArgs>(args?: SelectSubset<T, ChatShareLinkFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ChatShareLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ChatShareLink.
+     * @param {ChatShareLinkCreateArgs} args - Arguments to create a ChatShareLink.
+     * @example
+     * // Create one ChatShareLink
+     * const ChatShareLink = await prisma.chatShareLink.create({
+     *   data: {
+     *     // ... data to create a ChatShareLink
+     *   }
+     * })
+     * 
+     */
+    create<T extends ChatShareLinkCreateArgs>(args: SelectSubset<T, ChatShareLinkCreateArgs<ExtArgs>>): Prisma__ChatShareLinkClient<$Result.GetResult<Prisma.$ChatShareLinkPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ChatShareLinks.
+     * @param {ChatShareLinkCreateManyArgs} args - Arguments to create many ChatShareLinks.
+     * @example
+     * // Create many ChatShareLinks
+     * const chatShareLink = await prisma.chatShareLink.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ChatShareLinkCreateManyArgs>(args?: SelectSubset<T, ChatShareLinkCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a ChatShareLink.
+     * @param {ChatShareLinkDeleteArgs} args - Arguments to delete one ChatShareLink.
+     * @example
+     * // Delete one ChatShareLink
+     * const ChatShareLink = await prisma.chatShareLink.delete({
+     *   where: {
+     *     // ... filter to delete one ChatShareLink
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ChatShareLinkDeleteArgs>(args: SelectSubset<T, ChatShareLinkDeleteArgs<ExtArgs>>): Prisma__ChatShareLinkClient<$Result.GetResult<Prisma.$ChatShareLinkPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ChatShareLink.
+     * @param {ChatShareLinkUpdateArgs} args - Arguments to update one ChatShareLink.
+     * @example
+     * // Update one ChatShareLink
+     * const chatShareLink = await prisma.chatShareLink.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ChatShareLinkUpdateArgs>(args: SelectSubset<T, ChatShareLinkUpdateArgs<ExtArgs>>): Prisma__ChatShareLinkClient<$Result.GetResult<Prisma.$ChatShareLinkPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ChatShareLinks.
+     * @param {ChatShareLinkDeleteManyArgs} args - Arguments to filter ChatShareLinks to delete.
+     * @example
+     * // Delete a few ChatShareLinks
+     * const { count } = await prisma.chatShareLink.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ChatShareLinkDeleteManyArgs>(args?: SelectSubset<T, ChatShareLinkDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ChatShareLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatShareLinkUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ChatShareLinks
+     * const chatShareLink = await prisma.chatShareLink.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ChatShareLinkUpdateManyArgs>(args: SelectSubset<T, ChatShareLinkUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ChatShareLink.
+     * @param {ChatShareLinkUpsertArgs} args - Arguments to update or create a ChatShareLink.
+     * @example
+     * // Update or create a ChatShareLink
+     * const chatShareLink = await prisma.chatShareLink.upsert({
+     *   create: {
+     *     // ... data to create a ChatShareLink
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ChatShareLink we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ChatShareLinkUpsertArgs>(args: SelectSubset<T, ChatShareLinkUpsertArgs<ExtArgs>>): Prisma__ChatShareLinkClient<$Result.GetResult<Prisma.$ChatShareLinkPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ChatShareLinks that matches the filter.
+     * @param {ChatShareLinkFindRawArgs} args - Select which filters you would like to apply.
+     * @example
+     * const chatShareLink = await prisma.chatShareLink.findRaw({
+     *   filter: { age: { $gt: 25 } }
+     * })
+     */
+    findRaw(args?: ChatShareLinkFindRawArgs): Prisma.PrismaPromise<JsonObject>
+
+    /**
+     * Perform aggregation operations on a ChatShareLink.
+     * @param {ChatShareLinkAggregateRawArgs} args - Select which aggregations you would like to apply.
+     * @example
+     * const chatShareLink = await prisma.chatShareLink.aggregateRaw({
+     *   pipeline: [
+     *     { $match: { status: "registered" } },
+     *     { $group: { _id: "$country", total: { $sum: 1 } } }
+     *   ]
+     * })
+     */
+    aggregateRaw(args?: ChatShareLinkAggregateRawArgs): Prisma.PrismaPromise<JsonObject>
+
+
+    /**
+     * Count the number of ChatShareLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatShareLinkCountArgs} args - Arguments to filter ChatShareLinks to count.
+     * @example
+     * // Count the number of ChatShareLinks
+     * const count = await prisma.chatShareLink.count({
+     *   where: {
+     *     // ... the filter for the ChatShareLinks we want to count
+     *   }
+     * })
+    **/
+    count<T extends ChatShareLinkCountArgs>(
+      args?: Subset<T, ChatShareLinkCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ChatShareLinkCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ChatShareLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatShareLinkAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ChatShareLinkAggregateArgs>(args: Subset<T, ChatShareLinkAggregateArgs>): Prisma.PrismaPromise<GetChatShareLinkAggregateType<T>>
+
+    /**
+     * Group by ChatShareLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ChatShareLinkGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ChatShareLinkGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ChatShareLinkGroupByArgs['orderBy'] }
+        : { orderBy?: ChatShareLinkGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ChatShareLinkGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetChatShareLinkGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ChatShareLink model
+   */
+  readonly fields: ChatShareLinkFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ChatShareLink.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ChatShareLinkClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ChatShareLink model
+   */
+  interface ChatShareLinkFieldRefs {
+    readonly id: FieldRef<"ChatShareLink", 'String'>
+    readonly tokenHash: FieldRef<"ChatShareLink", 'String'>
+    readonly ownerUserId: FieldRef<"ChatShareLink", 'String'>
+    readonly sourceSessionId: FieldRef<"ChatShareLink", 'String'>
+    readonly visibility: FieldRef<"ChatShareLink", 'String'>
+    readonly expiresAt: FieldRef<"ChatShareLink", 'DateTime'>
+    readonly snapshot: FieldRef<"ChatShareLink", 'Json'>
+    readonly createdAt: FieldRef<"ChatShareLink", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ChatShareLink findUnique
+   */
+  export type ChatShareLinkFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatShareLink to fetch.
+     */
+    where: ChatShareLinkWhereUniqueInput
+  }
+
+  /**
+   * ChatShareLink findUniqueOrThrow
+   */
+  export type ChatShareLinkFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatShareLink to fetch.
+     */
+    where: ChatShareLinkWhereUniqueInput
+  }
+
+  /**
+   * ChatShareLink findFirst
+   */
+  export type ChatShareLinkFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatShareLink to fetch.
+     */
+    where?: ChatShareLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatShareLinks to fetch.
+     */
+    orderBy?: ChatShareLinkOrderByWithRelationInput | ChatShareLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChatShareLinks.
+     */
+    cursor?: ChatShareLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatShareLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatShareLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChatShareLinks.
+     */
+    distinct?: ChatShareLinkScalarFieldEnum | ChatShareLinkScalarFieldEnum[]
+  }
+
+  /**
+   * ChatShareLink findFirstOrThrow
+   */
+  export type ChatShareLinkFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatShareLink to fetch.
+     */
+    where?: ChatShareLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatShareLinks to fetch.
+     */
+    orderBy?: ChatShareLinkOrderByWithRelationInput | ChatShareLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ChatShareLinks.
+     */
+    cursor?: ChatShareLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatShareLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatShareLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ChatShareLinks.
+     */
+    distinct?: ChatShareLinkScalarFieldEnum | ChatShareLinkScalarFieldEnum[]
+  }
+
+  /**
+   * ChatShareLink findMany
+   */
+  export type ChatShareLinkFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+    /**
+     * Filter, which ChatShareLinks to fetch.
+     */
+    where?: ChatShareLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ChatShareLinks to fetch.
+     */
+    orderBy?: ChatShareLinkOrderByWithRelationInput | ChatShareLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ChatShareLinks.
+     */
+    cursor?: ChatShareLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ChatShareLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ChatShareLinks.
+     */
+    skip?: number
+    distinct?: ChatShareLinkScalarFieldEnum | ChatShareLinkScalarFieldEnum[]
+  }
+
+  /**
+   * ChatShareLink create
+   */
+  export type ChatShareLinkCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ChatShareLink.
+     */
+    data: XOR<ChatShareLinkCreateInput, ChatShareLinkUncheckedCreateInput>
+  }
+
+  /**
+   * ChatShareLink createMany
+   */
+  export type ChatShareLinkCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ChatShareLinks.
+     */
+    data: ChatShareLinkCreateManyInput | ChatShareLinkCreateManyInput[]
+  }
+
+  /**
+   * ChatShareLink update
+   */
+  export type ChatShareLinkUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ChatShareLink.
+     */
+    data: XOR<ChatShareLinkUpdateInput, ChatShareLinkUncheckedUpdateInput>
+    /**
+     * Choose, which ChatShareLink to update.
+     */
+    where: ChatShareLinkWhereUniqueInput
+  }
+
+  /**
+   * ChatShareLink updateMany
+   */
+  export type ChatShareLinkUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ChatShareLinks.
+     */
+    data: XOR<ChatShareLinkUpdateManyMutationInput, ChatShareLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which ChatShareLinks to update
+     */
+    where?: ChatShareLinkWhereInput
+    /**
+     * Limit how many ChatShareLinks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatShareLink upsert
+   */
+  export type ChatShareLinkUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ChatShareLink to update in case it exists.
+     */
+    where: ChatShareLinkWhereUniqueInput
+    /**
+     * In case the ChatShareLink found by the `where` argument doesn't exist, create a new ChatShareLink with this data.
+     */
+    create: XOR<ChatShareLinkCreateInput, ChatShareLinkUncheckedCreateInput>
+    /**
+     * In case the ChatShareLink was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ChatShareLinkUpdateInput, ChatShareLinkUncheckedUpdateInput>
+  }
+
+  /**
+   * ChatShareLink delete
+   */
+  export type ChatShareLinkDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+    /**
+     * Filter which ChatShareLink to delete.
+     */
+    where: ChatShareLinkWhereUniqueInput
+  }
+
+  /**
+   * ChatShareLink deleteMany
+   */
+  export type ChatShareLinkDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ChatShareLinks to delete
+     */
+    where?: ChatShareLinkWhereInput
+    /**
+     * Limit how many ChatShareLinks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ChatShareLink findRaw
+   */
+  export type ChatShareLinkFindRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The query predicate filter. If unspecified, then all documents in the collection will match the predicate. ${@link https://docs.mongodb.com/manual/reference/operator/query MongoDB Docs}.
+     */
+    filter?: InputJsonValue
+    /**
+     * Additional options to pass to the `find` command ${@link https://docs.mongodb.com/manual/reference/command/find/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * ChatShareLink aggregateRaw
+   */
+  export type ChatShareLinkAggregateRawArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * An array of aggregation stages to process and transform the document stream via the aggregation pipeline. ${@link https://docs.mongodb.com/manual/reference/operator/aggregation-pipeline MongoDB Docs}.
+     */
+    pipeline?: InputJsonValue[]
+    /**
+     * Additional options to pass to the `aggregate` command ${@link https://docs.mongodb.com/manual/reference/command/aggregate/#command-fields MongoDB Docs}.
+     */
+    options?: InputJsonValue
+  }
+
+  /**
+   * ChatShareLink without action
+   */
+  export type ChatShareLinkDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ChatShareLink
+     */
+    select?: ChatShareLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ChatShareLink
+     */
+    omit?: ChatShareLinkOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -18010,6 +20088,7 @@ export namespace Prisma {
     tenantId: 'tenantId',
     tenantSlug: 'tenantSlug',
     bifrostUserId: 'bifrostUserId',
+    bifrostRoles: 'bifrostRoles',
     limitType: 'limitType',
     limitValue: 'limitValue',
     limitReset: 'limitReset',
@@ -18055,6 +20134,8 @@ export namespace Prisma {
   export const ApiKeyScalarFieldEnum: {
     id: 'id',
     key: 'key',
+    keyEncrypted: 'keyEncrypted',
+    keyPrefix: 'keyPrefix',
     name: 'name',
     note: 'note',
     machineId: 'machineId',
@@ -18170,6 +20251,29 @@ export namespace Prisma {
   };
 
   export type ChatShareScalarFieldEnum = (typeof ChatShareScalarFieldEnum)[keyof typeof ChatShareScalarFieldEnum]
+
+
+  export const ChatUserPreferenceScalarFieldEnum: {
+    userId: 'userId',
+    enabledModelIds: 'enabledModelIds',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ChatUserPreferenceScalarFieldEnum = (typeof ChatUserPreferenceScalarFieldEnum)[keyof typeof ChatUserPreferenceScalarFieldEnum]
+
+
+  export const ChatShareLinkScalarFieldEnum: {
+    id: 'id',
+    tokenHash: 'tokenHash',
+    ownerUserId: 'ownerUserId',
+    sourceSessionId: 'sourceSessionId',
+    visibility: 'visibility',
+    expiresAt: 'expiresAt',
+    snapshot: 'snapshot',
+    createdAt: 'createdAt'
+  };
+
+  export type ChatShareLinkScalarFieldEnum = (typeof ChatShareLinkScalarFieldEnum)[keyof typeof ChatShareLinkScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -18582,6 +20686,7 @@ export namespace Prisma {
     tenantId?: StringNullableFilter<"User"> | string | null
     tenantSlug?: StringNullableFilter<"User"> | string | null
     bifrostUserId?: StringNullableFilter<"User"> | string | null
+    bifrostRoles?: JsonNullableFilter<"User">
     limitType?: StringNullableFilter<"User"> | string | null
     limitValue?: FloatNullableFilter<"User"> | number | null
     limitReset?: StringNullableFilter<"User"> | string | null
@@ -18607,6 +20712,7 @@ export namespace Prisma {
     tenantId?: SortOrder
     tenantSlug?: SortOrder
     bifrostUserId?: SortOrder
+    bifrostRoles?: SortOrder
     limitType?: SortOrder
     limitValue?: SortOrder
     limitReset?: SortOrder
@@ -18635,6 +20741,7 @@ export namespace Prisma {
     tenantId?: StringNullableFilter<"User"> | string | null
     tenantSlug?: StringNullableFilter<"User"> | string | null
     bifrostUserId?: StringNullableFilter<"User"> | string | null
+    bifrostRoles?: JsonNullableFilter<"User">
     limitType?: StringNullableFilter<"User"> | string | null
     limitValue?: FloatNullableFilter<"User"> | number | null
     limitReset?: StringNullableFilter<"User"> | string | null
@@ -18660,6 +20767,7 @@ export namespace Prisma {
     tenantId?: SortOrder
     tenantSlug?: SortOrder
     bifrostUserId?: SortOrder
+    bifrostRoles?: SortOrder
     limitType?: SortOrder
     limitValue?: SortOrder
     limitReset?: SortOrder
@@ -18693,6 +20801,7 @@ export namespace Prisma {
     tenantId?: StringNullableWithAggregatesFilter<"User"> | string | null
     tenantSlug?: StringNullableWithAggregatesFilter<"User"> | string | null
     bifrostUserId?: StringNullableWithAggregatesFilter<"User"> | string | null
+    bifrostRoles?: JsonNullableWithAggregatesFilter<"User">
     limitType?: StringNullableWithAggregatesFilter<"User"> | string | null
     limitValue?: FloatNullableWithAggregatesFilter<"User"> | number | null
     limitReset?: StringNullableWithAggregatesFilter<"User"> | string | null
@@ -18846,6 +20955,8 @@ export namespace Prisma {
     NOT?: ApiKeyWhereInput | ApiKeyWhereInput[]
     id?: StringFilter<"ApiKey"> | string
     key?: StringFilter<"ApiKey"> | string
+    keyEncrypted?: StringNullableFilter<"ApiKey"> | string | null
+    keyPrefix?: StringNullableFilter<"ApiKey"> | string | null
     name?: StringNullableFilter<"ApiKey"> | string | null
     note?: StringNullableFilter<"ApiKey"> | string | null
     machineId?: StringNullableFilter<"ApiKey"> | string | null
@@ -18863,6 +20974,8 @@ export namespace Prisma {
   export type ApiKeyOrderByWithRelationInput = {
     id?: SortOrder
     key?: SortOrder
+    keyEncrypted?: SortOrder
+    keyPrefix?: SortOrder
     name?: SortOrder
     note?: SortOrder
     machineId?: SortOrder
@@ -18883,6 +20996,8 @@ export namespace Prisma {
     AND?: ApiKeyWhereInput | ApiKeyWhereInput[]
     OR?: ApiKeyWhereInput[]
     NOT?: ApiKeyWhereInput | ApiKeyWhereInput[]
+    keyEncrypted?: StringNullableFilter<"ApiKey"> | string | null
+    keyPrefix?: StringNullableFilter<"ApiKey"> | string | null
     name?: StringNullableFilter<"ApiKey"> | string | null
     note?: StringNullableFilter<"ApiKey"> | string | null
     machineId?: StringNullableFilter<"ApiKey"> | string | null
@@ -18900,6 +21015,8 @@ export namespace Prisma {
   export type ApiKeyOrderByWithAggregationInput = {
     id?: SortOrder
     key?: SortOrder
+    keyEncrypted?: SortOrder
+    keyPrefix?: SortOrder
     name?: SortOrder
     note?: SortOrder
     machineId?: SortOrder
@@ -18925,6 +21042,8 @@ export namespace Prisma {
     NOT?: ApiKeyScalarWhereWithAggregatesInput | ApiKeyScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"ApiKey"> | string
     key?: StringWithAggregatesFilter<"ApiKey"> | string
+    keyEncrypted?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
+    keyPrefix?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
     name?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
     note?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
     machineId?: StringNullableWithAggregatesFilter<"ApiKey"> | string | null
@@ -19421,6 +21540,115 @@ export namespace Prisma {
     readAt?: DateTimeNullableWithAggregatesFilter<"ChatShare"> | Date | string | null
   }
 
+  export type ChatUserPreferenceWhereInput = {
+    AND?: ChatUserPreferenceWhereInput | ChatUserPreferenceWhereInput[]
+    OR?: ChatUserPreferenceWhereInput[]
+    NOT?: ChatUserPreferenceWhereInput | ChatUserPreferenceWhereInput[]
+    userId?: StringFilter<"ChatUserPreference"> | string
+    enabledModelIds?: JsonFilter<"ChatUserPreference">
+    updatedAt?: DateTimeFilter<"ChatUserPreference"> | Date | string
+  }
+
+  export type ChatUserPreferenceOrderByWithRelationInput = {
+    userId?: SortOrder
+    enabledModelIds?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ChatUserPreferenceWhereUniqueInput = Prisma.AtLeast<{
+    userId?: string
+    AND?: ChatUserPreferenceWhereInput | ChatUserPreferenceWhereInput[]
+    OR?: ChatUserPreferenceWhereInput[]
+    NOT?: ChatUserPreferenceWhereInput | ChatUserPreferenceWhereInput[]
+    enabledModelIds?: JsonFilter<"ChatUserPreference">
+    updatedAt?: DateTimeFilter<"ChatUserPreference"> | Date | string
+  }, "userId">
+
+  export type ChatUserPreferenceOrderByWithAggregationInput = {
+    userId?: SortOrder
+    enabledModelIds?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ChatUserPreferenceCountOrderByAggregateInput
+    _max?: ChatUserPreferenceMaxOrderByAggregateInput
+    _min?: ChatUserPreferenceMinOrderByAggregateInput
+  }
+
+  export type ChatUserPreferenceScalarWhereWithAggregatesInput = {
+    AND?: ChatUserPreferenceScalarWhereWithAggregatesInput | ChatUserPreferenceScalarWhereWithAggregatesInput[]
+    OR?: ChatUserPreferenceScalarWhereWithAggregatesInput[]
+    NOT?: ChatUserPreferenceScalarWhereWithAggregatesInput | ChatUserPreferenceScalarWhereWithAggregatesInput[]
+    userId?: StringWithAggregatesFilter<"ChatUserPreference"> | string
+    enabledModelIds?: JsonWithAggregatesFilter<"ChatUserPreference">
+    updatedAt?: DateTimeWithAggregatesFilter<"ChatUserPreference"> | Date | string
+  }
+
+  export type ChatShareLinkWhereInput = {
+    AND?: ChatShareLinkWhereInput | ChatShareLinkWhereInput[]
+    OR?: ChatShareLinkWhereInput[]
+    NOT?: ChatShareLinkWhereInput | ChatShareLinkWhereInput[]
+    id?: StringFilter<"ChatShareLink"> | string
+    tokenHash?: StringFilter<"ChatShareLink"> | string
+    ownerUserId?: StringFilter<"ChatShareLink"> | string
+    sourceSessionId?: StringFilter<"ChatShareLink"> | string
+    visibility?: StringFilter<"ChatShareLink"> | string
+    expiresAt?: DateTimeNullableFilter<"ChatShareLink"> | Date | string | null
+    snapshot?: JsonFilter<"ChatShareLink">
+    createdAt?: DateTimeFilter<"ChatShareLink"> | Date | string
+  }
+
+  export type ChatShareLinkOrderByWithRelationInput = {
+    id?: SortOrder
+    tokenHash?: SortOrder
+    ownerUserId?: SortOrder
+    sourceSessionId?: SortOrder
+    visibility?: SortOrder
+    expiresAt?: SortOrder
+    snapshot?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ChatShareLinkWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    tokenHash?: string
+    AND?: ChatShareLinkWhereInput | ChatShareLinkWhereInput[]
+    OR?: ChatShareLinkWhereInput[]
+    NOT?: ChatShareLinkWhereInput | ChatShareLinkWhereInput[]
+    ownerUserId?: StringFilter<"ChatShareLink"> | string
+    sourceSessionId?: StringFilter<"ChatShareLink"> | string
+    visibility?: StringFilter<"ChatShareLink"> | string
+    expiresAt?: DateTimeNullableFilter<"ChatShareLink"> | Date | string | null
+    snapshot?: JsonFilter<"ChatShareLink">
+    createdAt?: DateTimeFilter<"ChatShareLink"> | Date | string
+  }, "id" | "tokenHash">
+
+  export type ChatShareLinkOrderByWithAggregationInput = {
+    id?: SortOrder
+    tokenHash?: SortOrder
+    ownerUserId?: SortOrder
+    sourceSessionId?: SortOrder
+    visibility?: SortOrder
+    expiresAt?: SortOrder
+    snapshot?: SortOrder
+    createdAt?: SortOrder
+    _count?: ChatShareLinkCountOrderByAggregateInput
+    _max?: ChatShareLinkMaxOrderByAggregateInput
+    _min?: ChatShareLinkMinOrderByAggregateInput
+  }
+
+  export type ChatShareLinkScalarWhereWithAggregatesInput = {
+    AND?: ChatShareLinkScalarWhereWithAggregatesInput | ChatShareLinkScalarWhereWithAggregatesInput[]
+    OR?: ChatShareLinkScalarWhereWithAggregatesInput[]
+    NOT?: ChatShareLinkScalarWhereWithAggregatesInput | ChatShareLinkScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ChatShareLink"> | string
+    tokenHash?: StringWithAggregatesFilter<"ChatShareLink"> | string
+    ownerUserId?: StringWithAggregatesFilter<"ChatShareLink"> | string
+    sourceSessionId?: StringWithAggregatesFilter<"ChatShareLink"> | string
+    visibility?: StringWithAggregatesFilter<"ChatShareLink"> | string
+    expiresAt?: DateTimeNullableWithAggregatesFilter<"ChatShareLink"> | Date | string | null
+    snapshot?: JsonWithAggregatesFilter<"ChatShareLink">
+    createdAt?: DateTimeWithAggregatesFilter<"ChatShareLink"> | Date | string
+  }
+
   export type MetaCreateInput = {
     key: string
     value: string
@@ -19744,6 +21972,7 @@ export namespace Prisma {
     tenantId?: string | null
     tenantSlug?: string | null
     bifrostUserId?: string | null
+    bifrostRoles?: InputJsonValue | null
     limitType?: string | null
     limitValue?: number | null
     limitReset?: string | null
@@ -19769,6 +21998,7 @@ export namespace Prisma {
     tenantId?: string | null
     tenantSlug?: string | null
     bifrostUserId?: string | null
+    bifrostRoles?: InputJsonValue | null
     limitType?: string | null
     limitValue?: number | null
     limitReset?: string | null
@@ -19793,6 +22023,7 @@ export namespace Prisma {
     tenantId?: NullableStringFieldUpdateOperationsInput | string | null
     tenantSlug?: NullableStringFieldUpdateOperationsInput | string | null
     bifrostUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    bifrostRoles?: InputJsonValue | InputJsonValue | null
     limitType?: NullableStringFieldUpdateOperationsInput | string | null
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
@@ -19817,6 +22048,7 @@ export namespace Prisma {
     tenantId?: NullableStringFieldUpdateOperationsInput | string | null
     tenantSlug?: NullableStringFieldUpdateOperationsInput | string | null
     bifrostUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    bifrostRoles?: InputJsonValue | InputJsonValue | null
     limitType?: NullableStringFieldUpdateOperationsInput | string | null
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
@@ -19842,6 +22074,7 @@ export namespace Prisma {
     tenantId?: string | null
     tenantSlug?: string | null
     bifrostUserId?: string | null
+    bifrostRoles?: InputJsonValue | null
     limitType?: string | null
     limitValue?: number | null
     limitReset?: string | null
@@ -19866,6 +22099,7 @@ export namespace Prisma {
     tenantId?: NullableStringFieldUpdateOperationsInput | string | null
     tenantSlug?: NullableStringFieldUpdateOperationsInput | string | null
     bifrostUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    bifrostRoles?: InputJsonValue | InputJsonValue | null
     limitType?: NullableStringFieldUpdateOperationsInput | string | null
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
@@ -19890,6 +22124,7 @@ export namespace Prisma {
     tenantId?: NullableStringFieldUpdateOperationsInput | string | null
     tenantSlug?: NullableStringFieldUpdateOperationsInput | string | null
     bifrostUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    bifrostRoles?: InputJsonValue | InputJsonValue | null
     limitType?: NullableStringFieldUpdateOperationsInput | string | null
     limitValue?: NullableFloatFieldUpdateOperationsInput | number | null
     limitReset?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20050,6 +22285,8 @@ export namespace Prisma {
   export type ApiKeyCreateInput = {
     id: string
     key: string
+    keyEncrypted?: string | null
+    keyPrefix?: string | null
     name?: string | null
     note?: string | null
     machineId?: string | null
@@ -20067,6 +22304,8 @@ export namespace Prisma {
   export type ApiKeyUncheckedCreateInput = {
     id: string
     key: string
+    keyEncrypted?: string | null
+    keyPrefix?: string | null
     name?: string | null
     note?: string | null
     machineId?: string | null
@@ -20083,6 +22322,8 @@ export namespace Prisma {
 
   export type ApiKeyUpdateInput = {
     key?: StringFieldUpdateOperationsInput | string
+    keyEncrypted?: NullableStringFieldUpdateOperationsInput | string | null
+    keyPrefix?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     machineId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20099,6 +22340,8 @@ export namespace Prisma {
 
   export type ApiKeyUncheckedUpdateInput = {
     key?: StringFieldUpdateOperationsInput | string
+    keyEncrypted?: NullableStringFieldUpdateOperationsInput | string | null
+    keyPrefix?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     machineId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20116,6 +22359,8 @@ export namespace Prisma {
   export type ApiKeyCreateManyInput = {
     id: string
     key: string
+    keyEncrypted?: string | null
+    keyPrefix?: string | null
     name?: string | null
     note?: string | null
     machineId?: string | null
@@ -20132,6 +22377,8 @@ export namespace Prisma {
 
   export type ApiKeyUpdateManyMutationInput = {
     key?: StringFieldUpdateOperationsInput | string
+    keyEncrypted?: NullableStringFieldUpdateOperationsInput | string | null
+    keyPrefix?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     machineId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20148,6 +22395,8 @@ export namespace Prisma {
 
   export type ApiKeyUncheckedUpdateManyInput = {
     key?: StringFieldUpdateOperationsInput | string
+    keyEncrypted?: NullableStringFieldUpdateOperationsInput | string | null
+    keyPrefix?: NullableStringFieldUpdateOperationsInput | string | null
     name?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     machineId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20687,6 +22936,117 @@ export namespace Prisma {
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
+  export type ChatUserPreferenceCreateInput = {
+    userId: string
+    enabledModelIds: InputJsonValue
+    updatedAt: Date | string
+  }
+
+  export type ChatUserPreferenceUncheckedCreateInput = {
+    userId: string
+    enabledModelIds: InputJsonValue
+    updatedAt: Date | string
+  }
+
+  export type ChatUserPreferenceUpdateInput = {
+    enabledModelIds?: InputJsonValue | InputJsonValue
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatUserPreferenceUncheckedUpdateInput = {
+    enabledModelIds?: InputJsonValue | InputJsonValue
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatUserPreferenceCreateManyInput = {
+    userId: string
+    enabledModelIds: InputJsonValue
+    updatedAt: Date | string
+  }
+
+  export type ChatUserPreferenceUpdateManyMutationInput = {
+    enabledModelIds?: InputJsonValue | InputJsonValue
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatUserPreferenceUncheckedUpdateManyInput = {
+    enabledModelIds?: InputJsonValue | InputJsonValue
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatShareLinkCreateInput = {
+    id: string
+    tokenHash: string
+    ownerUserId: string
+    sourceSessionId: string
+    visibility: string
+    expiresAt?: Date | string | null
+    snapshot: InputJsonValue
+    createdAt: Date | string
+  }
+
+  export type ChatShareLinkUncheckedCreateInput = {
+    id: string
+    tokenHash: string
+    ownerUserId: string
+    sourceSessionId: string
+    visibility: string
+    expiresAt?: Date | string | null
+    snapshot: InputJsonValue
+    createdAt: Date | string
+  }
+
+  export type ChatShareLinkUpdateInput = {
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    ownerUserId?: StringFieldUpdateOperationsInput | string
+    sourceSessionId?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    snapshot?: InputJsonValue | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatShareLinkUncheckedUpdateInput = {
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    ownerUserId?: StringFieldUpdateOperationsInput | string
+    sourceSessionId?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    snapshot?: InputJsonValue | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatShareLinkCreateManyInput = {
+    id: string
+    tokenHash: string
+    ownerUserId: string
+    sourceSessionId: string
+    visibility: string
+    expiresAt?: Date | string | null
+    snapshot: InputJsonValue
+    createdAt: Date | string
+  }
+
+  export type ChatShareLinkUpdateManyMutationInput = {
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    ownerUserId?: StringFieldUpdateOperationsInput | string
+    sourceSessionId?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    snapshot?: InputJsonValue | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ChatShareLinkUncheckedUpdateManyInput = {
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    ownerUserId?: StringFieldUpdateOperationsInput | string
+    sourceSessionId?: StringFieldUpdateOperationsInput | string
+    visibility?: StringFieldUpdateOperationsInput | string
+    expiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    snapshot?: InputJsonValue | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -21022,6 +23382,18 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    isSet?: boolean
+  }
 
   export type FloatNullableFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
@@ -21061,6 +23433,7 @@ export namespace Prisma {
     tenantId?: SortOrder
     tenantSlug?: SortOrder
     bifrostUserId?: SortOrder
+    bifrostRoles?: SortOrder
     limitType?: SortOrder
     limitValue?: SortOrder
     limitReset?: SortOrder
@@ -21129,6 +23502,21 @@ export namespace Prisma {
   export type UserSumOrderByAggregateInput = {
     limitValue?: SortOrder
   }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
+    isSet?: boolean
+  }
 
   export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
@@ -21159,18 +23547,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
-    isSet?: boolean
-  }
-  export type JsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
     isSet?: boolean
   }
 
@@ -21221,21 +23597,6 @@ export namespace Prisma {
   export type UserPasskeySumOrderByAggregateInput = {
     counter?: SortOrder
   }
-  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedJsonNullableFilter<$PrismaModel>
-    _max?: NestedJsonNullableFilter<$PrismaModel>
-    isSet?: boolean
-  }
 
   export type ProjectCountOrderByAggregateInput = {
     id?: SortOrder
@@ -21264,6 +23625,8 @@ export namespace Prisma {
   export type ApiKeyCountOrderByAggregateInput = {
     id?: SortOrder
     key?: SortOrder
+    keyEncrypted?: SortOrder
+    keyPrefix?: SortOrder
     name?: SortOrder
     note?: SortOrder
     machineId?: SortOrder
@@ -21285,6 +23648,8 @@ export namespace Prisma {
   export type ApiKeyMaxOrderByAggregateInput = {
     id?: SortOrder
     key?: SortOrder
+    keyEncrypted?: SortOrder
+    keyPrefix?: SortOrder
     name?: SortOrder
     note?: SortOrder
     machineId?: SortOrder
@@ -21301,6 +23666,8 @@ export namespace Prisma {
   export type ApiKeyMinOrderByAggregateInput = {
     id?: SortOrder
     key?: SortOrder
+    keyEncrypted?: SortOrder
+    keyPrefix?: SortOrder
     name?: SortOrder
     note?: SortOrder
     machineId?: SortOrder
@@ -21585,6 +23952,53 @@ export namespace Prisma {
     readAt?: SortOrder
   }
 
+  export type ChatUserPreferenceCountOrderByAggregateInput = {
+    userId?: SortOrder
+    enabledModelIds?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ChatUserPreferenceMaxOrderByAggregateInput = {
+    userId?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ChatUserPreferenceMinOrderByAggregateInput = {
+    userId?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ChatShareLinkCountOrderByAggregateInput = {
+    id?: SortOrder
+    tokenHash?: SortOrder
+    ownerUserId?: SortOrder
+    sourceSessionId?: SortOrder
+    visibility?: SortOrder
+    expiresAt?: SortOrder
+    snapshot?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ChatShareLinkMaxOrderByAggregateInput = {
+    id?: SortOrder
+    tokenHash?: SortOrder
+    ownerUserId?: SortOrder
+    sourceSessionId?: SortOrder
+    visibility?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ChatShareLinkMinOrderByAggregateInput = {
+    id?: SortOrder
+    tokenHash?: SortOrder
+    ownerUserId?: SortOrder
+    sourceSessionId?: SortOrder
+    visibility?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -21844,6 +24258,18 @@ export namespace Prisma {
     not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
     isSet?: boolean
   }
+  export type NestedJsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    isSet?: boolean
+  }
 
   export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
@@ -21874,18 +24300,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
-    isSet?: boolean
-  }
-  export type NestedJsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<NestedJsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
     isSet?: boolean
   }
 

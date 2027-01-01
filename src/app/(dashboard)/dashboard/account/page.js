@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
+import AccountPageClient from "@/app/account/AccountPageClient";
 
-export default function AccountRedirect() {
-  redirect("/account");
+export const dynamic = "force-dynamic";
+
+export default function DashboardAccountPage() {
+  return <AccountPageClient embedded />;
 }

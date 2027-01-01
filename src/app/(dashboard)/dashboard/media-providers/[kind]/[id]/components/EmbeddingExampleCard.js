@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import { Card } from "@/shared/components";
 import { getProviderAlias, isCustomEmbeddingProvider } from "@/shared/constants/providers";
@@ -38,7 +39,6 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
   const [tunnelEndpoint, setTunnelEndpoint] = useState("");
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState("");
   const { copied: copiedCurl, copy: copyCurl } = useCopyToClipboard();
   const { copied: copiedRes, copy: copyRes } = useCopyToClipboard();
 
@@ -74,7 +74,6 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
   const handleRun = async () => {
     if (!input.trim() || !modelFull) return;
     setRunning(true);
-    setError("");
     setResult(null);
     const start = Date.now();
     try {
@@ -87,10 +86,10 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
       });
       const latencyMs = Date.now() - start;
       const data = await res.json();
-      if (!res.ok) { setError(data?.error?.message || data?.error || `HTTP ${res.status}`); return; }
+      if (!res.ok) { toast.error(data?.error?.message || data?.error || `HTTP ${res.status}`); return; }
       setResult({ data, latencyMs });
     } catch (e) {
-      setError(e.message || "Network error");
+      toast.error(e.message || "Network error");
     } finally {
       setRunning(false);
     }
@@ -235,7 +234,7 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
               <button
                 onClick={handleRun}
                 disabled={running || !input.trim() || !modelFull}
-                className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-[#e56a4a] text-white text-xs font-medium hover:bg-[#c24a2f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-primary text-[#080b04] text-xs font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span className="material-symbols-outlined text-[14px]" style={running ? { animation: "spin 1s linear infinite" } : undefined}>
                   play_arrow
@@ -248,7 +247,6 @@ export function EmbeddingExampleCard({ providerId, customAlias }) {
         </div>
 
         {/* Error */}
-        {error && <p className="text-xs text-red-500 break-words">{error}</p>}
 
         {/* Response — default example or real result */}
         <div>

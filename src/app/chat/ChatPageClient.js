@@ -1,16 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/shared/utils/cn";
-import { APP_CONFIG } from "@/shared/constants/config";
 import MarkdownMessage from "./MarkdownMessage";
 import ShareMessageModal from "./ShareMessageModal";
+import ChatModelSettingsModal from "./ChatModelSettingsModal";
 import { getModelsByProviderId } from "@/shared/constants/models";
+import { useAppShell } from "@/shared/hooks/useAppShell";
+import { mergeChatProviderModels } from "./chatModels";
+import { filterChatProviderGroups } from "@/lib/chatModelPreferences";
 import {
-  isAnthropicCompatibleProvider,
-  isOpenAICompatibleProvider,
-} from "@/shared/constants/providers";
+  chatSessionPath,
+  finalizeAssistantChatSession,
+  isStaleChatSessionSave,
+} from "@/lib/chatSessionMessages";
+import { ConfirmModal } from "@/shared/components/Modal";
 
 const STORAGE_KEYS = {
   sessions: "chat.sessions",
@@ -140,52 +146,12 @@ function getProviderLabel(connection) {
   return connection?.name || humanize(connection?.provider || connection?.id || "provider");
 }
 
-function normalizeStaticModel(model, connection) {
-  if (!model?.id) return null;
-  return {
-    id: `${connection.provider}/${model.id}`,
-    requestModel: `${connection.provider}/${model.id}`,
-    name: model.name || model.id,
-    providerId: connection.provider,
-  };
-}
-
-function normalizeLiveModel(model, connection) {
-  const rawId = typeof model === "string" ? model : model?.id || model?.name || model?.model || "";
-  if (!rawId) return null;
-  const displayName = typeof model === "string"
-    ? model
-    : model?.name || model?.displayName || rawId;
-  let requestModel = rawId;
-  const isCompatible =
-    isOpenAICompatibleProvider(connection.provider) ||
-    isAnthropicCompatibleProvider(connection.provider);
-  if (isCompatible && !rawId.includes("/")) {
-    requestModel = `${connection.provider}/${rawId}`;
-  }
-  return {
-    id: requestModel,
-    requestModel,
-    name: displayName,
-    providerId: connection.provider,
-  };
-}
-
 function parseProviderModelsPayload(data) {
   if (Array.isArray(data?.models)) return data.models;
   if (Array.isArray(data?.data)) return data.data;
   if (Array.isArray(data?.results)) return data.results;
   if (Array.isArray(data)) return data;
   return [];
-}
-
-function dedupeModels(models) {
-  const map = new Map();
-  for (const model of models) {
-    if (!model?.id) continue;
-    if (!map.has(model.id)) map.set(model.id, model);
-  }
-  return Array.from(map.values());
 }
 
 function ThinkingIndicator() {
@@ -214,7 +180,10 @@ function emptySession(overrides = {}) {
   };
 }
 
-export default function ChatPageClient() {
+export default function ChatPageClient({ sessionIdFromRoute = "" } = {}) {
+  const { appBase } = useAppShell();
+  const router = useRouter();
+  const pathname = usePathname();
   const [isHydrated, setIsHydrated] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sessions, setSessions] = useState([]);
@@ -228,18 +197,38 @@ export default function ChatPageClient() {
   const [loadingData, setLoadingData] = useState(true);
 
   const [connections, setConnections] = useState([]);
-  const [providerGroups, setProviderGroups] = useState([]);
   const [selectedModelId, setSelectedModelId] = useState("");
   const [modelMenuOpen, setModelMenuOpen] = useState(false);
-  const [shareTarget, setShareTarget] = useState(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [modelSettingsOpen, setModelSettingsOpen] = useState(false);
+  const [enabledModelIds, setEnabledModelIds] = useState(null);
+  const [catalogGroups, setCatalogGroups] = useState([]);
   const [currentUserId, setCurrentUserId] = useState(null);
-  const [unreadShareCount, setUnreadShareCount] = useState(0);
+  const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
+  const [sessionMenuId, setSessionMenuId] = useState("");
+  const [deleteTargetId, setDeleteTargetId] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const fileInputRef = useRef(null);
   const abortRef = useRef(null);
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
   const modelMenuRef = useRef(null);
+  const headerMenuRef = useRef(null);
+  const persistQueueRef = useRef(Promise.resolve());
+  const sessionsRef = useRef([]);
+
+  const commitSessions = useCallback((next) => {
+    sessionsRef.current = next;
+    setSessions(next);
+  }, []);
+
+  const openSession = useCallback((sessionId) => {
+    if (!sessionId) return;
+    setActiveSessionId(sessionId);
+    const nextPath = chatSessionPath(sessionId);
+    if (pathname !== nextPath) router.push(nextPath);
+  }, [pathname, router]);
 
   useEffect(() => {
     let cancelled = false;
@@ -297,28 +286,26 @@ export default function ChatPageClient() {
           sessionsList = [created];
         }
 
-        setSessions(sessionsList.map((s) => ({
+        const hydrated = sessionsList.map((s) => ({
           ...s,
           messages: Array.isArray(s.messages) ? s.messages : [],
-        })));
+        }));
+        commitSessions(hydrated);
         if (data.userId) setCurrentUserId(data.userId);
-        const preferred = globalThis.localStorage.getItem(STORAGE_KEYS.activeSessionId) || "";
-        const active = sessionsList.find((s) => s.id === preferred) || sessionsList[0];
+        const preferred = sessionIdFromRoute
+          || globalThis.localStorage.getItem(STORAGE_KEYS.activeSessionId)
+          || "";
+        const active = hydrated.find((s) => s.id === preferred) || hydrated[0];
         setActiveSessionId(active?.id || "");
-
-        if (data.userId) {
-          try {
-            const shareData = await apiJson("/api/chat/share?unread=1");
-            if (!cancelled) setUnreadShareCount(Array.isArray(shareData.shares) ? shareData.shares.length : 0);
-          } catch {
-            // ignore
-          }
+        if (active?.id) {
+          const nextPath = chatSessionPath(active.id);
+          if (window.location.pathname !== nextPath) router.replace(nextPath);
         }
       } catch (error) {
         if (!cancelled) {
           setLoadError(textValue(error?.message) || "Failed to load chat history.");
           const fallback = emptySession();
-          setSessions([fallback]);
+          commitSessions([fallback]);
           setActiveSessionId(fallback.id);
         }
       } finally {
@@ -328,7 +315,16 @@ export default function ChatPageClient() {
 
     hydrate();
     return () => { cancelled = true; };
+    // Load history once; the route id is read from the first render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!isHydrated || !sessionIdFromRoute) return;
+    if (sessionsRef.current.some((session) => session.id === sessionIdFromRoute)) {
+      setActiveSessionId(sessionIdFromRoute);
+    }
+  }, [isHydrated, sessionIdFromRoute]);
 
   useEffect(() => {
     let cancelled = false;
@@ -348,7 +344,7 @@ export default function ChatPageClient() {
         setConnections(active);
 
         if (active.length === 0) {
-          setProviderGroups([]);
+          setCatalogGroups([]);
           return;
         }
 
@@ -360,16 +356,11 @@ export default function ChatPageClient() {
               providerId,
               providerName: getProviderLabel(connection),
               connections: [],
-              models: [],
+              staticModels: getModelsByProviderId(providerId),
+              liveModels: [],
             });
           }
-          const group = providerMap.get(providerId);
-          group.connections.push(connection);
-          group.models.push(
-            ...getModelsByProviderId(providerId)
-              .map((m) => normalizeStaticModel(m, connection))
-              .filter(Boolean),
-          );
+          providerMap.get(providerId).connections.push(connection);
         }
 
         const liveResults = await Promise.all(
@@ -380,9 +371,7 @@ export default function ChatPageClient() {
               if (!response.ok) return { connection, models: [] };
               return {
                 connection,
-                models: parseProviderModelsPayload(data)
-                  .map((m) => normalizeLiveModel(m, connection))
-                  .filter(Boolean),
+                models: parseProviderModelsPayload(data),
               };
             } catch {
               return { connection, models: [] };
@@ -394,22 +383,28 @@ export default function ChatPageClient() {
           const providerId = result.connection.provider || result.connection.id;
           const group = providerMap.get(providerId);
           if (!group) continue;
-          group.models.push(...result.models);
+          group.liveModels.push(...result.models);
         }
 
         const normalized = Array.from(providerMap.values())
           .map((group) => ({
-            ...group,
-            models: dedupeModels(group.models).sort((a, b) => a.name.localeCompare(b.name)),
+            providerId: group.providerId,
+            providerName: group.providerName,
+            connections: group.connections,
+            models: mergeChatProviderModels({
+              connection: group.connections[0],
+              staticModels: group.staticModels,
+              liveModels: group.liveModels,
+            }),
           }))
           .filter((g) => g.models.length > 0)
           .sort((a, b) => a.providerName.localeCompare(b.providerName));
 
-        if (!cancelled) setProviderGroups(normalized);
+        if (!cancelled) setCatalogGroups(normalized);
       } catch (error) {
         if (!cancelled) {
           setLoadError(textValue(error?.message) || "Failed to load providers.");
-          setProviderGroups([]);
+          setCatalogGroups([]);
         }
       } finally {
         if (!cancelled) setLoadingData(false);
@@ -431,6 +426,24 @@ export default function ChatPageClient() {
     }
   }, [isHydrated, activeSessionId, draft, sidebarOpen]);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/chat/model-preferences", { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!cancelled && res.ok) {
+          setEnabledModelIds(Array.isArray(data.enabledModelIds) ? data.enabledModelIds : null);
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  const providerGroups = useMemo(
+    () => filterChatProviderGroups(catalogGroups, enabledModelIds),
+    [catalogGroups, enabledModelIds],
+  );
+
   const allModels = useMemo(
     () => providerGroups.flatMap((group) =>
       group.models.map((model) => ({
@@ -444,7 +457,7 @@ export default function ChatPageClient() {
   );
 
   const selectedModel = useMemo(
-    () => allModels.find((m) => m.id === selectedModelId) || allModels[0] || null,
+    () => allModels.find((m) => m.id === selectedModelId || m.requestModel === selectedModelId) || allModels[0] || null,
     [allModels, selectedModelId],
   );
 
@@ -483,6 +496,31 @@ export default function ChatPageClient() {
   }, [modelMenuOpen]);
 
   useEffect(() => {
+    if (!headerMenuOpen && !sessionMenuId) return undefined;
+    const onPointerDown = (event) => {
+      if (headerMenuOpen && !headerMenuRef.current?.contains(event.target)) {
+        setHeaderMenuOpen(false);
+      }
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      if (sessionMenuId && !target?.closest("[data-session-menu]")) {
+        setSessionMenuId("");
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setHeaderMenuOpen(false);
+        setSessionMenuId("");
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [headerMenuOpen, sessionMenuId]);
+
+  useEffect(() => {
     // sessions are created during hydrate; keep active id in sync if list changes
     if (!isHydrated || sessions.length === 0) return;
     if (!sessions.some((s) => s.id === activeSessionId)) {
@@ -506,49 +544,34 @@ export default function ChatPageClient() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [currentMessages, streamingText]);
 
-  // Mark inbound shares as read when opening the shared session
-  useEffect(() => {
-    if (!currentUserId || !currentSession?.sharedFromUserId || !currentSession?.id) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const data = await apiJson("/api/chat/share");
-        const shares = Array.isArray(data.shares) ? data.shares : [];
-        const unread = shares.filter(
-          (s) => s.targetSessionId === currentSession.id && !s.readAt,
-        );
-        for (const s of unread) {
-          await fetch(`/api/chat/share/${s.id}/read`, { method: "POST" });
-        }
-        if (!cancelled && unread.length > 0) {
-          setUnreadShareCount((n) => Math.max(0, n - unread.length));
-        }
-      } catch {
-        // ignore
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [currentUserId, currentSession?.id, currentSession?.sharedFromUserId]);
-
   const updateSession = useCallback((sessionId, updater) => {
-    setSessions((prev) => prev.map((session) => (
+    commitSessions(sessionsRef.current.map((session) => (
       session.id === sessionId ? updater(cloneSession(session)) : session
     )));
-  }, []);
+  }, [commitSessions]);
 
-  const saveSessionSnapshot = useCallback(async (sessionId, snapshot) => {
-    try {
-      const saved = await persistSession(snapshot);
-      if (saved?.id) {
-        setSessions((prev) => prev.map((s) => (s.id === saved.id ? {
-          ...saved,
-          messages: Array.isArray(saved.messages) ? saved.messages : [],
-        } : s)));
+  const saveSessionSnapshot = useCallback((sessionId, snapshot) => {
+    const run = async () => {
+      try {
+        const saved = await persistSession(snapshot);
+        if (saved?.id) {
+          commitSessions(sessionsRef.current.map((s) => {
+            if (s.id !== saved.id) return s;
+            if (isStaleChatSessionSave(s, saved)) return s;
+            return {
+              ...saved,
+              messages: Array.isArray(saved.messages) ? saved.messages : [],
+            };
+          }));
+        }
+      } catch (error) {
+        setLoadError(textValue(error?.message) || "Failed to save chat.");
       }
-    } catch (error) {
-      setLoadError(textValue(error?.message) || "Failed to save chat.");
-    }
-  }, []);
+    };
+    const next = persistQueueRef.current.then(run, run);
+    persistQueueRef.current = next.catch(() => {});
+    return next;
+  }, [commitSessions]);
 
   const createNewChat = async () => {
     try {
@@ -559,8 +582,8 @@ export default function ChatPageClient() {
           modelLabel,
         })),
       });
-      setSessions((prev) => [created, ...prev]);
-      setActiveSessionId(created.id);
+      commitSessions([created, ...sessionsRef.current]);
+      openSession(created.id);
       setDraft("");
       setAttachments([]);
       setLoadError("");
@@ -569,35 +592,46 @@ export default function ChatPageClient() {
     }
   };
 
+  const requestDeleteSession = (sessionId) => {
+    if (!sessionId) return;
+    setHeaderMenuOpen(false);
+    setSessionMenuId("");
+    setDeleteTargetId(sessionId);
+  };
+
   const deleteSession = async (sessionId) => {
+    if (!sessionId) return;
+    setDeleting(true);
     try {
       await apiJson(`/api/chat/sessions/${sessionId}`, { method: "DELETE" });
-    } catch {
-      // continue local removal even if already gone
+    } catch (error) {
+      setLoadError(textValue(error?.message) || "Failed to delete chat.");
+      setDeleting(false);
+      return;
     }
 
-    setSessions((prev) => {
-      const next = prev.filter((s) => s.id !== sessionId);
-      if (sessionId !== activeSessionId) return next;
-
+    const next = sessionsRef.current.filter((s) => s.id !== sessionId);
+    commitSessions(next);
+    if (sessionId === activeSessionId) {
       if (next.length === 0) {
         const fresh = emptySession({ requestModel, modelLabel });
         apiJson("/api/chat/sessions", {
           method: "POST",
           body: JSON.stringify(fresh),
         }).then((created) => {
-          setSessions([created]);
-          setActiveSessionId(created.id);
+          commitSessions([created]);
+          openSession(created.id);
         }).catch((error) => {
           setLoadError(textValue(error?.message) || "Failed to create chat.");
-          setSessions([fresh]);
-          setActiveSessionId(fresh.id);
+          commitSessions([fresh]);
+          openSession(fresh.id);
         });
-        return [];
+      } else {
+        openSession(next[0].id);
       }
-      setActiveSessionId(next[0].id);
-      return next;
-    });
+    }
+    setDeleteTargetId("");
+    setDeleting(false);
   };
 
   const handleStop = () => {
@@ -630,7 +664,7 @@ export default function ChatPageClient() {
     if (!canSend) return;
     const userText = draft.trim();
     let sessionId = activeSessionId;
-    let session = sessions.find((s) => s.id === sessionId);
+    let session = sessionsRef.current.find((s) => s.id === sessionId);
     if (!session) {
       try {
         session = await apiJson("/api/chat/sessions", {
@@ -638,8 +672,8 @@ export default function ChatPageClient() {
           body: JSON.stringify(emptySession({ requestModel, modelLabel })),
         });
         sessionId = session.id;
-        setSessions((prev) => [session, ...prev]);
-        setActiveSessionId(sessionId);
+        commitSessions([session, ...sessionsRef.current]);
+        openSession(sessionId);
       } catch (error) {
         setLoadError(textValue(error?.message) || "Failed to create chat.");
         return;
@@ -677,7 +711,8 @@ export default function ChatPageClient() {
       updatedAt: new Date().toISOString(),
       title: session.title === "New chat" ? makeSessionTitle(userText) : session.title,
     };
-    setSessions((prev) => prev.map((item) => (item.id === sessionId ? pendingSession : item)));
+    commitSessions(sessionsRef.current.map((item) => (item.id === sessionId ? pendingSession : item)));
+    if (pathname !== chatSessionPath(sessionId)) router.replace(chatSessionPath(sessionId));
     setDraft("");
     setAttachments([]);
     setIsSending(true);
@@ -697,26 +732,16 @@ export default function ChatPageClient() {
         content: m.role === "user" ? buildUserContent(m) : m.content,
       }));
 
-    const finalizeAndPersist = (content, status) => {
-      let snapshot = null;
-      updateSession(sessionId, (current) => {
-        const currentMsg = current.messages.find((m) => m.id === assistantMessageId);
-        const nextContent = content != null && content !== ""
-          ? content
-          : (currentMsg?.content || "");
-        snapshot = {
-          ...current,
-          messages: current.messages.map((m) => (
-            m.id === assistantMessageId
-              ? { ...m, content: nextContent, status }
-              : m
-          )),
-          updatedAt: new Date().toISOString(),
-          title: current.title === "New chat" ? makeSessionTitle(userText) : current.title,
-        };
-        return snapshot;
+    const finalizeAndPersist = async (content, status) => {
+      const current = sessionsRef.current.find((item) => item.id === sessionId) || pendingSession;
+      const snapshot = finalizeAssistantChatSession(current, {
+        assistantMessageId,
+        content,
+        status,
+        fallbackTitle: makeSessionTitle(userText),
       });
-      if (snapshot) void saveSessionSnapshot(sessionId, snapshot);
+      updateSession(sessionId, () => snapshot);
+      await saveSessionSnapshot(sessionId, snapshot);
     };
 
     let assistantText = "";
@@ -747,7 +772,7 @@ export default function ChatPageClient() {
         const fallbackText = textValue(
           data?.choices?.[0]?.message?.content || data?.output_text || data?.error || data?.message || "",
         );
-        finalizeAndPersist(fallbackText, "done");
+        await finalizeAndPersist(fallbackText, "done");
         return;
       }
 
@@ -787,17 +812,17 @@ export default function ChatPageClient() {
         }
       }
 
-      finalizeAndPersist(assistantText, "done");
+      await finalizeAndPersist(assistantText, "done");
     } catch (error) {
       if (error.name !== "AbortError") {
         const errorText = textValue(error?.message || error);
         const content = assistantText
           ? `${assistantText}\n\nError: ${errorText}`
           : `Error: ${errorText}`;
-        finalizeAndPersist(content, "error");
+        await finalizeAndPersist(content, "error");
         setLoadError(errorText || "Failed to send message.");
       } else {
-        finalizeAndPersist(assistantText || "(stopped)", "done");
+        await finalizeAndPersist(assistantText || "(stopped)", "done");
       }
     } finally {
       setIsSending(false);
@@ -822,61 +847,31 @@ export default function ChatPageClient() {
     }
   };
 
-  const lastShareableMessage = useMemo(() => {
-    if (!currentUserId) return null;
-    for (let i = currentMessages.length - 1; i >= 0; i--) {
-      const m = currentMessages[i];
-      if (m?.id && textValue(m.content) && m.status !== "streaming") return m;
-    }
-    return null;
-  }, [currentMessages, currentUserId]);
+  const canShareChat = !!currentUserId && currentMessages.some((m) => textValue(m.content) && m.status !== "streaming");
 
   return (
     <div className="flex h-full w-full">
       {/* Sidebar */}
       <aside
         className={cn(
-          "flex shrink-0 flex-col transition-all duration-200 min-h-full",
-          "bg-[var(--chat-sidebar)]",
-          sidebarOpen ? "w-[280px]" : "w-0 overflow-hidden",
+          "flex shrink-0 flex-col border-r border-border bg-surface transition-all duration-200 min-h-full",
+          sidebarOpen ? "w-[260px]" : "w-0 overflow-hidden",
         )}
       >
-        <div className="flex items-center justify-between px-4 pt-5 pb-3">
-          <Link href="/chat" className="text-[17px] font-semibold tracking-tight text-[var(--chat-text)]">
-            {APP_CONFIG.name}
-          </Link>
-          <button
-            type="button"
-            className="rounded-lg p-1.5 text-[var(--chat-muted)] hover:bg-[var(--chat-sidebar-hover)] hover:text-[var(--chat-text)] lg:hidden"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
-          >
-            <span className="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </div>
-
-        <div className="px-3 pb-3 space-y-0.5">
+        <div className="border-b border-border px-2 py-2">
           <button
             type="button"
             onClick={createNewChat}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] font-medium text-[var(--chat-text)] transition-colors hover:bg-[var(--chat-sidebar-hover)]"
+            className="flex w-full items-center gap-2 rounded-none px-3 py-2 text-[13px] font-medium text-text-main transition-colors hover:bg-surface-2"
           >
             <span className="material-symbols-outlined text-[18px]">add</span>
             New Chat
           </button>
-          <Link
-            href="/account"
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] font-medium text-[var(--chat-muted)] transition-colors hover:bg-[var(--chat-sidebar-hover)] hover:text-[var(--chat-text)]"
-          >
-            <span className="material-symbols-outlined text-[18px]">tune</span>
-            Conta
-          </Link>
         </div>
 
-        <nav className="flex-1 overflow-y-auto custom-scrollbar px-2 pb-2">
-          <p className="px-3 mb-1.5 mt-2 text-[11px] font-medium text-[var(--chat-muted)]">
+        <nav className="flex-1 overflow-y-auto custom-scrollbar px-2 py-2">
+          <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-wide text-text-muted">
             Conversas
-            {unreadShareCount > 0 ? ` · ${unreadShareCount} novo(s)` : ""}
           </p>
           {sessionItems.map((session) => {
             const active = session.id === activeSessionId;
@@ -885,70 +880,70 @@ export default function ChatPageClient() {
               <div
                 key={session.id}
                 className={cn(
-                  "group relative flex items-center gap-1 rounded-xl mx-1 mb-0.5 transition-colors",
+                  "group relative mb-0.5 flex items-center rounded-none transition-colors",
                   active
-                    ? "bg-[var(--chat-active)] text-[var(--chat-text)]"
-                    : "text-[var(--chat-muted)] hover:bg-[var(--chat-sidebar-hover)] hover:text-[var(--chat-text)]",
+                    ? "bg-primary/10 text-text-main"
+                    : "text-text-muted hover:bg-surface-2 hover:text-text-main",
                 )}
               >
                 {active && (
-                  <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-[var(--chat-accent)]" />
+                  <span className="absolute inset-y-0 left-0 w-[3px] bg-primary" />
                 )}
                 <button
                   type="button"
                   className="min-w-0 flex-1 px-3 py-2 text-left"
-                  onClick={() => setActiveSessionId(session.id)}
+                  onClick={() => openSession(session.id)}
                 >
-                  <span className="block truncate text-[13.5px] font-medium leading-snug">
+                  <span className="block truncate text-[13px] font-medium leading-snug">
                     {isShared ? "↗ " : ""}
                     {session.title || "New chat"}
                   </span>
                 </button>
-                <button
-                  type="button"
-                  className="mr-1 invisible rounded-md p-1 text-[var(--chat-muted)] hover:text-red-500 group-hover:visible"
-                  onClick={() => deleteSession(session.id)}
-                  aria-label="Delete chat"
-                >
-                  <span className="material-symbols-outlined text-[15px]">close</span>
-                </button>
+                <div className="relative mr-1" data-session-menu="">
+                  <button
+                    type="button"
+                    className={cn(
+                      "p-1 text-text-muted hover:text-text-main",
+                      sessionMenuId === session.id ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+                    )}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setSessionMenuId((current) => (current === session.id ? "" : session.id));
+                    }}
+                    aria-label="Menu da conversa"
+                    aria-expanded={sessionMenuId === session.id}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">more_horiz</span>
+                  </button>
+                  {sessionMenuId === session.id && (
+                    <div className="absolute right-0 top-full z-20 mt-1 min-w-[160px] border border-border bg-surface py-1 shadow-sm">
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-red-600 hover:bg-surface-2"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          requestDeleteSession(session.id);
+                        }}
+                      >
+                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                        Excluir conversa
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })}
         </nav>
 
-        <div className="mt-auto border-t border-[var(--chat-border)] px-3 py-3 space-y-0.5">
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] text-[var(--chat-muted)] hover:bg-[var(--chat-sidebar-hover)] hover:text-[var(--chat-text)]"
-          >
-            <span className="material-symbols-outlined text-[18px]">dashboard</span>
-            Dashboard
-          </Link>
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                const { logoutAndRedirect } = await import("@/shared/utils/logoutClient");
-                await logoutAndRedirect();
-              } catch {
-                window.location.assign("/login");
-              }
-            }}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] text-[var(--chat-muted)] hover:bg-red-500/10 hover:text-red-500"
-          >
-            <span className="material-symbols-outlined text-[18px]">logout</span>
-            Sair
-          </button>
-        </div>
       </aside>
 
       {/* Main */}
-      <div className="relative flex min-w-0 flex-1 flex-col bg-[var(--chat-bg)]">
-        <header className="flex shrink-0 items-center gap-3 px-3 py-3 sm:px-5">
+      <div className="relative flex min-w-0 flex-1 flex-col bg-bg">
+        <header className="flex shrink-0 items-center gap-3 border-b border-border px-3 py-3 sm:px-5">
           <button
             type="button"
-            className="rounded-lg p-2 text-[var(--chat-muted)] hover:bg-[var(--chat-sidebar)] hover:text-[var(--chat-text)]"
+            className="rounded-lg p-2 text-text-muted hover:bg-surface-2 hover:text-text-main"
             onClick={() => setSidebarOpen((v) => !v)}
             aria-label="Toggle sidebar"
           >
@@ -958,20 +953,35 @@ export default function ChatPageClient() {
           </button>
 
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[15px] font-medium tracking-tight text-[var(--chat-text)]">
+            <h2 className="truncate text-[15px] font-medium tracking-tight text-text-main">
               {currentSession?.title || "Nova conversa"}
             </h2>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              className="grid size-9 place-items-center rounded-md border border-border text-[var(--chat-text)] transition-colors hover:bg-surface-2"
+              onClick={() => setModelSettingsOpen(true)}
+              aria-label="Configurar modelos"
+              title="Modelos disponíveis"
+            >
+              <span className="material-symbols-outlined text-[18px]">tune</span>
+            </button>
             {currentUserId && (
               <button
                 type="button"
-                disabled={!lastShareableMessage}
-                onClick={() => lastShareableMessage && setShareTarget(lastShareableMessage)}
+                disabled={!canShareChat}
+                onClick={async () => {
+                  if (!canShareChat || !currentSession) return;
+                  await persistQueueRef.current;
+                  const latest = sessionsRef.current.find((item) => item.id === currentSession.id) || currentSession;
+                  await saveSessionSnapshot(latest.id, latest);
+                  setShareOpen(true);
+                }}
                 className={cn(
-                  "rounded-full border border-[var(--chat-border)] px-3.5 py-1.5 text-[13px] font-medium transition-colors",
-                  lastShareableMessage
+                  "h-9 rounded-md border border-border px-3 text-[13px] font-medium transition-colors",
+                  canShareChat
                     ? "text-[var(--chat-text)] hover:bg-[var(--chat-sidebar)]"
                     : "cursor-not-allowed text-[var(--chat-muted)] opacity-50",
                 )}
@@ -979,6 +989,34 @@ export default function ChatPageClient() {
                 Compartilhar
               </button>
             )}
+            <div className="relative" ref={headerMenuRef}>
+              <button
+                type="button"
+                className="grid size-9 place-items-center rounded-md border border-border text-[var(--chat-text)] transition-colors hover:bg-surface-2 aria-expanded:bg-surface-2 disabled:opacity-50"
+                onClick={() => setHeaderMenuOpen((open) => !open)}
+                aria-label="Menu da conversa"
+                aria-expanded={headerMenuOpen}
+                disabled={!currentSession?.id}
+              >
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+                  <circle cx="9" cy="4" r="1.5" />
+                  <circle cx="9" cy="9" r="1.5" />
+                  <circle cx="9" cy="14" r="1.5" />
+                </svg>
+              </button>
+              {headerMenuOpen && currentSession?.id && (
+                <div className="absolute right-0 top-full z-20 mt-1 min-w-[180px] border border-border bg-surface py-1 shadow-sm">
+                  <button
+                    type="button"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-red-600 hover:bg-surface-2"
+                    onClick={() => requestDeleteSession(currentSession.id)}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">delete</span>
+                    Excluir conversa
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
@@ -986,7 +1024,7 @@ export default function ChatPageClient() {
           <div className="mx-4 mb-2 rounded-xl bg-amber-500/10 px-4 py-2 text-sm text-amber-800 dark:text-amber-300 sm:mx-6">
             {loadError || "No active providers. Connect one in the dashboard to chat."}
             {!loadError && connections.length === 0 && (
-              <Link href="/dashboard/providers" className="ml-2 underline">
+              <Link href={appBase === "/dashboard" ? "/dashboard/providers" : "/workspace/providers"} className="ml-2 underline">
                 Open providers
               </Link>
             )}
@@ -1007,7 +1045,7 @@ export default function ChatPageClient() {
 
           {currentMessages.length === 0 ? (
             <div className="mx-auto flex h-full max-w-[720px] flex-col items-center justify-center gap-3 px-6 pb-24 text-center">
-              <h1 className="text-3xl font-normal tracking-tight text-[var(--chat-text)]" style={{ fontFamily: "var(--font-serif)" }}>
+              <h1 className="text-3xl font-normal tracking-tight text-[var(--chat-text)]">
                 Como posso ajudar?
               </h1>
               <p className="max-w-md text-[14px] text-[var(--chat-muted)]">
@@ -1058,7 +1096,7 @@ export default function ChatPageClient() {
                               type="button"
                               title="Compartilhar"
                               className="rounded-lg p-1.5 text-[var(--chat-muted)] hover:bg-[var(--chat-sidebar)] hover:text-[var(--chat-text)]"
-                              onClick={() => setShareTarget(message)}
+                              onClick={() => setShareOpen(true)}
                             >
                               <span className="material-symbols-outlined text-[16px]">ios_share</span>
                             </button>
@@ -1111,7 +1149,7 @@ export default function ChatPageClient() {
                             type="button"
                             title="Compartilhar"
                             className="rounded-lg p-1.5 text-[var(--chat-muted)] hover:bg-[var(--chat-sidebar)] hover:text-[var(--chat-text)]"
-                            onClick={() => setShareTarget(message)}
+                            onClick={() => setShareOpen(true)}
                           >
                             <span className="material-symbols-outlined text-[17px]">ios_share</span>
                           </button>
@@ -1155,7 +1193,7 @@ export default function ChatPageClient() {
                 ))}
               </div>
             )}
-            <div className="flex items-end gap-1 rounded-full border border-[var(--chat-border)] bg-[var(--chat-bg)] px-2 py-1.5 shadow-[0_2px_16px_-4px_rgba(0,0,0,0.08)] focus-within:border-[var(--chat-accent)]/40 focus-within:shadow-[0_2px_20px_-4px_rgba(201,100,66,0.18)]">
+            <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface px-2 py-1.5 shadow-sm focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/20">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -1166,7 +1204,7 @@ export default function ChatPageClient() {
               />
               <button
                 type="button"
-                className="mb-0.5 rounded-full p-2.5 text-[var(--chat-muted)] hover:bg-[var(--chat-sidebar)] hover:text-[var(--chat-text)]"
+                className="grid size-10 shrink-0 place-items-center rounded-full text-[var(--chat-muted)] hover:bg-[var(--chat-sidebar)] hover:text-[var(--chat-text)]"
                 onClick={() => fileInputRef.current?.click()}
                 aria-label="Anexar imagem"
               >
@@ -1179,13 +1217,13 @@ export default function ChatPageClient() {
                 onKeyDown={handleKeyDown}
                 rows={1}
                 placeholder={requestModel ? "Escreva uma mensagem..." : "Selecione um modelo primeiro…"}
-                className="max-h-36 min-h-[44px] flex-1 resize-none bg-transparent py-2.5 text-[15px] text-[var(--chat-text)] outline-none placeholder:text-[var(--chat-muted)]"
+                className="max-h-36 min-h-11 min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent px-0 py-2.5 text-[15px] leading-6 text-[var(--chat-text)] shadow-none outline-none placeholder:text-[var(--chat-muted)] focus:bg-transparent focus:shadow-none focus:ring-0"
               />
               {isSending ? (
                 <button
                   type="button"
                   onClick={handleStop}
-                  className="mb-0.5 rounded-full bg-[var(--chat-text)] p-2.5 text-[var(--chat-bg)] hover:opacity-90"
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--chat-text)] text-[var(--chat-bg)] hover:opacity-90"
                   aria-label="Parar"
                 >
                   <span className="material-symbols-outlined text-[20px]">stop</span>
@@ -1196,9 +1234,9 @@ export default function ChatPageClient() {
                   disabled={!canSend}
                   onClick={sendMessage}
                   className={cn(
-                    "mb-0.5 rounded-full p-2.5 transition-colors",
+                    "grid size-10 shrink-0 place-items-center rounded-full transition-colors",
                     canSend
-                      ? "bg-[var(--chat-accent)] text-white hover:brightness-110"
+                      ? "bg-primary text-[#080b04] hover:brightness-110"
                       : "bg-[var(--chat-sidebar)] text-[var(--chat-muted)]",
                   )}
                   aria-label="Enviar"
@@ -1236,18 +1274,18 @@ export default function ChatPageClient() {
               {modelMenuOpen && (
                 <div
                   role="listbox"
-                  className="absolute bottom-full left-0 z-30 mb-2 max-h-72 w-[min(100%,320px)] overflow-y-auto rounded-2xl border border-[var(--chat-border)] bg-[var(--chat-bg)] py-1.5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.25)]"
+                  className="absolute bottom-full left-0 z-30 mb-2 max-h-80 w-[min(100%,360px)] overflow-y-auto border border-border bg-surface py-1 shadow-lg"
                 >
                   {providerGroups.map((group) => (
                     <div key={group.providerId} className="py-1">
-                      <div className="px-3 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-[var(--chat-muted)]">
+                      <div className="px-3 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-text-muted">
                         {group.providerName}
                       </div>
                       {group.models.map((model) => {
                         const isActive = (selectedModel?.id || "") === model.id;
                         return (
                           <button
-                            key={model.id}
+                            key={`${group.providerId}:${model.id}`}
                             type="button"
                             role="option"
                             aria-selected={isActive}
@@ -1258,8 +1296,8 @@ export default function ChatPageClient() {
                             className={cn(
                               "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[13px] transition-colors",
                               isActive
-                                ? "bg-[var(--chat-sidebar)] text-[var(--chat-text)]"
-                                : "text-[var(--chat-text)] hover:bg-[var(--chat-sidebar)]",
+                                ? "bg-primary/10 text-text-main"
+                                : "text-text-main hover:bg-surface-2",
                             )}
                           >
                             <span className="truncate">{model.name}</span>
@@ -1282,19 +1320,39 @@ export default function ChatPageClient() {
               )}
 
               <span className="truncate text-[11px] text-[var(--chat-muted)]">
-                9Router pode cometer erros.
+                Frani AI Gateway pode cometer erros.
               </span>
             </div>
           </div>
         </div>
       </div>
 
+      <ChatModelSettingsModal
+        key={modelSettingsOpen ? "model-settings-open" : "model-settings-closed"}
+        isOpen={modelSettingsOpen}
+        onClose={() => setModelSettingsOpen(false)}
+        providerGroups={catalogGroups}
+        enabledModelIds={enabledModelIds}
+        onSaved={(ids) => setEnabledModelIds(ids)}
+      />
+
       <ShareMessageModal
-        isOpen={!!shareTarget}
-        onClose={() => setShareTarget(null)}
-        message={shareTarget}
+        key={shareOpen ? activeSessionId : "share-closed"}
+        isOpen={shareOpen}
+        onClose={() => setShareOpen(false)}
         sessionId={activeSessionId}
-        onShared={() => setShareTarget(null)}
+      />
+
+      <ConfirmModal
+        isOpen={!!deleteTargetId}
+        onClose={() => !deleting && setDeleteTargetId("")}
+        onConfirm={() => deleteSession(deleteTargetId)}
+        title="Excluir conversa"
+        message="Esta conversa e todas as mensagens serão excluídas do banco de dados."
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        variant="danger"
+        loading={deleting}
       />
     </div>
   );

@@ -16,25 +16,25 @@
 .fonts-loaded .material-symbols-outlined { opacity: 1; transition: opacity .12s ease-out; }
 
 /* ============================================================
-   9Router palette — adopted from 9remote_private/web
-   Brand orange (dark) / soft coral (light), neutral warm bases
+   9Router palette — lime brand shared by light and dark
    ============================================================ */
 :root {
-  /* Brand scale (light) - centered on #e56a4a */
-  --color-brand-50: #fff2ed;
-  --color-brand-100: #ffe1d6;
-  --color-brand-200: #ffc7b3;
-  --color-brand-300: #e56a4a;
-  --color-brand-400: #ea7855;
-  --color-brand-500: #e56a4a;
-  --color-brand-600: #e56a4a;
-  --color-brand-700: #c24a2f;
-  --color-brand-800: #a64027;
-  --color-brand-900: #7a2f1d;
+  /* Brand scale - centered on #c6ff00 */
+  --color-brand-50: #f8ffe3;
+  --color-brand-100: #efffb2;
+  --color-brand-200: #e4ff87;
+  --color-brand-300: #daff58;
+  --color-brand-400: #d5ff36;
+  --color-brand-500: #c6ff00;
+  --color-brand-600: #aedf00;
+  --color-brand-700: #85af00;
+  --color-brand-800: #547000;
+  --color-brand-900: #354600;
 
   /* Primary (legacy alias for backward compat with existing components) */
-  --color-primary: var(--color-brand-600);
-  --color-primary-hover: var(--color-brand-700);
+  --color-primary: var(--color-brand-500);
+  --color-primary-hover: var(--color-brand-400);
+  --primary-ink: var(--color-brand-800);
   --lg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Surfaces & backgrounds (light) */
@@ -68,49 +68,46 @@
 
   /* Shadows */
   --shadow-soft: 0 1px 2px 0 rgba(0,0,0,0.04);
-  --shadow-warm: 0 2px 12px -2px rgba(229, 106, 74, 0.18);
+  --shadow-warm: 0 2px 12px -2px rgba(198, 255, 0, 0.22);
   --shadow-elevated: 0 12px 28px -4px rgba(15, 23, 42, 0.06);
   --shadow-elev:
     inset 0 1px 0 0 rgba(255,255,255,0.8),
     0 1px 2px rgba(15,23,42,0.04),
     0 12px 36px -8px rgba(15,23,42,0.10);
-  --shadow-focus: 0 0 0 3px rgba(229, 106, 74,0.18);
+  --shadow-focus: 0 0 0 3px #c6ff0030;
 
   color-scheme: light;
 }
 
 .dark {
-  /* Brand scale (dark) - centered on #e56a4a, same as light for consistency */
-  --color-brand-50: #fff2ed;
-  --color-brand-100: #ffe1d6;
-  --color-brand-200: #ffc7b3;
-  --color-brand-300: #e56a4a;
-  --color-brand-400: #ea7855;
-  --color-brand-500: #e56a4a;
-  --color-brand-600: #e56a4a;
-  --color-brand-700: #c24a2f;
-  --color-brand-800: #a64027;
-  --color-brand-900: #7a2f1d;
+  --color-brand-50: #f8ffe3;
+  --color-brand-100: #efffb2;
+  --color-brand-200: #e4ff87;
+  --color-brand-300: #daff58;
+  --color-brand-400: #d5ff36;
+  --color-brand-500: #c6ff00;
+  --color-brand-600: #aedf00;
+  --color-brand-700: #85af00;
+  --color-brand-800: #547000;
+  --color-brand-900: #354600;
 
-  --color-primary: var(--color-brand-600);
-  --color-primary-hover: var(--color-brand-700);
+  --color-primary: var(--color-brand-500);
+  --color-primary-hover: var(--color-brand-400);
+  --primary-ink: var(--color-primary);
   --lg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
-  /* Surfaces (dark - Claude-like neutral warm) */
-  --color-bg: #1a1a1a;
-  --color-bg-alt: #1F1F1E;
-  --color-surface: #262626;
-  --color-surface-2: rgba(255, 255, 255, 0.07);
-  --color-surface-3: rgba(255, 255, 255, 0.12);
-  --color-sidebar: rgba(30, 30, 30, 0.85);
-
-  --color-border: rgba(255, 255, 255, 0.09);
-  --color-border-subtle: rgba(255, 255, 255, 0.06);
-
-  --color-text: #ededed;
-  --color-text-main: #ededed;
-  --color-text-muted: #9ca3af;
-  --color-text-subtle: #6b7280;
+  --color-bg: #05090a;
+  --color-bg-alt: #090e0f;
+  --color-surface: #0c1112;
+  --color-surface-2: #14191a;
+  --color-surface-3: #202627;
+  --color-sidebar: var(--color-bg);
+  --color-border: #252a2b;
+  --color-border-subtle: #191f20;
+  --color-text: #f5f7f7;
+  --color-text-main: var(--color-text);
+  --color-text-muted: #a8adae;
+  --color-text-subtle: #92999a;
 
   --color-danger: #f87171;
   --color-success: #22c55e;
@@ -118,15 +115,19 @@
   --color-info: #60a5fa;
 
   --shadow-soft: 0 1px 2px 0 rgba(0,0,0,0.3);
-  --shadow-warm: 0 2px 12px -2px rgba(229, 106, 74, 0.25);
+  --shadow-warm: 0 2px 12px -2px rgba(198, 255, 0, 0.25);
   --shadow-elevated: 0 12px 28px -4px rgba(0, 0, 0, 0.45);
   --shadow-elev:
     inset 0 1px 0 0 rgba(255,255,255,0.06),
     0 1px 2px rgba(0,0,0,0.4),
     0 16px 48px -8px rgba(0,0,0,0.55);
-  --shadow-focus: 0 0 0 3px rgba(229, 106, 74, 0.18);
+  --shadow-focus: 0 0 0 3px #c6ff0030;
 
   color-scheme: dark;
+}
+
+:is(.bg-primary, .bg-brand-500, .bg-brand-600):not(:disabled) {
+  color: #080b04;
 }
 
 /* ============================================================
@@ -233,12 +234,12 @@ h1, h2, h3 {
 
 /* Selection - brand-tinted */
 ::selection {
-  background-color: rgba(229, 106, 74, 0.28);
+  background-color: rgba(198, 255, 0, 0.35);
   color: var(--color-text-main);
 }
 .dark ::selection {
-  background-color: rgba(229, 106, 74, 0.38);
-  color: #ffffff;
+  background-color: rgba(198, 255, 0, 0.38);
+  color: #080b04;
 }
 
 /* iOS keyboard accent */
@@ -264,19 +265,19 @@ input, textarea {
 /* Thin horizontal scrollbar - brand colored */
 .scroll-thin-x {
   scrollbar-width: thin;
-  scrollbar-color: rgba(229, 106, 74, 0.55) transparent;
+  scrollbar-color: rgba(198, 255, 0, 0.7) transparent;
 }
 .dark .scroll-thin-x {
-  scrollbar-color: rgba(229, 106, 74, 0.55) transparent;
+  scrollbar-color: rgba(198, 255, 0, 0.7) transparent;
 }
 .scroll-thin-x::-webkit-scrollbar { height: 3px; }
 .scroll-thin-x::-webkit-scrollbar-track { background: transparent; }
 .scroll-thin-x::-webkit-scrollbar-thumb {
-  background: rgba(229, 106, 74, 0.55);
+  background: rgba(198, 255, 0, 0.7);
   border-radius: 3px;
 }
 .dark .scroll-thin-x::-webkit-scrollbar-thumb {
-  background: rgba(229, 106, 74, 0.55);
+  background: rgba(198, 255, 0, 0.7);
 }
 
 /* Global thin mac-like scrollbars (overrides clunky Windows/Linux default) */
@@ -648,7 +649,7 @@ button:disabled,
   font-size: 1.05rem;
   font-weight: 600;
   margin: 1rem 0 0.5rem;
-  color: var(--color-primary);
+  color: var(--primary-ink);
 }
 .changelog-body h3 {
   font-size: 0.95rem;
@@ -670,7 +671,7 @@ button:disabled,
   font-family: ui-monospace, monospace;
 }
 .changelog-body a {
-  color: var(--color-primary);
+  color: var(--primary-ink);
   text-decoration: underline;
 }
 .changelog-body hr {
@@ -709,7 +710,7 @@ button:disabled,
   --lg-inset-rim:
     inset 0 1px 2px rgba(15, 23, 42, 0.08),
     inset 0 -1px 0 rgba(255, 255, 255, 0.65);
-  --lg-glow: rgba(229, 106, 74, 0.20);
+  --lg-glow: rgba(198, 255, 0, 0.28);
   --lg-surface-tint: rgba(255, 255, 255, 0.78);
   --lg-pane-tint: rgba(255, 255, 255, 0.70);
   --lg-pane-flow-tint: rgba(255, 255, 255, 0.40);
@@ -989,13 +990,25 @@ button:disabled,
 .lg-nav-active > .material-symbols-outlined {
   color: var(--color-brand-500);
 }
+html:not(.dark) .lg-nav-active > .material-symbols-outlined {
+  color: var(--primary-ink);
+}
 .lg-nav-active > span:not(.material-symbols-outlined) {
   color: var(--color-text-main);
+}
+
+/* Light surfaces need the darker ink; fills stay on the lime brand. */
+html:not(.dark) .text-primary {
+  color: var(--primary-ink);
 }
 
 /* Icons inherit the vivid brand accent; body copy keeps the darker text step. */
 .material-symbols-outlined.text-primary {
   color: var(--color-brand-500);
+}
+
+html:not(.dark) .material-symbols-outlined.text-primary {
+  color: var(--primary-ink);
 }
 
 /* Floating toast: frosted but keeps its semantic tint */
@@ -1352,38 +1365,34 @@ html.lg-sidebar-open .lg-scroll-region {
    Chat — Claude-inspired shell (scoped to .chat-claude)
    ============================================================ */
 .chat-claude {
-  --chat-bg: #ffffff;
-  --chat-sidebar: #f5f4f1;
-  --chat-sidebar-hover: #ebeae6;
-  --chat-active: #f0e6dc;
-  --chat-accent: #c96442;
-  --chat-text: #1f1e1d;
-  --chat-muted: #73726c;
-  --chat-border: #e8e6e0;
-  --chat-user-bubble: #f0efeb;
-  --font-sans: var(--font-chat-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-chat-serif), "Source Serif 4", Georgia, "Times New Roman", serif;
-  font-family: var(--font-sans);
+  --chat-bg: var(--color-bg);
+  --chat-sidebar: var(--color-surface);
+  --chat-sidebar-hover: var(--color-surface-2);
+  --chat-active: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface));
+  --chat-accent: var(--primary-ink, var(--color-brand-800));
+  --chat-text: var(--color-text-main);
+  --chat-muted: var(--color-text-muted);
+  --chat-border: var(--color-border);
+  --chat-user-bubble: var(--color-surface-2);
   color: var(--chat-text);
   background: var(--chat-bg);
 }
 
 .dark .chat-claude {
-  --chat-bg: #1a1918;
-  --chat-sidebar: #141312;
-  --chat-sidebar-hover: #222120;
-  --chat-active: #2a221c;
-  --chat-accent: #e07a55;
-  --chat-text: #f5f4f1;
-  --chat-muted: #9a9890;
-  --chat-border: #2e2c29;
-  --chat-user-bubble: #2a2826;
+  --chat-bg: var(--color-bg);
+  --chat-sidebar: var(--color-sidebar);
+  --chat-sidebar-hover: var(--color-surface-2);
+  --chat-active: #141c08;
+  --chat-accent: var(--color-primary);
+  --chat-text: var(--color-text-main);
+  --chat-muted: var(--color-text-muted);
+  --chat-border: var(--color-border);
+  --chat-user-bubble: var(--color-surface-2);
 }
 
 .chat-claude .chat-markdown {
-  font-family: var(--font-serif);
-  font-size: 1.0625rem;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--chat-text);
 }
 
@@ -1392,7 +1401,6 @@ html.lg-sidebar-open .lg-scroll-region {
 .chat-claude .chat-markdown h2,
 .chat-claude .chat-markdown h3,
 .chat-claude .chat-markdown h4 {
-  font-family: var(--font-sans);
   font-weight: 580;
   letter-spacing: -0.01em;
 }
@@ -1424,7 +1432,7 @@ html.lg-sidebar-open .lg-scroll-region {
 .chat-markdown li > ul,
 .chat-markdown li > ol { margin: 0.2rem 0; }
 .chat-markdown a {
-  color: var(--color-primary);
+  color: var(--primary-ink);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -1511,7 +1519,7 @@ html.lg-sidebar-open .lg-scroll-region {
   border: 1px solid var(--color-border);
   border-radius: 10px;
   overflow: hidden;
-  background: var(--code-bg);
+  background: transparent;
 }
 .chat-code-head {
   display: flex;
@@ -1552,6 +1560,7 @@ html.lg-sidebar-open .lg-scroll-region {
   font-size: 0.82rem;
   line-height: 1.6;
   tab-size: 2;
+  background: transparent;
 }
 .chat-code-gutter {
   flex: none;
@@ -1569,9 +1578,10 @@ html.lg-sidebar-open .lg-scroll-region {
   overflow-x: auto;
   color: var(--code-fg);
 }
-.chat-code-pre code {
+.chat-code-pre code,
+.chat-code .hljs {
   white-space: pre;
-  background: none;
+  background: transparent;
   border: none;
   padding: 0;
   font-size: inherit;

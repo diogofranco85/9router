@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useRef, useCallback } from "react";
 import PropTypes from "prop-types";
 import { Modal, Button, Input } from "@/shared/components";
@@ -40,7 +41,6 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
   const [authData, setAuthData] = useState(null);
   const [callbackUrl, setCallbackUrl] = useState("");
   const [manualSubmitting, setManualSubmitting] = useState(false);
-  const [error, setError] = useState(null);
   const [isDeviceCode, setIsDeviceCode] = useState(false);
   const [deviceData, setDeviceData] = useState(null);
   const [polling, setPolling] = useState(false);
@@ -111,7 +111,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
       setStep("success");
       onSuccessRef.current?.();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
       setStep("error");
     }
   }, [authData, provider, reconnectConnectionId]);
@@ -130,7 +130,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
       setStep("success");
       onSuccessRef.current?.();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
       setStep("error");
     }
   }, [authData]);
@@ -187,14 +187,14 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
           interval = Math.min(interval + 5, 30);
         }
       } catch (err) {
-        setError(err.message);
+        toast.error(err.message);
         setStep("error");
         setPolling(false);
         return;
       }
     }
 
-    setError("Authorization timeout");
+    toast.error("Authorization timeout");
     setStep("error");
     setPolling(false);
   }, [provider, reconnectConnectionId]);
@@ -287,7 +287,6 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
   const startOAuthFlow = async () => {
     if (!provider) return;
     try {
-      setError(null);
 
       // Trae/Windsurf: proxy OAuth (browser mode) — handled by dedicated flow.
       // Paste-token mode is handled by handleManualSubmit (no /authorize call).
@@ -526,7 +525,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
         }
       }
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
       setStep("error");
     }
   };
@@ -549,7 +548,6 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
     setAuthData(null);
     setCallbackUrl("");
     setManualSubmitting(false);
-    setError(null);
     setIsDeviceCode(false);
     setDeviceData(null);
     setPolling(false);
@@ -616,7 +614,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
         }
         if (data.status === "error") {
           callbackProcessedRef.current = true;
-          setError(data.error || "Authentication failed");
+          toast.error(data.error || "Authentication failed");
           setStep("error");
           return;
         }
@@ -625,7 +623,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
       }
       if (attempts >= MAX_ATTEMPTS) {
         callbackProcessedRef.current = true;
-        setError("Authentication timeout");
+        toast.error("Authentication timeout");
         setStep("error");
         return;
       }
@@ -651,7 +649,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
 
       if (callbackError) {
         callbackProcessedRef.current = true;
-        setError(errorDescription || callbackError);
+        toast.error(errorDescription || callbackError);
         setStep("error");
         return;
       }
@@ -722,7 +720,6 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
   // Handle manual URL input
   const handleManualSubmit = async () => {
     try {
-      setError(null);
 
       // Paste-token mode (Trae/Windsurf): token goes straight to /exchange
       if (authMode === "paste-token" && PASTE_TOKEN_PROVIDERS[provider]) {
@@ -868,10 +865,10 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
       await exchangeTokens(token || code, state);
     } catch (err) {
       if (provider === "google-ai-plan") {
-        if (!callbackProcessedRef.current) setError(err.message);
+        if (!callbackProcessedRef.current) toast.error(err.message);
         return;
       }
-      setError(err.message);
+      toast.error(err.message);
       setStep("error");
     }
   };
@@ -907,14 +904,14 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => { setAuthMode("browser"); setError(null); setStep("waiting"); startOAuthFlow(); }}
+                  onClick={() => { setAuthMode("browser");  setStep("waiting"); startOAuthFlow(); }}
                   className={`flex-1 rounded-lg border px-3 py-2 text-sm transition-colors ${authMode === "browser" ? "border-primary bg-primary/10 text-primary" : "border-border text-text-muted hover:text-primary"}`}
                 >
                   🌐 Sign in with browser
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setAuthMode("paste-token"); setError(null); setStep("input"); }}
+                  onClick={() => { setAuthMode("paste-token");  setStep("input"); }}
                   className={`flex-1 rounded-lg border px-3 py-2 text-sm transition-colors ${authMode === "paste-token" ? "border-primary bg-primary/10 text-primary" : "border-border text-text-muted hover:text-primary"}`}
                 >
                   🔑 Paste token
@@ -946,7 +943,6 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
                       placeholder={`${authData.redirectUri}?code=...&state=...`}
                       className="font-mono text-xs"
                     />
-                    {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
                     <div className="flex gap-2">
                       <Button onClick={handleManualSubmit} fullWidth disabled={!callbackUrl.trim() || manualSubmitting}>
                         {manualSubmitting ? "Connecting..." : "Connect"}
@@ -1142,7 +1138,6 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
               <span className="material-symbols-outlined text-3xl text-red-600">error</span>
             </div>
             <h3 className="text-lg font-semibold mb-2">Connection Failed</h3>
-            <p className="text-sm text-red-600 mb-4">{error}</p>
             <div className="flex gap-2">
               <Button onClick={startOAuthFlow} variant="secondary" fullWidth>
                 Try Again

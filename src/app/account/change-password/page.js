@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useEffect, useState } from "react";
 import { Card, Button, Input } from "@/shared/components";
 import BrandLogo from "@/shared/components/BrandLogo";
@@ -8,7 +9,6 @@ export default function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
@@ -35,13 +35,12 @@ export default function ChangePasswordPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
     if (newPassword !== confirmPassword) {
-      setError("New passwords do not match");
+      toast.error("New passwords do not match");
       return;
     }
     if (newPassword.length < 6) {
-      setError("Password must be at least 6 characters");
+      toast.error("Password must be at least 6 characters");
       return;
     }
     setLoading(true);
@@ -64,7 +63,7 @@ export default function ChangePasswordPage() {
         window.location.assign("/account");
       }
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -120,7 +119,6 @@ export default function ChangePasswordPage() {
                 minLength={6}
               />
             </div>
-            {error && <p className="text-xs text-red-500">{error}</p>}
             <Button type="submit" variant="primary" className="w-full" loading={loading}>
               Set new password
             </Button>

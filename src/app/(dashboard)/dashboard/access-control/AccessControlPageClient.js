@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useCallback, useEffect, useState } from "react";
 import { Card, Button, Input, Toggle, Modal } from "@/shared/components";
 import { ConfirmModal } from "@/shared/components/Modal";
@@ -30,7 +31,6 @@ export default function AccessControlPageClient() {
   const [accessControlEnabled, setAccessControlEnabled] = useState(false);
   const [blockEnvPassword, setBlockEnvPassword] = useState(false);
   const [bifrostOnly, setBifrostOnly] = useState(false);
-  const [error, setError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState(emptyForm());
   const [saving, setSaving] = useState(false);
@@ -39,7 +39,6 @@ export default function AccessControlPageClient() {
   const [confirmState, setConfirmState] = useState(null);
 
   const load = useCallback(async () => {
-    setError("");
     try {
       const res = await fetch("/api/users", { cache: "no-store" });
       if (!res.ok) {
@@ -54,7 +53,7 @@ export default function AccessControlPageClient() {
       setBlockEnvPassword(!!data.blockEnvPassword);
       setBifrostOnly(!!data.bifrostOnly);
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -72,6 +71,7 @@ export default function AccessControlPageClient() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Failed to update settings");
+    toast.success("Settings updated");
     setAccessControlEnabled(!!data.accessControlEnabled);
     setBlockEnvPassword(!!data.blockEnvPassword);
   };
@@ -80,11 +80,10 @@ export default function AccessControlPageClient() {
     e.preventDefault();
     const invalid = limitFormError(form.limits);
     if (invalid) {
-      setError(invalid);
+      toast.error(invalid);
       return;
     }
     setSaving(true);
-    setError("");
     try {
       const { limits, ...rest } = form;
       const res = await fetch("/api/users", {
@@ -94,6 +93,7 @@ export default function AccessControlPageClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create user");
+      toast.success("User created");
       setShowCreate(false);
       setForm(emptyForm());
       if (!bifrostOnly) {
@@ -105,7 +105,7 @@ export default function AccessControlPageClient() {
       }
       await load();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSaving(false);
     }
@@ -116,11 +116,10 @@ export default function AccessControlPageClient() {
     if (!editUser) return;
     const invalid = limitFormError(editUser.limits || limitFormFromKey(editUser));
     if (invalid) {
-      setError(invalid);
+      toast.error(invalid);
       return;
     }
     setSaving(true);
-    setError("");
     try {
       const res = await fetch(`/api/users/${editUser.id}`, {
         method: "PUT",
@@ -137,10 +136,11 @@ export default function AccessControlPageClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to update user");
+      toast.success("User updated");
       setEditUser(null);
       await load();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setSaving(false);
     }
@@ -156,6 +156,7 @@ export default function AccessControlPageClient() {
           const res = await fetch(`/api/users/${user.id}`, { method: "POST" });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Failed to reset password");
+          toast.success("Password reset successfully");
           setPasswordReveal({
             email: data.user.email,
             plainPassword: data.plainPassword,
@@ -163,7 +164,7 @@ export default function AccessControlPageClient() {
           });
           await load();
         } catch (err) {
-          setError(err.message);
+          toast.error(err.message);
         }
       },
     });
@@ -186,9 +187,10 @@ export default function AccessControlPageClient() {
           });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Failed to update user");
+          toast.success("User updated");
           await load();
         } catch (err) {
-          setError(err.message);
+          toast.error(err.message);
         }
       },
     });
@@ -204,11 +206,6 @@ export default function AccessControlPageClient() {
 
   return (
     <div className="p-6 max-w-4xl mx-auto flex flex-col gap-6">
-      {error && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 px-3 py-2 text-sm">
-          {error}
-        </div>
-      )}
 
       <Card>
         <h2 className="text-lg font-semibold mb-1">Access control</h2>
@@ -230,7 +227,7 @@ export default function AccessControlPageClient() {
                 try {
                   await patchSettings({ accessControlEnabled: checked });
                 } catch (err) {
-                  setError(err.message);
+                  toast.error(err.message);
                 }
               }}
             />
@@ -249,7 +246,7 @@ export default function AccessControlPageClient() {
                 try {
                   await patchSettings({ blockEnvPassword: checked });
                 } catch (err) {
-                  setError(err.message);
+                  toast.error(err.message);
                 }
               }}
             />
@@ -396,7 +393,6 @@ export default function AccessControlPageClient() {
               idPrefix="new-user"
               value={form.limits}
               onChange={(limits) => {
-                setError("");
                 setForm((f) => ({ ...f, limits }));
               }}
             />
@@ -477,7 +473,6 @@ export default function AccessControlPageClient() {
                 idPrefix="edit-user"
                 value={editUser.limits || limitFormFromKey(editUser)}
                 onChange={(limits) => {
-                  setError("");
                   setEditUser((u) => ({ ...u, limits }));
                 }}
               />

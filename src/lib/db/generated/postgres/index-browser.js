@@ -182,6 +182,7 @@ exports.Prisma.UserScalarFieldEnum = {
   tenantId: 'tenantId',
   tenantSlug: 'tenantSlug',
   bifrostUserId: 'bifrostUserId',
+  bifrostRoles: 'bifrostRoles',
   limitType: 'limitType',
   limitValue: 'limitValue',
   limitReset: 'limitReset',
@@ -218,6 +219,8 @@ exports.Prisma.ProjectScalarFieldEnum = {
 exports.Prisma.ApiKeyScalarFieldEnum = {
   id: 'id',
   key: 'key',
+  keyEncrypted: 'keyEncrypted',
+  keyPrefix: 'keyPrefix',
   name: 'name',
   note: 'note',
   machineId: 'machineId',
@@ -310,6 +313,23 @@ exports.Prisma.ChatShareScalarFieldEnum = {
   readAt: 'readAt'
 };
 
+exports.Prisma.ChatUserPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  enabledModelIds: 'enabledModelIds',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ChatShareLinkScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  ownerUserId: 'ownerUserId',
+  sourceSessionId: 'sourceSessionId',
+  visibility: 'visibility',
+  expiresAt: 'expiresAt',
+  snapshot: 'snapshot',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -357,7 +377,9 @@ exports.Prisma.ModelName = {
   UsageDaily: 'UsageDaily',
   RequestDetail: 'RequestDetail',
   ChatSession: 'ChatSession',
-  ChatShare: 'ChatShare'
+  ChatShare: 'ChatShare',
+  ChatUserPreference: 'ChatUserPreference',
+  ChatShareLink: 'ChatShareLink'
 };
 
 /**

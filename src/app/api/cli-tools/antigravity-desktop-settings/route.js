@@ -59,7 +59,9 @@ async function update(request, restore) {
     const key = keyId ? await getApiKeyById(keyId) : null;
     if ((keyId || (await getSettings()).requireApiKey) && (!key?.isActive || isKeyExpired(key))) return fail("Select an active 9Router API key.");
     if (key) {
-      const ctx = await getKeyAccessContext({ headers: new Headers({ authorization: `Bearer ${key.key}` }) });
+      const { revealApiKeyById } = await import("@/lib/localDb");
+      const plain = await revealApiKeyById(key.id);
+      const ctx = await getKeyAccessContext({ headers: new Headers({ authorization: `Bearer ${plain || ""}` }) });
       if (ctx?.denied) return fail("This key has reached its limit. Choose another key.");
       for (const model of models) {
         if (await enforceKeyAccess(ctx, model)) return fail(`This key does not allow ${model}.`);

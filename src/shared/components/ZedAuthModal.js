@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useRef, useCallback } from "react";
 import PropTypes from "prop-types";
 import { Modal, Button, Input } from "@/shared/components";
@@ -16,7 +17,6 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
   const [ideSession, setIdeSession] = useState(null);
   const [authData, setAuthData] = useState(null);
   const [callbackUrl, setCallbackUrl] = useState("");
-  const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const popupRef = useRef(null);
   const flowRef = useRef({ proxyStarted: false, stopSent: false });
@@ -50,7 +50,6 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
   const importIdeSession = useCallback(async (session) => {
     if (!session?.accessToken || !session?.userId) return;
     setBusy(true);
-    setError(null);
     setPhase("importing");
     try {
       const res = await fetch("/api/oauth/zed/import", {
@@ -67,7 +66,7 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
       stopOwnedProxy();
       finishSuccess();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
       setPhase("ide-found");
     } finally {
       setBusy(false);
@@ -75,7 +74,6 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
   }, [finishSuccess, stopOwnedProxy]);
 
   const startBrowserFlow = useCallback(async () => {
-    setError(null);
     setAuthData(null);
     setCallbackUrl("");
     flowRef.current = { proxyStarted: false, stopSent: false };
@@ -132,7 +130,7 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
       popupRef.current = window.open(nextAuth.authUrl, "oauth_popup_zed", "width=600,height=700");
     } catch (err) {
       if (!isOpenRef.current) return;
-      setError(err.message);
+      toast.error(err.message);
       setPhase((prev) => (prev === "ide-found" ? prev : "browser"));
     }
   }, [stopOwnedProxy]);
@@ -146,7 +144,6 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
     setIdeSession(null);
     setAuthData(null);
     setCallbackUrl("");
-    setError(null);
     setBusy(false);
     pollAbortRef.current = false;
     flowRef.current = { proxyStarted: false, stopSent: false };
@@ -231,7 +228,7 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
         }
         if (data.status === "error") {
           pollAbortRef.current = true;
-          setError(data.error || "Authentication failed");
+          toast.error(data.error || "Authentication failed");
           setPhase("error");
           return;
         }
@@ -239,7 +236,7 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
         // keep polling
       }
       if (attempts >= MAX_ATTEMPTS) {
-        setError("Authentication timeout");
+        toast.error("Authentication timeout");
         setPhase("error");
         return;
       }
@@ -256,7 +253,6 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
     const input = callbackUrl.trim();
     if (!input) return;
     setBusy(true);
-    setError(null);
     try {
       const res = await fetch("/api/oauth/zed/exchange", {
         method: "POST",
@@ -275,7 +271,7 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
       stopOwnedProxy();
       finishSuccess();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
       setPhase("error");
     } finally {
       setBusy(false);
@@ -382,11 +378,6 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose 
               </div>
             </div>
 
-            {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
-                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-              </div>
-            )}
 
             <div className="flex gap-2">
               <Button

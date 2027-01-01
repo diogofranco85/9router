@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/shared/utils/cn";
 import { APP_CONFIG, UPDATER_CONFIG } from "@/shared/constants/config";
 import { MEDIA_PROVIDER_KINDS } from "@/shared/constants/providers";
+import { rewriteDashboardHref } from "@/shared/utils/appPaths";
+import { useAppShell } from "@/shared/hooks/useAppShell";
 import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
 import useSettingsStore from "@/store/settingsStore";
 import Button from "./Button";
@@ -26,6 +28,7 @@ const navItems = [
   { href: "/dashboard/combos", label: "Combo & Vision Adapter", icon: "layers" },
   { href: "/dashboard/usage", label: "Usage", icon: "bar_chart" },
   { href: "/dashboard/quota", label: "Quota Tracker", icon: "data_usage" },
+  { href: "/chat", label: "Chat", icon: "chat" },
   { href: "/dashboard/token-saver", label: "Token Saver", icon: "savings" },
   // { href: "/dashboard/pxpipe", label: "PXPIPE", icon: "image" },
   { href: "/dashboard/cli-tools", label: "CLI Tools", icon: "terminal" },
@@ -37,7 +40,7 @@ const debugItems = [
 ];
 
 const accountItems = [
-  { href: "/account", label: "Accounts", icon: "person" },
+  { href: "/dashboard/account", label: "Accounts", icon: "person" },
 ];
 
 const systemItems = [
@@ -47,6 +50,23 @@ const systemItems = [
 
 export default function Sidebar({ onClose }) {
   const pathname = usePathname();
+  const { appBase, consoleName, isWorkspace, isChatOnly } = useAppShell();
+  const hrefFor = (href) => (href === "/chat" ? "/chat" : rewriteDashboardHref(pathname, href, consoleName));
+  const visibleNavItems = (isChatOnly
+    ? [
+        { href: "/chat", label: "Chat", icon: "chat" },
+      ]
+    : isWorkspace
+    ? [
+        { href: "/dashboard", label: "Usage", icon: "bar_chart" },
+        { href: "/dashboard/providers", label: "Providers", icon: "dns" },
+        { href: "/dashboard/combos", label: "Combo & Vision Adapter", icon: "layers" },
+        { href: "/workspace/keys", label: "API Keys", icon: "vpn_key" },
+        { href: "/dashboard/quota", label: "Quota Tracker", icon: "data_usage" },
+        { href: "/chat", label: "Chat", icon: "chat" },
+      ]
+    : navItems
+  ).map((item) => ({ ...item, href: hrefFor(item.href) }));
   const [mediaOpen, setMediaOpen] = useState(false);
   const [showRemoteModal, setShowRemoteModal] = useState(false);
   const [isDisconnected, setIsDisconnected] = useState(false);
@@ -77,8 +97,12 @@ export default function Sidebar({ onClose }) {
   }, []);
 
   const isActive = (href) => {
+    if (href === "/chat") return pathname === "/chat" || pathname.startsWith("/chat/");
     if (href === "/dashboard/endpoint") {
       return pathname === "/dashboard" || pathname.startsWith("/dashboard/endpoint");
+    }
+    if (href === "/workspace" || href === "/workspace/usage" || href === "/dashboard/usage") {
+      return pathname === "/workspace" || pathname.startsWith("/workspace/usage") || pathname.startsWith("/dashboard/usage");
     }
     return pathname.startsWith(href);
   };
@@ -128,11 +152,11 @@ export default function Sidebar({ onClose }) {
 
         {/* Logo */}
         <div className="dashboard-brand px-6 py-4 flex flex-col gap-2">
-          <Link href="/dashboard" className="flex items-center gap-3 min-w-0">
+          <Link href={appBase} className="flex items-center gap-3 min-w-0">
             <BrandLogo height={36} priority className="min-w-0 max-w-[180px]" imgClassName="max-w-full" />
             <span className="shrink-0 text-xs text-text-muted">v{APP_CONFIG.version}</span>
           </Link>
-          {updateInfo && (
+          {!isWorkspace && !isChatOnly && updateInfo && (
             <div className="flex flex-col gap-1.5 rounded p-1 -m-1">
               <span className="text-xs font-semibold text-green-600 dark:text-amber-500">
                 ↑ New version available: v{updateInfo.latestVersion}
@@ -160,7 +184,7 @@ export default function Sidebar({ onClose }) {
 
         {/* Navigation */}
         <nav className="flex-1 px-4 py-2 space-y-0.5 overflow-y-auto custom-scrollbar">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -185,7 +209,7 @@ export default function Sidebar({ onClose }) {
           ))}
 
           {/* System section */}
-          <div className="pt-3 mt-2 space-y-0.5">
+          {!isChatOnly && <div className="pt-3 mt-2 space-y-0.5">
             <p className="px-4 text-xs font-semibold text-text-muted/60 uppercase tracking-wider mb-2">
               System
             </p>
@@ -195,7 +219,7 @@ export default function Sidebar({ onClose }) {
               onClick={() => setMediaOpen((v) => !v)}
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
-                pathname.startsWith("/dashboard/media-providers")
+                pathname.includes("/media-providers")
                   ? "bg-primary/10 text-primary"
                   : "text-text-muted hover:bg-surface-2 hover:text-text-main"
               )}
@@ -211,26 +235,26 @@ export default function Sidebar({ onClose }) {
                 {MEDIA_PROVIDER_KINDS.filter((k) => VISIBLE_MEDIA_KINDS.includes(k.id)).map((kind) => (
                   <Link
                     key={kind.id}
-                    href={`/dashboard/media-providers/${kind.id}`}
+                    href={hrefFor(`/dashboard/media-providers/${kind.id}`)}
                     onClick={onClose}
                     className={cn(
                       "flex items-center gap-3 px-4 py-1 rounded-lg transition-all group",
-                      pathname.startsWith(`/dashboard/media-providers/${kind.id}`)
+                      pathname.includes(`/media-providers/${kind.id}`)
                         ? "bg-primary/10 text-primary"
                         : "text-text-muted hover:bg-surface-2 hover:text-text-main"
                     )}
                   >
                     <span className="material-symbols-outlined text-[16px]">{kind.icon}</span>
-                    <span className="text-sm">{kind.label}</span>
+                    <span className="text-xs">{kind.label}</span>
                   </Link>
                 ))}
                 <Link
                   key={COMBINED_WEB_ITEM.id}
-                  href={COMBINED_WEB_ITEM.href}
+                  href={hrefFor(COMBINED_WEB_ITEM.href)}
                   onClick={onClose}
                   className={cn(
                     "flex items-center gap-3 px-4 py-1 rounded-lg transition-all group",
-                    pathname.startsWith(COMBINED_WEB_ITEM.href)
+                    pathname.includes("/media-providers/web")
                       ? "bg-primary/10 text-primary"
                       : "text-text-muted hover:bg-surface-2 hover:text-text-main"
                   )}
@@ -244,7 +268,7 @@ export default function Sidebar({ onClose }) {
             <p className="px-4 pt-2 text-xs font-semibold text-text-muted/60 uppercase tracking-wider mb-2">
               Accounts
             </p>
-            {accountItems.map((item) => (
+            {accountItems.map((item) => ({ ...item, href: hrefFor(item.href) })).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -261,7 +285,7 @@ export default function Sidebar({ onClose }) {
               </Link>
             ))}
 
-            {systemItems.map((item) => (
+            {!isWorkspace && systemItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -286,7 +310,7 @@ export default function Sidebar({ onClose }) {
             ))}
 
             {/* Debug items (inside System section, before Settings) */}
-            {debugItems.map((item) => {
+            {!isWorkspace && debugItems.map((item) => {
               const show = item.href !== "/dashboard/translator" || enableTranslator;
               return show ? (
                 <Link
@@ -314,7 +338,7 @@ export default function Sidebar({ onClose }) {
             })}
 
             {/* Remote */}
-            <button
+            {!isWorkspace && <button
               onClick={() => setShowRemoteModal(true)}
               className={cn(
                 "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group w-full",
@@ -328,27 +352,12 @@ export default function Sidebar({ onClose }) {
               <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] bg-orange-500/15 text-orange-400">
                 HOT
               </span>
-            </button>
+            </button>}
 
             {/* 9English */}
-            <a
-              href="https://9english.net/"
-              target="_blank"
-              rel="noreferrer"
-              onClick={onClose}
-              className={cn(
-                "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group w-full",
-                "text-text-muted hover:bg-surface-2 hover:text-text-main"
-              )}
-            >
-              <span className="material-symbols-outlined text-[18px] group-hover:text-primary transition-colors">
-                translate
-              </span>
-              <span className="text-[13px] font-medium">9English</span>
-            </a>
 
             {/* Settings */}
-            <Link
+            {!isWorkspace && !isChatOnly && <Link
               href="/dashboard/profile"
               onClick={onClose}
               className={cn(
@@ -367,7 +376,7 @@ export default function Sidebar({ onClose }) {
                 settings
               </span>
               <span className="text-[13px] font-medium">Settings</span>
-            </Link>
+            </Link>}
 
             <button
               type="button"
@@ -386,7 +395,26 @@ export default function Sidebar({ onClose }) {
               </span>
               <span className="text-[13px] font-medium">Logout</span>
             </button>
-          </div>
+          </div>}
+          {isChatOnly && (
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const { logoutAndRedirect } = await import("@/shared/utils/logoutClient");
+                  await logoutAndRedirect();
+                } catch {
+                  window.location.assign("/login");
+                }
+              }}
+              className="flex items-center gap-3 px-3 py-1 rounded-lg transition-all group w-full text-left text-text-muted hover:bg-red-500/10 hover:text-red-500"
+            >
+              <span className="material-symbols-outlined text-[18px] group-hover:text-red-500 transition-colors">
+                logout
+              </span>
+              <span className="text-[13px] font-medium">Logout</span>
+            </button>
+          )}
         </nav>
 
       </aside>

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect } from "react";
 import { Card, Button, Badge, Modal, Input, ModelSelectModal } from "@/shared/components";
 import Image from "next/image";
@@ -21,7 +22,6 @@ export default function AntigravityToolCard({
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [sudoPassword, setSudoPassword] = useState("");
   const [selectedApiKey, setSelectedApiKey] = useState("");
-  const [message, setMessage] = useState(null);
   const [modelMappings, setModelMappings] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
   const [currentEditingAlias, setCurrentEditingAlias] = useState(null);
@@ -92,7 +92,6 @@ export default function AntigravityToolCard({
       doStart("");
     } else {
       setShowPasswordModal(true);
-      setMessage(null);
     }
   };
 
@@ -101,13 +100,11 @@ export default function AntigravityToolCard({
       doStop("");
     } else {
       setShowPasswordModal(true);
-      setMessage(null);
     }
   };
 
   const doStart = async (password) => {
     setLoading(true);
-    setMessage(null);
     // Show steps progressing in order
     setStartingStep("cert");
     try {
@@ -124,17 +121,17 @@ export default function AntigravityToolCard({
       const data = await res.json();
       if (res.ok) {
         setStartingStep(null);
-        setMessage({ type: "success", text: "MITM started" });
+        toast.success("MITM started");
         setShowPasswordModal(false);
         setSudoPassword("");
         fetchStatus();
       } else {
         setStartingStep(null);
-        setMessage({ type: "error", text: data.error || "Failed to start" });
+        toast.error(data.error || "Failed to start");
       }
     } catch (error) {
       setStartingStep(null);
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
@@ -142,7 +139,6 @@ export default function AntigravityToolCard({
 
   const doStop = async (password) => {
     setLoading(true);
-    setMessage(null);
     try {
       const res = await fetch("/api/cli-tools/antigravity-mitm", {
         method: "DELETE",
@@ -152,15 +148,15 @@ export default function AntigravityToolCard({
 
       const data = await res.json();
       if (res.ok) {
-        setMessage({ type: "success", text: "MITM stopped" });
+        toast.success("MITM stopped");
         setShowPasswordModal(false);
         setSudoPassword("");
         fetchStatus();
       } else {
-        setMessage({ type: "error", text: data.error || "Failed to stop" });
+        toast.error(data.error || "Failed to stop");
       }
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
@@ -168,7 +164,7 @@ export default function AntigravityToolCard({
 
   const handleConfirmPassword = () => {
     if (!sudoPassword.trim()) {
-      setMessage({ type: "error", text: "Sudo password is required" });
+      toast.error("Sudo password is required");
       return;
     }
     if (status?.running) {
@@ -201,7 +197,6 @@ export default function AntigravityToolCard({
 
   const handleSaveMappings = async () => {
     setLoading(true);
-    setMessage(null);
 
     try {
       const res = await fetch("/api/cli-tools/antigravity-mitm/alias", {
@@ -215,9 +210,9 @@ export default function AntigravityToolCard({
         throw new Error(data.error || "Failed to save mappings");
       }
 
-      setMessage({ type: "success", text: "Mappings saved!" });
+      toast.success("Mappings saved!");
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
@@ -309,13 +304,6 @@ export default function AntigravityToolCard({
               </button>
             )}
           </div>
-
-          {message?.type === "error" && (
-            <div className="flex items-center gap-2 px-2 py-1.5 rounded text-xs bg-red-500/10 text-red-600">
-              <span className="material-symbols-outlined text-[14px]">error</span>
-              <span>{message.text}</span>
-            </div>
-          )}
 
           {/* When running: API Key + Model Mappings */}
           {isRunning && (
@@ -414,7 +402,6 @@ export default function AntigravityToolCard({
         onClose={() => {
           setShowPasswordModal(false);
           setSudoPassword("");
-          setMessage(null);
         }}
         title="Sudo Password Required"
         size="sm"
@@ -435,18 +422,12 @@ export default function AntigravityToolCard({
             }}
           />
 
-          {message && (
-            <div className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs ${message.type === "success" ? "bg-green-500/10 text-green-600" : "bg-red-500/10 text-red-600"}`}>
-              <span className="material-symbols-outlined text-[14px]">{message.type === "success" ? "check_circle" : "error"}</span>
-              <span>{message.text}</span>
-            </div>
-          )}
 
           <div className="flex items-center justify-end gap-2">
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => { setShowPasswordModal(false); setSudoPassword(""); setMessage(null); }}
+              onClick={() => { setShowPasswordModal(false); setSudoPassword("");  }}
               disabled={loading}
             >
               Cancel

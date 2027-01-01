@@ -2,6 +2,7 @@ import { getPrisma } from "../client.js";
 import { asObject, toDate, toIso } from "../helpers/dates.js";
 import { redactReasoning } from "../../../../open-sse/utils/requestLogger.js";
 import { getWorkspaceScope } from "../../auth/workspaceTenant.js";
+import { requestLogCutoff } from "../../auth/requestLogRetention.js";
 
 async function tenantConnectionIds() {
   const scope = await getWorkspaceScope();
@@ -164,6 +165,10 @@ async function flushToDatabase() {
           });
         }
 
+        await tx.requestDetail.deleteMany({
+          where: { timestamp: { lt: requestLogCutoff() } },
+        });
+
         const cnt = await tx.requestDetail.count();
         if (cnt > config.maxRecords) {
           const toDelete = await tx.requestDetail.findMany({
@@ -211,9 +216,10 @@ export async function getRequestDetails(filter = {}) {
   if (filter.model) where.model = filter.model;
   if (filter.connectionId) where.connectionId = filter.connectionId;
   if (filter.status) where.status = filter.status;
+  const cutoff = requestLogCutoff();
+  where.timestamp = { gte: cutoff };
   if (filter.startDate || filter.endDate) {
-    where.timestamp = {};
-    if (filter.startDate) where.timestamp.gte = toDate(filter.startDate);
+    if (filter.startDate) where.timestamp.gte = toDate(filter.startDate) > cutoff ? toDate(filter.startDate) : cutoff;
     if (filter.endDate) where.timestamp.lte = toDate(filter.endDate);
   }
 
@@ -242,7 +248,7 @@ export async function getRequestDetails(filter = {}) {
 export async function getDistinctProviders() {
   const prisma = await getPrisma();
   const rows = await prisma.requestDetail.findMany({
-    where: await applyTenantConnectionFilter({}),
+    where: await applyTenantConnectionFilter({ timestamp: { gte: requestLogCutoff() } }),
     select: { provider: true },
   });
   return [...new Set(rows.map((r) => r.provider).filter(Boolean))].sort();
@@ -252,6 +258,7 @@ export async function getRequestDetailById(id) {
   const prisma = await getPrisma();
   const row = await prisma.requestDetail.findUnique({ where: { id } });
   if (!row) return null;
+  if (row.timestamp && new Date(row.timestamp) < requestLogCutoff()) return null;
   const ids = await tenantConnectionIds();
   if (ids && !ids.includes(row.connectionId)) return null;
   return asObject(row.data);

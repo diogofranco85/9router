@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { RequestLogger, SegmentedControl } from "@/shared/components";
 import UsageStats, { UsagePageSkeleton, UsageStatsSkeleton } from "@/shared/components/UsageStats";
 import RequestDetailsTab from "./components/RequestDetailsTab";
@@ -26,6 +26,8 @@ export default function UsagePage() {
 function UsageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const pathname = usePathname();
+  const usageBase = pathname?.startsWith("/workspace") ? "/workspace/usage" : "/dashboard/usage";
 
   const [period, setPeriod] = useState("today");
 
@@ -38,7 +40,7 @@ function UsageContent() {
     if (value === activeTab) return;
     const params = new URLSearchParams(searchParams);
     params.set("tab", value);
-    router.push(`/dashboard/usage?${params.toString()}`, { scroll: false });
+    router.push(`${usageBase}?${params.toString()}`, { scroll: false });
   };
 
   return (

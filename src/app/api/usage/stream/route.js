@@ -33,10 +33,12 @@ export async function GET(request) {
         controller.error(error);
       };
       // The small activity frame must not wait for batched usage totals.
-      state.sendActivity = () => {
+      state.sendActivity = async () => {
         if (state.closed) return;
         try {
-          controller.enqueue(encoder.encode(`event: activity\ndata: ${JSON.stringify(getActiveProviders())}\n\n`));
+          const providers = await getActiveProviders();
+          if (state.closed) return;
+          controller.enqueue(encoder.encode(`event: activity\ndata: ${JSON.stringify(providers)}\n\n`));
         } catch (error) {
           fail(error);
         }

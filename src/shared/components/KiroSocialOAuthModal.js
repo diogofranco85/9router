@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useState, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import { Modal, Button, Input } from "@/shared/components";
@@ -14,7 +15,6 @@ export default function KiroSocialOAuthModal({ isOpen, provider, onSuccess, onCl
   const [authUrl, setAuthUrl] = useState("");
   const [authData, setAuthData] = useState(null);
   const [callbackUrl, setCallbackUrl] = useState("");
-  const [error, setError] = useState(null);
   const { copied, copy } = useCopyToClipboard();
   const openedRef = useRef(false);
 
@@ -29,7 +29,6 @@ export default function KiroSocialOAuthModal({ isOpen, provider, onSuccess, onCl
 
     const initAuth = async () => {
       try {
-        setError(null);
         setStep("loading");
 
         const res = await fetch(`/api/oauth/kiro/social-authorize?provider=${provider}`);
@@ -49,7 +48,7 @@ export default function KiroSocialOAuthModal({ isOpen, provider, onSuccess, onCl
           window.open(data.authUrl, "_blank");
         }
       } catch (err) {
-        setError(err.message);
+        toast.error(err.message);
         setStep("error");
       }
     };
@@ -59,7 +58,6 @@ export default function KiroSocialOAuthModal({ isOpen, provider, onSuccess, onCl
 
   const handleManualSubmit = async () => {
     try {
-      setError(null);
       
       // Parse callback URL - can be either kiro:// or http://localhost format
       let url;
@@ -99,7 +97,7 @@ export default function KiroSocialOAuthModal({ isOpen, provider, onSuccess, onCl
       setStep("success");
       onSuccess?.();
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message);
       setStep("error");
     }
   };
@@ -190,7 +188,6 @@ export default function KiroSocialOAuthModal({ isOpen, provider, onSuccess, onCl
               <span className="material-symbols-outlined text-3xl text-red-600">error</span>
             </div>
             <h3 className="text-lg font-semibold mb-2">Connection Failed</h3>
-            <p className="text-sm text-red-600 mb-4">{error}</p>
             <div className="flex gap-2">
               <Button onClick={() => setStep("input")} variant="secondary" fullWidth>
                 Try Again

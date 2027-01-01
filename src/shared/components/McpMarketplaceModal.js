@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useEffect, useMemo, useState } from "react";
 import Modal from "./Modal";
 
@@ -11,7 +12,6 @@ export default function McpMarketplaceModal({ isOpen, onClose, onAdd, addedNames
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
-  const [error, setError] = useState(null);
   const [expandedUrl, setExpandedUrl] = useState(null);
   const [toolsCache, setToolsCache] = useState({});
   const [toolsLoading, setToolsLoading] = useState({});
@@ -24,10 +24,10 @@ export default function McpMarketplaceModal({ isOpen, onClose, onAdd, addedNames
     fetch(REGISTRY_ENDPOINT)
       .then((r) => r.json())
       .then((d) => {
-        if (d.error) setError(d.error);
+        if (d.error) toast.error(d.error);
         else setServers(d.servers || []);
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => toast.error(e.message))
       .finally(() => setLoading(false));
   }, [isOpen]);
 
@@ -125,9 +125,6 @@ export default function McpMarketplaceModal({ isOpen, onClose, onAdd, addedNames
           </select>
         </div>
 
-        {error && (
-          <div className="px-2 py-1.5 rounded text-xs bg-red-500/10 text-red-600">{error}</div>
-        )}
 
         {loading && (
           <div className="flex items-center gap-2 text-text-muted text-xs py-4 justify-center">
@@ -234,7 +231,7 @@ export default function McpMarketplaceModal({ isOpen, onClose, onAdd, addedNames
                       )}
                       <button
                         onClick={() => confirmAdd(s)}
-                        className="self-end px-2 py-1 rounded text-[10px] font-medium bg-[#e56a4a] text-white hover:bg-[#c24a2f]"
+                        className="self-end px-2 py-1 rounded text-[10px] font-medium bg-primary text-[#080b04] hover:bg-primary-hover"
                       >
                         ✓ Confirm Add
                       </button>

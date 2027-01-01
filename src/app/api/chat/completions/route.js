@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { handleChat } from "@/sse/handlers/chat.js";
-import { getApiKeys, createApiKey } from "@/lib/localDb";
-import { getConsistentMachineId } from "@/shared/utils/machineId";
+import { getApiKeys, getChatUserPreference } from "@/lib/localDb";
+import { isChatModelEnabled } from "@/lib/chatModelPreferences";
 import { initTranslators } from "open-sse/translator/index.js";
 import { getAccessSession, hasPerm, PERMS } from "@/lib/auth/accessControl";
 
@@ -21,12 +21,7 @@ async function resolveChatApiKey(session) {
     }
     const own = await getApiKeys({ userId: session.userId });
     const active = own.find((k) => k.isActive !== false);
-    if (active?.key) return active.key;
-
-    // Auto-provision a key for chat UI so the browser never needs one
-    const machineId = await getConsistentMachineId();
-    const created = await createApiKey("Chat (auto)", machineId, { userId: session.userId });
-    return created.key;
+    return active?.key || null;
   }
 
   const keys = await getApiKeys();
@@ -58,6 +53,12 @@ export async function POST(request) {
 
   if (!body?.model || typeof body.model !== "string") {
     return NextResponse.json({ error: "model is required" }, { status: 400 });
+  }
+  if (session.userId) {
+    const preference = await getChatUserPreference(session.userId);
+    if (!isChatModelEnabled(body.model, preference.enabledModelIds)) {
+      return NextResponse.json({ error: "Este modelo não está disponível nas conversas." }, { status: 403 });
+    }
   }
   if (!Array.isArray(body.messages)) {
     return NextResponse.json({ error: "messages must be an array" }, { status: 400 });

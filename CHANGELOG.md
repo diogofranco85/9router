@@ -1,10 +1,14 @@
 # v0.6.13 (2026-12-31)
 
 ## Features
-- **SaaS workspace**: each signed-in user gets a generated tenant, their own dashboard, API keys, providers and usage. The `/v1` API uses only that tenant's providers.
+- **SaaS workspace**: each signed-in user gets a generated tenant and a `/workspace` console for providers, media providers, combos, API keys, usage, quota and 30-day logs. `/dashboard` stays admin-only. The `/v1` API uses only that tenant's providers.
+- **API keys**: new keys are stored hashed for lookup and encrypted for owner reveal. Lists show only a mask.
+- **Live agents**: usage shows which client agent is calling the workspace right now.
 - **Bifrost permissions**: dashboard, chat and API access now follow Bifrost roles and `resource:action` permissions instead of local defaults.
 - **Bifrost**: dashboard login uses Frani Bifrost OIDC as the only SaaS sign-in. Anyone the portal authenticates or allows to register is accepted, a local user is created on first login, and password, passkey and SAML stay disabled while Bifrost is configured.
 - **Accounts**: Corporativo now keeps only the Accounts page, showing the Bifrost email, tenant, permissions and API keys.
+- **Workspace account**: signed-in customers open account data at `/workspace/account` inside the workspace layout, with usage, activity and masked API keys.
+- **Workspace theme**: admins set the default workspace theme and layout in Settings. Workspace users cannot change appearance.
 - **Bifrost webhook**: `POST /api/auth/webhook` verifies `X-Bifrost-Signature` and applies user block, unblock, inactivation and role changes to the local account.
 - **CI**: pull requests to `main`/`master` now validate the app build, build the Docker image and fail on HIGH/CRITICAL findings from Trivy.
 - **CLI Tools** adds setup and restore for Mistral Vibe, Aider, Goose, Cursor Agent CLI and Zed. DeepSeek Harness now supports 9Router models and combos in both Web and Headless modes.

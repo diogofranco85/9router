@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/store/notificationStore";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -22,7 +23,6 @@ async function requestSettings(method, payload, signal) {
 export default function AntigravityDesktopCard({ tool, apiKeys, activeProviders }) {
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState("GET");
-  const [notice, setNotice] = useState(null);
   const [models, setModels] = useState([]);
   const [aliases, setAliases] = useState({});
   const [picking, setPicking] = useState(false);
@@ -42,20 +42,19 @@ export default function AntigravityDesktopCard({ tool, apiKeys, activeProviders 
     const { signal } = controller;
     requestSettings("GET", null, signal)
       .then(data => { if (!signal.aborted) showSettings(data); })
-      .catch(error => { if (!signal.aborted) setNotice({ error: true, text: error.message }); })
+      .catch(error => { if (!signal.aborted) toast.error(error.message); })
       .finally(() => { if (!signal.aborted) setBusy(""); });
     return () => controller.abort();
   }, [showSettings]);
 
   const chooseModels = async () => {
-    setNotice(null);
     try {
       const res = await fetch("/api/models/alias", { cache: "no-store" });
       if (!res.ok) throw new Error("Could not load model aliases. Try again.");
       setAliases((await res.json()).aliases || {});
       setPicking(true);
     } catch (error) {
-      setNotice({ error: true, text: error.message });
+      toast.error(error.message);
     }
   };
   const add = items => setModels(current => [...new Set([...current, ...items.map(m => m.value)])]);
@@ -65,15 +64,14 @@ export default function AntigravityDesktopCard({ tool, apiKeys, activeProviders 
   };
   const submit = async (method, payload) => {
     setBusy(method);
-    setNotice(null);
     try {
       showSettings(await requestSettings(method, payload));
       resetKey();
-      if (method !== "GET") setNotice({ text: method === "DELETE"
+      if (method !== "GET") toast.success(method === "DELETE"
         ? "Restored. Quit and reopen Antigravity to use the original setup."
-        : "Applied. Quit Antigravity completely and reopen it. Look for 9Router in the model picker." });
+        : "Applied. Quit Antigravity completely and reopen it. Look for 9Router in the model picker.");
     } catch (error) {
-      setNotice({ error: true, text: error.message });
+      toast.error(error.message);
     } finally {
       setBusy("");
     }
@@ -120,7 +118,6 @@ export default function AntigravityDesktopCard({ tool, apiKeys, activeProviders 
         </fieldset>
       )}
       {status?.installed && !status.problem && <p className="text-xs leading-relaxed text-text-muted">Apply adds a reversible startup block to <strong>{status.profile}</strong>. Google requests pass through local 9Router to Google. Only selected custom models use your 9Router key. No system certificate or DNS changes.</p>}
-      {notice && <p role={notice.error ? "alert" : "status"} className={`text-sm ${notice.error ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}`}>{notice.text}</p>}
       {(status?.installed || status?.canRestore) && <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
         {status.canRestore && <Button variant="secondary" icon="restore" disabled={!!busy} loading={busy === "DELETE"} onClick={restore}>Restore</Button>}
         {status.installed && <Button icon="check" disabled={!!busy || !!blocked || !models.length || overLimit || (!selectedKey && !!(status.requiresKey || picker.value || status.configuredKey))} loading={busy === "POST"} onClick={save}>Apply</Button>}

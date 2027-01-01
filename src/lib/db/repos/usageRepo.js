@@ -2,6 +2,7 @@ import { EventEmitter } from "events";
 import { getPrisma } from "../client.js";
 import { asJson, asObject, toDate, toIso } from "../helpers/dates.js";
 import { getWorkspaceScope } from "../../auth/workspaceTenant.js";
+import { detectAgentFromUserAgent } from "../../usage/detectAgent.js";
 
 async function scopedUsageWhere(extra = {}) {
   const scope = await getWorkspaceScope();
@@ -11,7 +12,8 @@ async function scopedUsageWhere(extra = {}) {
     where: { userId: scope.userId },
     select: { key: true },
   });
-  const values = keys.map((row) => row.key).filter(Boolean);
+  const { storedApiKeyValue } = await import("./apiKeysRepo.js");
+  const values = [...new Set(keys.flatMap((row) => [row.key, storedApiKeyValue(row.key)].filter(Boolean)))];
   const ownership = [{ userId: scope.userId }];
   if (values.length) ownership.push({ apiKey: { in: values } });
   return { AND: [extra, { OR: ownership }] };
@@ -23,16 +25,27 @@ async function resolveUsageUserId(entry) {
   if (scope?.userId) return scope.userId;
   if (!entry?.apiKey) return null;
   const prisma = await getPrisma();
-  const row = await prisma.apiKey.findUnique({ where: { key: entry.apiKey }, select: { userId: true } });
+  const { storedApiKeyValue } = await import("./apiKeysRepo.js");
+  const stored = storedApiKeyValue(entry.apiKey);
+  const row = await prisma.apiKey.findFirst({
+    where: { OR: [{ key: stored }, { key: entry.apiKey }] },
+    select: { userId: true },
+  });
   return row?.userId || null;
 }
 
 function maskApiKey(key) {
   if (!key || typeof key !== "string") return null;
   const trimmed = key.trim();
+  if (/^[0-9a-f]{64}$/.test(trimmed)) return `${trimmed.slice(0, 8)}***`;
   if (trimmed.length <= 12) return trimmed.charAt(0) + "***";
   // Keep the tail: keys sharing a machine-id prefix (team keys) must not collide.
   return trimmed.slice(0, 8) + "***" + trimmed.slice(-4);
+}
+
+function displayApiKeyMask(apiKeyVal, apiKeyMap) {
+  const info = apiKeyVal ? apiKeyMap[apiKeyVal] : null;
+  return info?.masked || maskApiKey(apiKeyVal);
 }
 
 // Match the dashboard's local calendar days, except for the rolling 24h window.
@@ -51,7 +64,7 @@ const RING_CAP = 50;
 const CONN_CACHE_TTL_MS = 30 * 1000;
 const PERIOD_MS = { "24h": 86400000, "7d": 604800000, "30d": 2592000000, "60d": 5184000000 };
 
-if (!global._pendingRequests) global._pendingRequests = { byModel: {}, byAccount: {} };
+if (!global._pendingRequests) global._pendingRequests = { byModel: {}, byAccount: {}, byAgent: {} };
 if (!global._lastErrorProvider) global._lastErrorProvider = { provider: "", ts: 0 };
 if (!global._statsEmitter) {
   global._statsEmitter = new EventEmitter();
@@ -192,13 +205,20 @@ async function calculateCost(provider, model, tokens) {
   }
 }
 
-export function trackPendingRequest(model, provider, connectionId, started, error = false) {
+export function trackPendingRequest(model, provider, connectionId, started, error = false, userAgent = "") {
   const modelKey = provider ? `${model} (${provider})` : model;
   const timerKey = `${connectionId}|${modelKey}`;
 
   if (!pendingRequests.byModel[modelKey]) pendingRequests.byModel[modelKey] = 0;
   pendingRequests.byModel[modelKey] = Math.max(0, pendingRequests.byModel[modelKey] + (started ? 1 : -1));
   if (pendingRequests.byModel[modelKey] === 0) delete pendingRequests.byModel[modelKey];
+
+  if (started) {
+    pendingRequests.byAgent ||= {};
+    pendingRequests.byAgent[timerKey] = detectAgentFromUserAgent(userAgent);
+  } else if (pendingRequests.byAgent) {
+    delete pendingRequests.byAgent[timerKey];
+  }
 
   if (connectionId) {
     if (!pendingRequests.byAccount[connectionId]) pendingRequests.byAccount[connectionId] = {};
@@ -238,14 +258,20 @@ export function trackPendingRequest(model, provider, connectionId, started, erro
 }
 
 /** Provider ids with at least one in-flight request (for live topology UI). */
-export function getActiveProviders() {
+export async function getActiveProviders() {
   const providers = new Set();
-  for (const [modelKey, count] of Object.entries(pendingRequests.byModel)) {
-    if (!(count > 0)) continue;
-    const match = modelKey.match(/^(.*) \((.*)\)$/);
-    if (match?.[2]) providers.add(match[2]);
+  const connectionMap = await getConnectionMapCached();
+  const scope = await getWorkspaceScope();
+  const allowed = scope?.tenantId ? new Set(Object.keys(connectionMap)) : null;
+  if (!allowed) {
+    for (const [modelKey, count] of Object.entries(pendingRequests.byModel)) {
+      if (!(count > 0)) continue;
+      const match = modelKey.match(/^(.*) \((.*)\)$/);
+      if (match?.[2]) providers.add(match[2]);
+    }
   }
-  for (const models of Object.values(pendingRequests.byAccount)) {
+  for (const [connectionId, models] of Object.entries(pendingRequests.byAccount)) {
+    if (allowed && !allowed.has(connectionId)) continue;
     for (const [modelKey, count] of Object.entries(models || {})) {
       if (!(count > 0)) continue;
       const match = modelKey.match(/^(.*) \((.*)\)$/);
@@ -258,8 +284,11 @@ export function getActiveProviders() {
 export async function getActiveRequests() {
   const activeRequests = [];
   const connectionMap = await getConnectionMapCached();
+  const scope = await getWorkspaceScope();
+  const allowed = scope?.tenantId ? new Set(Object.keys(connectionMap)) : null;
 
   for (const [connectionId, models] of Object.entries(pendingRequests.byAccount)) {
+    if (allowed && !allowed.has(connectionId)) continue;
     for (const [modelKey, count] of Object.entries(models)) {
       if (count > 0) {
         const accountName = connectionMap[connectionId] || `Account ${connectionId.slice(0, 8)}...`;
@@ -268,6 +297,7 @@ export async function getActiveRequests() {
           model: match ? match[1] : modelKey,
           provider: match ? match[2] : "unknown",
           account: accountName, count,
+          agent: pendingRequests.byAgent?.[`${connectionId}|${modelKey}`] || "Unknown",
         });
       }
     }
@@ -276,6 +306,7 @@ export async function getActiveRequests() {
   await ensureRingInitialized();
   const seen = new Set();
   const recentRequests = [...recentRing.items]
+    .filter((entry) => !allowed || allowed.has(entry.connectionId))
     .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
     .map((e) => {
       const t = e.tokens || {};
@@ -305,6 +336,10 @@ export async function saveRequestUsage(entry) {
     const prisma = await getPrisma();
 
     if (!entry.timestamp) entry.timestamp = new Date().toISOString();
+    if (entry.apiKey) {
+      const { storedApiKeyValue } = await import("./apiKeysRepo.js");
+      entry.apiKey = storedApiKeyValue(entry.apiKey);
+    }
     entry.cost = await calculateCost(entry.provider, entry.model, entry.tokens);
 
     const tokens = entry.tokens || {};
@@ -443,28 +478,37 @@ export async function getKeyUsage(period = "7d", keyId = null) {
   });
   if (keyId !== null && !keys.length) return [];
 
+  const { storedApiKeyValue } = await import("./apiKeysRepo.js");
   const start = usageStart(period);
   const historyWhere = {};
   if (start) historyWhere.timestamp = { gte: new Date(start) };
-  if (keyId !== null) historyWhere.apiKey = keys[0].key;
+  if (keyId !== null) {
+    historyWhere.apiKey = { in: [...new Set([keys[0].key, storedApiKeyValue(keys[0].key)].filter(Boolean))] };
+  }
 
   const rows = await prisma.usageHistory.findMany({
     where: await scopedUsageWhere(historyWhere),
     select: { apiKey: true, promptTokens: true, completionTokens: true, cost: true, timestamp: true },
   });
 
-  const byKey = new Map(keys.map((k) => [k.key, {
-    keyId: k.id,
-    keyName: k.name,
-    requests: 0,
-    promptTokens: 0,
-    completionTokens: 0,
-    cost: 0,
-    lastUsed: null,
-  }]));
+  const byKey = new Map();
+  for (const k of keys) {
+    const bucket = {
+      keyId: k.id,
+      keyName: k.name,
+      requests: 0,
+      promptTokens: 0,
+      completionTokens: 0,
+      cost: 0,
+      lastUsed: null,
+    };
+    if (k.key) byKey.set(k.key, bucket);
+    const hashed = storedApiKeyValue(k.key);
+    if (hashed) byKey.set(hashed, bucket);
+  }
 
   for (const row of rows) {
-    const bucket = row.apiKey ? byKey.get(row.apiKey) : null;
+    const bucket = row.apiKey ? (byKey.get(row.apiKey) || byKey.get(storedApiKeyValue(row.apiKey))) : null;
     if (!bucket) continue;
     bucket.requests += 1;
     bucket.promptTokens += row.promptTokens || 0;
@@ -503,12 +547,16 @@ export async function getUsageStats(period = "all", keyId = null) {
   }
   const apiKeyMap = {};
   for (const k of allApiKeys) {
-    if (k.key) apiKeyMap[k.key.trim()] = { name: k.name, id: k.id, createdAt: k.createdAt };
+    if (!k.key) continue;
+    const info = { name: k.name, id: k.id, createdAt: k.createdAt, masked: k.masked || k.keyPrefix || null };
+    apiKeyMap[k.key.trim()] = info;
   }
 
   const selected = keyId === null ? null : allApiKeys.find((k) => k.id === keyId);
   if (keyId !== null && !selected?.key) return null;
-  const keyFilter = selected ? { apiKey: selected.key } : {};
+  const keyFilter = selected
+    ? { apiKey: { in: [...new Set([selected.key, (await import("./apiKeysRepo.js")).storedApiKeyValue(selected.key)].filter(Boolean))] } }
+    : {};
   const pending = selected ? { byAccount: {}, byModel: {} } : pendingRequests;
 
   const usageScope = await getWorkspaceScope();
@@ -557,6 +605,7 @@ export async function getUsageStats(period = "all", keyId = null) {
         const accountName = connectionMap[connectionId] || `Account ${connectionId.slice(0, 8)}...`;
         const match = modelKey.match(/^(.*) \((.*)\)$/);
         stats.activeRequests.push({
+          agent: pending.byAgent?.[`${connectionId}|${modelKey}`] || pendingRequests.byAgent?.[`${connectionId}|${modelKey}`] || "Unknown",
           model: match ? match[1] : modelKey,
           provider: match ? match[2] : "unknown",
           account: accountName, count,
@@ -656,7 +705,7 @@ export async function getUsageStats(period = "all", keyId = null) {
         const apiKeyVal = ak.apiKey;
         const keyInfo = apiKeyVal ? apiKeyMap[apiKeyVal] : null;
         const keyName = keyInfo?.name || (apiKeyVal ? apiKeyVal.slice(0, 8) + "..." : "Local (No API Key)");
-        const apiKeyMasked = maskApiKey(apiKeyVal);
+        const apiKeyMasked = displayApiKeyMask(apiKeyVal, apiKeyMap);
         const apiKeyKey = apiKeyMasked || "local-no-key";
         if (!stats.byApiKey[akKey]) {
           stats.byApiKey[akKey] = { requests: 0, promptTokens: 0, completionTokens: 0, cachedTokens: 0, cost: 0, rawModel, provider: providerDisplayName, apiKeyMasked, keyName, apiKeyKey, lastUsed: dateKey };
@@ -773,7 +822,7 @@ export async function getUsageStats(period = "all", keyId = null) {
       if (r.apiKey && typeof r.apiKey === "string") {
         const keyInfo = apiKeyMap[r.apiKey];
         const keyName = keyInfo?.name || r.apiKey.slice(0, 8) + "...";
-        const apiKeyMasked = maskApiKey(r.apiKey);
+        const apiKeyMasked = displayApiKeyMask(r.apiKey, apiKeyMap);
         // Key by the FULL api key (same as the daily rollup + lastUsed overlay)
         // — masking here collided all keys sharing a prefix into one bucket.
         const akKey = `${r.apiKey}|${r.model}|${r.provider || "unknown"}`;
@@ -821,13 +870,24 @@ async function getScopedChartData(period = "7d") {
   for (const row of rows) {
     const d = new Date(row.timestamp);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const bucket = buckets.get(key) || { label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), tokens: 0, cost: 0, requests: 0 };
+    const bucket = buckets.get(key) || { date: key, label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), tokens: 0, cost: 0, requests: 0 };
     bucket.tokens += (row.promptTokens || 0) + (row.completionTokens || 0);
     bucket.cost += row.cost || 0;
     bucket.requests += 1;
     buckets.set(key, bucket);
   }
-  return [...buckets.values()];
+  return Array.from({ length: days }, (_, i) => {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return buckets.get(key) || {
+      date: key,
+      label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      tokens: 0,
+      cost: 0,
+      requests: 0,
+    };
+  });
 }
 
 export async function getChartData(period = "7d") {
@@ -904,6 +964,7 @@ export async function getChartData(period = "7d") {
       const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       const dayData = dayMap[dateKey];
       return {
+        date: dateKey,
         label: labelFn(d),
         tokens: dayData ? (dayData.promptTokens || 0) + (dayData.completionTokens || 0) : 0,
         cost: dayData ? (dayData.cost || 0) : 0,
@@ -925,6 +986,7 @@ export async function getChartData(period = "7d") {
     const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const dayData = dayMap[dateKey];
     return {
+      date: dateKey,
       label: labelFn(d),
       tokens: dayData ? (dayData.promptTokens || 0) + (dayData.completionTokens || 0) : 0,
       cost: dayData ? (dayData.cost || 0) : 0,

@@ -3,6 +3,7 @@ import { getPrisma } from "../client.js";
 import { asObject } from "../helpers/dates.js";
 import { getMeta, setMeta } from "../helpers/metaStore.js";
 import { isInternalOnlyHost } from "@/shared/utils/ssrfGuard.js";
+import { normalizeWorkspaceLayout, normalizeWorkspaceTheme } from "@/shared/utils/workspaceTheme.js";
 
 export const OIDC_MODES = ["oidc", "sso", "both"];
 const PASSWORD_SESSION_VERSION = "dashboardPasswordVersion";
@@ -117,6 +118,8 @@ const DEFAULT_SETTINGS = {
   pxpipeTimeoutMs: 15000,
   // Per-provider user header overrides applied at dispatch: { [providerId]: { headers: {..} } }
   providerOverrides: {},
+  workspaceTheme: "system",
+  workspaceLayout: "enterprise",
 };
 
 export function withoutPasswordInputs(settings) {
@@ -252,6 +255,8 @@ export function mergeWithDefaults(raw) {
   } else {
     merged.customPrompt = config.presets.find(p => p?.name === config.active)?.system ?? "";
   }
+  merged.workspaceTheme = normalizeWorkspaceTheme(merged.workspaceTheme);
+  merged.workspaceLayout = normalizeWorkspaceLayout(merged.workspaceLayout);
   return merged;
 }
 

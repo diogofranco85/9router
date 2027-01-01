@@ -496,10 +496,4 @@ export async function revokeOidcToken({
   }).catch(() => {});
 }
 
-export function pickOidcDisplayName(payload = {}) {
-  return payload.preferred_username || payload.email || payload.name || payload.given_name || payload.sub || "OIDC user";
-}
-
-export function pickOidcEmail(payload = {}) {
-  return payload.email || "";
-}
+export { pickOidcAvatarUrl, pickOidcDisplayName, pickOidcEmail } from "./oidcProfile.js";
