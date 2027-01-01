@@ -10,6 +10,7 @@ concurrency:
 
 permissions:
   contents: read
+  packages: read
 
 env:
   IMAGE_NAME: 9router:pr
@@ -36,6 +37,21 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+
+      - name: Authenticate GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || github.token }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN is required to install @frani-ai packages" >&2
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' \
+            '@frani-ai:registry=https://npm.pkg.github.com' \
+            "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" \
+            '//npm.pkg.github.com/:always-auth=true' \
+            > .npmrc
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -78,6 +94,8 @@ jobs:
           build-args: |
             DATABASE_PROVIDER=${{ env.DATABASE_PROVIDER }}
             DATABASE_URL=${{ env.DATABASE_URL }}
+          secrets: |
+            npm_token=${{ secrets.NPM_TOKEN || github.token }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

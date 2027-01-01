@@ -114,14 +114,23 @@ docker pull decolua/9router:0.5.81
 
 ## Build image locally (test)
 
+`@frani-ai/*` is installed from GitHub Packages. Pass a PAT with `read:packages` as a BuildKit secret. Do not copy `.npmrc` into the image.
+
 ```bash
-docker build -t 9router .
+# Reuse the token already stored in the local gitignored .npmrc, without printing it:
+export NPM_TOKEN="$(awk -F= '/npm.pkg.github.com\/:_authToken=/{print $2}' .npmrc)"
+
+DOCKER_BUILDKIT=1 docker build \
+  --secret id=npm_token,env=NPM_TOKEN \
+  -t 9router .
 
 docker run --rm -p 20128:20128 \
   -v "$HOME/.9router:/app/data" \
   -e DATA_DIR=/app/data \
   9router
 ```
+
+Dokploy: add a Build Time Secret `npm_token`, or a Build Time Argument `NPM_TOKEN` if secrets are unavailable. Prefer the secret so the token is not stored in image history.
 
 The Dockerfile uses the official Alpine and npm registries by default. Regional mirrors can be supplied when needed:
 

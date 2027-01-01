@@ -1256,7 +1256,7 @@ docker run -d \
 ```bash
 git clone https://github.com/decolua/9router.git
 cd 9router/app
-docker build -t 9router .
+DOCKER_BUILDKIT=1 docker build --secret id=npm_token,env=NPM_TOKEN -t 9router .
 docker run -d --name 9router -p 20128:20128 \
   -v "$HOME/.9router:/app/data" -e DATA_DIR=/app/data 9router
 ```

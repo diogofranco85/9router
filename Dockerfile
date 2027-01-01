@@ -28,8 +28,31 @@ RUN apk add --no-cache python3 make g++ linux-headers
 COPY package.json ./
 COPY prisma ./prisma
 COPY scripts/prisma-generate.mjs ./scripts/prisma-generate.mjs
+# @frani-ai/* lives on GitHub Packages. The token is a BuildKit secret (or the
+# Dokploy build-arg fallback) and is deleted before the layer is committed.
+ARG NPM_TOKEN
 RUN --mount=type=cache,target=/root/.npm \
-  npm install
+    --mount=type=secret,id=npm_token,required=false \
+    sh -ec '\
+      token=""; \
+      if [ -f /run/secrets/npm_token ]; then \
+        token="$(tr -d "\r\n" < /run/secrets/npm_token)"; \
+      elif [ -n "$NPM_TOKEN" ]; then \
+        token="$NPM_TOKEN"; \
+      fi; \
+      if [ -z "$token" ]; then \
+        echo "Missing GitHub Packages token for @frani-ai. Pass --secret id=npm_token or --build-arg NPM_TOKEN." >&2; \
+        exit 1; \
+      fi; \
+      umask 077; \
+      printf "%s\n" \
+        "@frani-ai:registry=https://npm.pkg.github.com" \
+        "//npm.pkg.github.com/:_authToken=${token}" \
+        "//npm.pkg.github.com/:always-auth=true" \
+        > .npmrc; \
+      npm install; \
+      rm -f .npmrc \
+    '
 
 COPY . ./
 ENV NEXT_TELEMETRY_DISABLED=1

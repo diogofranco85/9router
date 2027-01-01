@@ -14,8 +14,11 @@ steps:
     id: build
     env:
       - DOCKER_BUILDKIT=1
+      - NPM_TOKEN
     args:
       - build
+      - --secret
+      - id=npm_token,env=NPM_TOKEN
       - --tag=${_IMAGE}
       - --tag=${_IMAGE_LATEST}
       - .

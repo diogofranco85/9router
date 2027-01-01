@@ -551,7 +551,7 @@ Environment variables actively used by code:
 ## Operational Verification Checklist
 
 - Build from source: `cd /root/dev/9router && npm run build`
-- Build Docker image: `cd /root/dev/9router && docker build -t 9router .`
+- Build Docker image: `cd /root/dev/9router && DOCKER_BUILDKIT=1 docker build --secret id=npm_token,env=NPM_TOKEN -t 9router .`
 - Start service and verify:
 - `GET /api/settings`
 - `GET /api/v1/models`

@@ -1,0 +1,5 @@
+# Copy to .npmrc (gitignored) and replace the token with a PAT that has read:packages.
+# Docker builds must not COPY this file; pass the token as a BuildKit secret instead.
+@frani-ai:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+//npm.pkg.github.com/:always-auth=true
